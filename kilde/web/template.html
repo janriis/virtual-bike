@@ -26,6 +26,7 @@ kbd{display:inline-block;border:1px solid #fff6;border-radius:4px;padding:0 5px;
 #intro.gone{opacity:0;pointer-events:none}
 #intro div{background:#12181cf0;border-radius:16px;padding:26px 32px;max-width:440px;box-shadow:0 10px 40px #000a}
 #intro h1{margin:0 0 6px;font-size:24px}#intro p{margin:8px 0;opacity:.92}#intro table{margin:12px 0 4px;border-spacing:0 5px;font-size:14px}#intro td:first-child{padding-right:14px;white-space:nowrap}
+#i_demo{margin-top:4px;background:#ffb23e;color:#16110a;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
 #intro .go{margin-top:12px;font-weight:600;color:#ffb23e}
 #pad{position:fixed;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}
 #pad button{background:#12181cc8;color:#fff;border:1px solid #fff5;border-radius:12px;font-size:22px;touch-action:none}
@@ -39,11 +40,11 @@ kbd{display:inline-block;border:1px solid #fff6;border-radius:4px;padding:0 5px;
 <div id="spd"><b id="speed">0</b><span id="unit">km/t</span></div>
 <div id="keys"><kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · <kbd>R</kbd> til nærmeste vej · musehjul zoom · træk med musen for at se dig omkring</div>
 <div id="pad"><button id="back" aria-label="Til nærmeste vej">↺</button><button data-k="f" aria-label="Træd">▲</button><span></span><button data-k="l" aria-label="Venstre">◀</button><button data-k="b" aria-label="Brems">▼</button><button data-k="r" aria-label="Højre">▶</button></div>
-<div id="wx" role="group" aria-label="Vejr"><span id="wxl">Vejr</span><button data-w="regn">Regn</button><button data-w="sol">Solskin</button><button data-w="sommer">Sommer</button><button data-w="vinter">Vinter</button><i></i><button id="snd" aria-pressed="true" title="Slå lyd til eller fra (L)">🔊 Lyd til</button><i></i><button id="lang" title="Change language to English" lang="en">English</button></div>
+<div id="wx" role="group" aria-label="Vejr"><span id="wxl">Vejr</span><button data-w="regn">Regn</button><button data-w="sol">Solskin</button><button data-w="sommer">Sommer</button><button data-w="vinter">Vinter</button><i></i><button id="snd" aria-pressed="true" title="Slå lyd til eller fra (L)">🔊 Lyd til</button><i></i><button id="demo" aria-pressed="false">▶ Demo</button><i></i><button id="lang" title="Change language to English" lang="en">English</button></div>
 <div id="coord"><pre id="co_t"></pre><button id="co_c"></button><small id="co_h"></small></div>
 <div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 <div id="toast"></div>
-<div id="intro"><div><h1 id="i_h">Rundt i Nykøbing F. på ladcykel</h1><p id="i_p">Indlæser byen … (ca. 23 MB) · Loading the town …</p><table id="i_t"></table><p class="go" id="i_go"></p></div></div>
+<div id="intro"><div><h1 id="i_h">Rundt i Nykøbing F. på ladcykel</h1><p id="i_p">Indlæser byen … (ca. 23 MB) · Loading the town …</p><table id="i_t"></table><p class="go" id="i_go"></p><button id="i_demo" hidden></button></div></div>
 <script>window.DATA=/*DATA*/;</script>
 <script>/*BUNDLE*/</script>
 </body></html>

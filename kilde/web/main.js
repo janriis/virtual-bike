@@ -555,22 +555,22 @@ const rainFx = precip(7000, true), snowFx = precip(5000, false);
 // ---------------------------------------------------------------- language (Danish / English) for menus, help and messages; street and shop names stay as they are
 const I18N = {
   da: { html: 'da', wx: 'Vejr', regn: 'Regn', sol: 'Solskin', sommer: 'Sommer', vinter: 'Vinter', sndOn: '🔊 Lyd til', sndOff: '🔇 Lyd fra', sndTitle: 'Slå lyd til eller fra (L)', tOn: 'Lyd til', tOff: 'Lyd fra',
-    langBtn: 'English', langTitle: 'Change language to English', langCode: 'en', unit: 'km/t', near: 'Lige her: ', copyBtn: 'Kopiér', copied: 'Kopieret – sæt det ind i din besked', posT: 'Position', aimT: 'Udpeget', coHelp: 'Shift+klik: udpeg et sted · K: skjul/vis', roof: 'Kvickly, parkering på taget', bridge: 'Højbroen', edge: 'Her slutter kortet – vend om.', back: 'Tilbage på vejen', stuck: 'Sidder du fast? Tryk R for at komme til nærmeste vej.', stuckT: 'Sidder du fast? Tryk på ↺ for at komme til nærmeste vej.', padR: 'Til nærmeste vej', mapTitle: 'M: stort/lille kort',
+    langBtn: 'English', langTitle: 'Change language to English', langCode: 'en', unit: 'km/t', near: 'Lige her: ', copyBtn: 'Kopiér', copied: 'Kopieret – sæt det ind i din besked', posT: 'Position', aimT: 'Udpeget', coHelp: 'Shift+klik: udpeg et sted · K: skjul/vis', roof: 'Kvickly, parkering på taget', bridge: 'Højbroen', edge: 'Her slutter kortet – vend om.', back: 'Tilbage på vejen', stuck: 'Sidder du fast? Tryk R for at komme til nærmeste vej.', stuckT: 'Sidder du fast? Tryk på ↺ for at komme til nærmeste vej.', padR: 'Til nærmeste vej', demoOn: '▶ Demo', demoOff: '■ Stop demo', demoTitle: 'Demo: cyklen kører selv rundt i byen (P)', demoGo: 'Demo: cyklen kører selv. Tryk P eller »Stop demo« for at stoppe.', demoEnd: 'Demoen er stoppet – nu styrer du selv.', demoI: '▶ Se demo – cyklen kører selv', mapTitle: 'M: stort/lille kort',
     pad: ['Træd', 'Venstre', 'Brems', 'Højre'],
-    keys: '<kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · <kbd>R</kbd> til nærmeste vej · musehjul zoom · træk med musen for at se dig omkring',
+    keys: '<kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · <kbd>R</kbd> til nærmeste vej · <kbd>P</kbd> demo · musehjul zoom · træk med musen for at se dig omkring',
     h: 'Rundt i Nykøbing F. på ladcykel',
     p: 'Start på Torvet og cykl ud i hele Nykøbing F. – villavejene, havnen, broen over Guldborgsund og ud til bygrænsen. Tryk M for et større kort. Vælg vejr øverst: regn, solskin, sommer eller vinter. I regnvejr spejler husene og himlen sig i vandpytterne. Butikkernes navne står på skilte over vinduerne og øverst til venstre, når du er tæt på.',
     rows: [['<kbd>↑</kbd> / <kbd>W</kbd>', 'træd i pedalerne'], ['<kbd>↓</kbd> / <kbd>S</kbd>', 'brems og bak'], ['<kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd>', 'styr'], ['musehjul', 'zoom ind og ud – helt ud til fugleperspektiv'], ['træk med musen', 'se dig omkring (dobbeltklik nulstiller)'],
-      ['<kbd>C</kbd>', 'skift mellem at se cyklen udefra og fra sadlen'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'vejr: regn, solskin, sommer, vinter'], ['<kbd>M</kbd>', 'stort eller lille kort'], ['<kbd>R</kbd>', 'sidder du fast: flyt til nærmeste vej'], ['<kbd>K</kbd>', 'vis eller skjul koordinater til fejlmelding (Shift+klik udpeger et sted)'], ['<kbd>mellemrum</kbd>', 'fodgængerne går til side']],
+      ['<kbd>C</kbd>', 'skift mellem at se cyklen udefra og fra sadlen'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'vejr: regn, solskin, sommer, vinter'], ['<kbd>M</kbd>', 'stort eller lille kort'], ['<kbd>R</kbd>', 'sidder du fast: flyt til nærmeste vej'], ['<kbd>P</kbd>', 'demo: cyklen kører selv rundt i byen, til du stopper den'], ['<kbd>K</kbd>', 'vis eller skjul koordinater til fejlmelding (Shift+klik udpeger et sted)'], ['<kbd>mellemrum</kbd>', 'fodgængerne går til side']],
     go: 'Tryk på en piletast for at køre.' },
   en: { html: 'en', wx: 'Weather', regn: 'Rain', sol: 'Sunshine', sommer: 'Summer', vinter: 'Winter', sndOn: '🔊 Sound on', sndOff: '🔇 Sound off', sndTitle: 'Turn sound on or off (L)', tOn: 'Sound on', tOff: 'Sound off',
-    langBtn: 'Dansk', langTitle: 'Skift sprog til dansk', langCode: 'da', unit: 'km/h', near: 'Right here: ', copyBtn: 'Copy', copied: 'Copied – paste it into your message', posT: 'Position', aimT: 'Marked', coHelp: 'Shift+click: mark a spot · K: hide/show', roof: 'Kvickly rooftop car park', bridge: 'Højbroen', edge: 'The map ends here – turn around.', back: 'Back on the road', stuck: 'Stuck? Press R to go to the nearest road.', stuckT: 'Stuck? Tap ↺ to go to the nearest road.', padR: 'To the nearest road', mapTitle: 'M: large/small map',
+    langBtn: 'Dansk', langTitle: 'Skift sprog til dansk', langCode: 'da', unit: 'km/h', near: 'Right here: ', copyBtn: 'Copy', copied: 'Copied – paste it into your message', posT: 'Position', aimT: 'Marked', coHelp: 'Shift+click: mark a spot · K: hide/show', roof: 'Kvickly rooftop car park', bridge: 'Højbroen', edge: 'The map ends here – turn around.', back: 'Back on the road', stuck: 'Stuck? Press R to go to the nearest road.', stuckT: 'Stuck? Tap ↺ to go to the nearest road.', padR: 'To the nearest road', demoOn: '▶ Demo', demoOff: '■ Stop demo', demoTitle: 'Demo: the bike rides around town by itself (P)', demoGo: 'Demo: the bike rides by itself. Press P or “Stop demo” to stop.', demoEnd: 'The demo has stopped – you are in control.', demoI: '▶ Watch the demo – the bike rides by itself', mapTitle: 'M: large/small map',
     pad: ['Pedal', 'Left', 'Brake', 'Right'],
-    keys: '<kbd>↑</kbd> pedal · <kbd>↓</kbd> brake/reverse · <kbd>←</kbd><kbd>→</kbd> steer · <kbd>C</kbd> camera · <kbd>M</kbd> map · <kbd>R</kbd> to nearest road · mouse wheel zoom · drag with the mouse to look around',
+    keys: '<kbd>↑</kbd> pedal · <kbd>↓</kbd> brake/reverse · <kbd>←</kbd><kbd>→</kbd> steer · <kbd>C</kbd> camera · <kbd>M</kbd> map · <kbd>R</kbd> to nearest road · <kbd>P</kbd> demo · mouse wheel zoom · drag with the mouse to look around',
     h: 'Around Nykøbing F. on a cargo bike',
     p: 'Start at Torvet, the town square, and ride out into all of Nykøbing F. – the residential streets, the harbour, the bridge across Guldborgsund and out to the edge of town. Press M for a larger map. Choose the weather at the top: rain, sunshine, summer or winter. In the rain the houses and the sky are mirrored in the puddles. Shop names are on the signs above the windows, and at the top left when you are close.',
     rows: [['<kbd>↑</kbd> / <kbd>W</kbd>', 'pedal'], ['<kbd>↓</kbd> / <kbd>S</kbd>', 'brake and reverse'], ['<kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd>', 'steer'], ['mouse wheel', 'zoom in and out – all the way to a bird\'s-eye view'], ['drag with the mouse', 'look around (double-click resets)'],
-      ['<kbd>C</kbd>', 'switch between seeing the bike from outside and from the saddle'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'weather: rain, sunshine, summer, winter'], ['<kbd>M</kbd>', 'large or small map'], ['<kbd>R</kbd>', 'stuck? move to the nearest road'], ['<kbd>K</kbd>', 'show or hide coordinates for reporting errors (Shift+click marks a spot)'], ['<kbd>space</kbd>', 'pedestrians step aside']],
+      ['<kbd>C</kbd>', 'switch between seeing the bike from outside and from the saddle'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'weather: rain, sunshine, summer, winter'], ['<kbd>M</kbd>', 'large or small map'], ['<kbd>R</kbd>', 'stuck? move to the nearest road'], ['<kbd>P</kbd>', 'demo: the bike rides around town by itself until you stop it'], ['<kbd>K</kbd>', 'show or hide coordinates for reporting errors (Shift+click marks a spot)'], ['<kbd>space</kbd>', 'pedestrians step aside']],
     go: 'Press an arrow key to ride.' } };
 let LANG = 'da', curW = 'sol'; try { if (localStorage.getItem('rundtur-sprog') === 'en') LANG = 'en'; } catch (e) { }
 const tr = k => I18N[LANG][k];
@@ -579,7 +579,7 @@ function applyLang() {
   document.querySelectorAll('#wx button[data-w]').forEach(b => { b.textContent = L[b.dataset.w]; }); $('wlabel').textContent = L[curW];
   const lb = $('lang'); lb.textContent = L.langBtn; lb.title = L.langTitle; lb.lang = L.langCode; $('snd').title = L.sndTitle; SND.label();
   $('unit').textContent = L.unit; $('co_c').textContent = L.copyBtn; $('co_h').textContent = L.coHelp; $('keys').innerHTML = L.keys; $('map').title = L.mapTitle; document.querySelectorAll('#pad button[data-k]').forEach((b, i) => b.setAttribute('aria-label', L.pad[i])); $('back').setAttribute('aria-label', L.padR);
-  $('i_h').textContent = L.h; $('i_p').textContent = L.p; $('i_t').innerHTML = L.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); $('i_go').textContent = L.go;
+  $('i_h').textContent = L.h; $('i_p').textContent = L.p; $('i_t').innerHTML = L.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); $('i_go').textContent = L.go; $('i_demo').textContent = L.demoI; $('i_demo').hidden = false; $('demo').textContent = st.demo ? L.demoOff : L.demoOn; $('demo').title = L.demoTitle;
 }
 $('lang').addEventListener('click', e => { LANG = LANG === 'da' ? 'en' : 'da'; try { localStorage.setItem('rundtur-sprog', LANG); } catch (err) { } applyLang(); e.currentTarget.blur(); });
 const WEATHER = {
@@ -726,7 +726,7 @@ const RIDER = (() => {
   let psi = 0;
   function update(dt) {
     const pedT = [], handT = [];
-    if (keys.f && st.v > 0.05) psi += dt * st.v * 1.35; else if (st.v < -0.05) psi -= dt * 0.8;
+    if ((keys.f || st.pedal) && st.v > 0.05) psi += dt * st.v * 1.35; else if (st.v < -0.05) psi -= dt * 0.8;
     const lean = Math.min(1, Math.max(0, st.v) / 7) * 0.05, hip = A.set(0, 1.0, 0.30).clone(), chest = B.set(0, 1.37, -0.07 - lean).clone();
     seg(P.torso, hip.clone().setY(1.03), chest.clone().setY(1.40)); P.pelvis.position.copy(hip);
     const nk = chest.clone().add(V.set(0, 0.11, -0.03)); P.neck.position.copy(nk); P.neck.quaternion.setFromUnitVectors(UP, V.set(0, 1, -0.25).normalize());
@@ -754,11 +754,11 @@ const st = { z: 0, pit: 0, x: 12, y: -14, th: -0.6, v: 0, steer: 0, cam: 0, camT
 const orb = { yaw: 0, pitch: 0.34, dist: 5.0, idle: 9, fpPitch: -0.06 };
 const keys = {};
 const KM = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
-addEventListener('keydown', e => { if (KM[e.code]) { keys[KM[e.code]] = 1; e.preventDefault(); hideIntro(); } SND.init(); if (SOUND && e.code === 'KeyL') SND.toggle(); if (e.code === 'KeyC') { orb.dist = orb.dist < 1.3 ? 5.0 : 0.8; orb.yaw = 0; } const wk = { Digit1: 'regn', Digit2: 'sol', Digit3: 'sommer', Digit4: 'vinter' }[e.code]; if (wk) setWeather(wk); if (e.code === 'Space') { bell(); PED.ring(); e.preventDefault(); } if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { hideIntro(); toRoad(); } if (e.code === 'KeyM') $('map').classList.toggle('big'); });
+addEventListener('keydown', e => { if (KM[e.code]) { DEMO.set(false); keys[KM[e.code]] = 1; e.preventDefault(); hideIntro(); } if ((e.code === 'KeyP' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat)) { DEMO.toggle(); } if (e.code === 'Escape') DEMO.set(false); SND.init(); if (SOUND && e.code === 'KeyL') SND.toggle(); if (e.code === 'KeyC') { orb.dist = orb.dist < 1.3 ? 5.0 : 0.8; orb.yaw = 0; } const wk = { Digit1: 'regn', Digit2: 'sol', Digit3: 'sommer', Digit4: 'vinter' }[e.code]; if (wk) setWeather(wk); if (e.code === 'Space') { bell(); PED.ring(); e.preventDefault(); } if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { hideIntro(); if (toRoad() && DEMO.on) DEMO.again(); } if (e.code === 'KeyM') $('map').classList.toggle('big'); });
 addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = 0; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
-$('back').addEventListener('click', () => { hideIntro(); toRoad(); });
-document.querySelectorAll('#pad button[data-k]').forEach(b => { const k = b.dataset.k; const on = e => { e.preventDefault(); keys[k] = 1; hideIntro(); }, off = e => { e.preventDefault(); keys[k] = 0; };
+$('back').addEventListener('click', () => { hideIntro(); if (toRoad() && DEMO.on) DEMO.again(); });
+document.querySelectorAll('#pad button[data-k]').forEach(b => { const k = b.dataset.k; const on = e => { e.preventDefault(); DEMO.set(false); keys[k] = 1; hideIntro(); }, off = e => { e.preventDefault(); keys[k] = 0; };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); });
 { const el = renderer.domElement; let drag = null; el.style.touchAction = 'none'; el.style.cursor = 'grab';
   el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; });
@@ -850,28 +850,30 @@ let toastT = 0; function toast(msg) { const el = $('toast'); el.textContent = ms
 // move the shadow map in whole texels, so shadow edges stand still while cycling
 const snapSun = (() => { const r = new THREE.Vector3(), u = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0); return (x, y, z) => { const t = (sun.shadow.camera.right - sun.shadow.camera.left) / sun.shadow.mapSize.x; p.set(x, y, z); r.crossVectors(Y, sunDir).normalize(); u.crossVectors(sunDir, r); const a = p.dot(r), b = p.dot(u); return p.addScaledVector(r, Math.round(a / t) * t - a).addScaledVector(u, Math.round(b / t) * t - b); }; })();
 // R: out of any corner and onto the nearest street, on its right-hand side and with room to ride on
-function toRoad() {
+function toRoad(quiet) {
   for (const [e, s0] of TRAFFIC.streets(st.x, st.y)) for (let k = 0; k < 9; k++) {
     const s = s0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5; if (s < 0 || s > e.L) continue;
     const p = TRAFFIC.at(e, s), a = TRAFFIC.at(e, s - 1), b = TRAFFIC.at(e, s + 1); let th = Math.atan2(b[0] - a[0], b[1] - a[1]); if (Math.cos(th - st.th) < 0) th += Math.PI; th = Math.atan2(Math.sin(th), Math.cos(th));
     for (const o of e.c <= 2 ? [1.6, .8, 0, -1.6] : [0, 1, -1]) { const x = p[0] + Math.cos(th) * o, y = p[1] - Math.sin(th) * o, z = TOWN.LEVEL.start(x, y, e.f & 128);
       if ([0, 1.5, 3].some(d => { const u = x + Math.sin(th) * d, v = y + Math.cos(th) * d; return collides(u, v, th, d ? TOWN.LEVEL.near(u, v, z) : z) || TRAFFIC.hit(u, v, th); })) continue;
-      Object.assign(st, { x, y, z, th, v: 0, steer: 0, pit: 0, camTh: th }); orb.yaw = 0; STUCK.t = 0; toast(tr('back')); return true; } }
+      Object.assign(st, { x, y, z, th, v: 0, steer: 0, pit: 0, camTh: th }); orb.yaw = 0; STUCK.t = 0; if (!quiet) toast(tr('back')); return true; } }
   return false;
 }
 const STUCK = { x: 0, y: 0, t: 0, touch: matchMedia('(pointer:coarse)').matches };      // pedalling without getting anywhere: tell about the way out
 function step(dt) {
   if (!(keys.f || keys.b) || Math.hypot(st.x - STUCK.x, st.y - STUCK.y) > .5) { STUCK.x = st.x; STUCK.y = st.y; STUCK.t = 0; } else if ((STUCK.t += dt) > 2) { STUCK.t = -4; if (TOWN.inside(st.x, st.y, 30)) toast(tr(STUCK.touch ? 'stuckT' : 'stuck')); }
   st.t += dt;
+  const auto = DEMO.on ? DEMO.drive(dt) : null; st.pedal = !!auto && auto.v > st.v - .3;
   const acc = keys.f ? 3.2 : 0, brake = keys.b ? 1 : 0, MAXV = 7.5;
   SND.update(dt, !!keys.f, !!keys.b);
   if (acc) st.v += acc * (1 - Math.max(st.v, 0) / MAXV) * dt;
   if (brake) st.v = st.v > 0.05 ? Math.max(0, st.v - 7 * dt) : Math.max(-1.6, st.v - 2 * dt);
-  if (!acc && !brake) st.v -= Math.sign(st.v) * Math.min(Math.abs(st.v), (0.5 + 0.06 * st.v * st.v * 0.3) * dt);
-  const want = ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * 0.55 / (1 + Math.abs(st.v) * 0.22);
+  if (auto) st.v += Math.max(-4.5 * dt, Math.min(1.5 * dt, auto.v - st.v));
+  else if (!acc && !brake) st.v -= Math.sign(st.v) * Math.min(Math.abs(st.v), (0.5 + 0.06 * st.v * st.v * 0.3) * dt);
+  const want = auto ? auto.want : ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * 0.55 / (1 + Math.abs(st.v) * 0.22);
   st.steer += (want - st.steer) * Math.min(1, dt * 7);
   let dth = st.v * Math.tan(st.steer) / 1.45 * dt;
-  if (Math.abs(st.v) < 0.4 && want) dth += (st.v < -0.02 || keys.b && !keys.f ? -1 : 1) * Math.sign(want) * 0.9 * dt;          // let the rider shuffle round when standing still, the same way as when rolling (mirrored in reverse)
+  if (Math.abs(st.v) < 0.4 && want && (!auto || auto.v > .2 && Math.abs(want) > .2)) dth += (st.v < -0.02 || keys.b && !keys.f ? -1 : 1) * Math.sign(want) * 0.9 * dt;          // let the rider shuffle round when standing still, the same way as when rolling (mirrored in reverse)
   const nth = st.th + dth, nx = st.x + Math.sin(nth) * st.v * dt, ny = st.y + Math.cos(nth) * st.v * dt;
   const nz = TOWN.LEVEL.step(nx, ny, st.z);
   const bump = nz === null || TRAFFIC.hit(nx, ny, nth) && !TRAFFIC.hit(st.x, st.y, st.th);
@@ -1115,7 +1117,7 @@ const TRAFFIC = (() => {
   const GC = 150, cells = new Map(), ck = (x, y) => Math.floor(x / GC) * 4096 + Math.floor(y / GC);
   E.forEach((e, i) => { const p = at(e, e.L / 2), k = ck(p[0], p[1]); (cells.get(k) || cells.set(k, []).get(k)).push(i); e.mx = p[0]; e.my = p[1]; });
   function at(e, s) { s = Math.max(0, Math.min(e.L, s)); let i = 1; while (i < e.cum.length - 1 && e.cum[i] < s) i++; const a = e.pts[i - 1], b = e.pts[i], f = (s - e.cum[i - 1]) / ((e.cum[i] - e.cum[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
-  const offset = (kind, e, g) => kind === 'car' ? (e.ow ? 0 : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [3.9, 3.2, 1.55, 0, 0, 0.6][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
+  const offset = (kind, e, g) => kind === 'car' ? (e.ow ? 0 : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [3.9, 3.2, 1.55, 0, 0, 0.6, 0, 0][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
 
   // ---- traffic lights: two phases per junction (0 = main road, 1 = side road), Danish order: red, red + yellow, green, yellow. D.net.sig comes from kilde/prep_net.py
   const SIG = D.net.sig, GREEN = [18, 12], YEL = 4, ALLRED = 3, CYC = GREEN[0] + GREEN[1] + 2 * (YEL + ALLRED), lights = new Map(); let sigT = Math.random() * CYC;
@@ -1126,7 +1128,7 @@ const TRAFFIC = (() => {
   function redGap(g) { const fr = g.bus ? 6.2 : g.kind === 'car' ? 2.3 : 1; for (const l of g.L) { const d = l.i - g.s - fr; if (d < -.7) continue; const c = lampOf(l.J, l.g); if (c === 'g' || (c === 'y' && (d < g.v * g.v / 15 || d < Math.min(g.v * g.v / 6, g.v * (GREEN[l.g] + YEL - since(l.J, l.g)))))) continue; return [Math.max(0, d), l.i]; } return [1e9, 1e9]; }      // metres to the stop line of the first light that says stop
 
   // ---- a path is a row of points 1 m apart: along the lane of one edge, then a smooth curve through the junction into the next
-  const TRIM = { car: [8, 7, 6.5], bike: [4, 4, 4, 3, 3, 2.5], ped: [2.2, 2.2, 2.2, 1, 1, 1, .8, 1] };
+  const TRIM = { car: [8, 7, 6.5], bike: [4, 4, 4, 3, 3, 2.5, 1, 2], ped: [2.2, 2.2, 2.2, 1, 1, 1, .8, 1] };
   function lane(g, e, d) { const t = Math.min(e.L * 0.38, TRIM[g.kind][e.c]), o = offset(g.kind, e, g), P = [], n = Math.max(1, Math.round(e.L - 2 * t));
     for (let k = 0; k <= n; k++) { let s = t + (e.L - 2 * t) * k / n; if (d) s = e.L - s; const p = at(e, s), a = at(e, s - 1.5), b = at(e, s + 1.5), L = (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) * (d ? -1 : 1), tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
       let q = [p[0] + ty * o, p[1] - tx * o]; if (g.kind !== 'car') for (const f of [0.85, 0.7, 0.5, 0.25, 0]) { if (!blocked(q[0], q[1])) break; q = [p[0] + ty * o * f, p[1] - tx * o * f]; }
@@ -1256,6 +1258,8 @@ const TRAFFIC = (() => {
   const inBox = (c, x, y, m = 0) => { const dx = x - c.x, dy = y - c.y, s = Math.sin(c.th), k = Math.cos(c.th), t = c.bus ? BUS : TYPES[c.mt]; return Math.abs(dx * s + dy * k) < t.L / 2 + m && Math.abs(dx * k - dy * s) < t.W + m; };
   const hit = (x, y, th) => { const s = Math.sin(th), c = Math.cos(th), l = nearParked(x, y, 7).map(o => o[1]).filter(q => Math.abs(q.z - st.z) < 2).concat(CARS.filter(q => q.on && Math.abs(q.z - st.z) < 2 && Math.hypot(q.x - x, q.y - y) < 9)); if (POSTS.some(p => Math.abs(p[0] - x) < 3 && Math.abs(p[1] - y) < 3 && hitPts.some(([a, f]) => Math.hypot(x + s * f + c * a - p[0], y + c * f - s * a - p[1]) < .2))) return true; return l.length > 0 && hitPts.some(([a, f]) => l.some(q => inBox(q, x + s * f + c * a, y + c * f - s * a, .05))); };
 
+  const still = (x, y, th, z) => { const s = Math.sin(th), c = Math.cos(th); if (POSTS.some(p => Math.abs(p[0] - x) < 3 && Math.abs(p[1] - y) < 3 && hitPts.some(([a, f]) => Math.hypot(x + s * f + c * a - p[0], y + c * f - s * a - p[1]) < .22))) return true; const l = nearParked(x, y, 5); return l.length > 0 && hitPts.some(([a, f]) => l.some(q => Math.abs(q[1].z - z) < 2 && inBox(q[1], x + s * f + c * a, y + c * f - s * a, .08))); };      // only what never moves
+
   // ---- the lights themselves: posts, heads with visors, lamps, red and green man, zebra crossings and stop lines
   const POSTS = []; SIG.forEach(J => { for (let i = 0; i < J.poles.length; i += 3) POSTS.push([J.poles[i], J.poles[i + 1], J.poles[i + 2], J.green, TOWN.LEVEL.near(J.poles[i], J.poles[i + 1], 0)]); });
   const drawLights = (() => { const F = .27, cyl = (r, h, y) => { const g = new THREE.CylinderGeometry(r, r, h, 10); g.translate(0, y, 0); return g; };
@@ -1347,7 +1351,103 @@ const TRAFFIC = (() => {
   function update(dt) { sigT += dt; drawLights(); if (Math.hypot(st.x - px, st.y - py) > 12) { px = st.x; py = st.y; shown = nearParked(px, py, PARK_R).sort((a, b) => a[0] - b[0]).slice(0, NPARK).map(o => o[1]); }
     VIEW.update(); obstacles(); for (const c of CARS) { if (!c.on) { c.cool = (c.cool || 0) - dt; if (c.cool <= 0 && !spawn(c, c.cool0 !== 1)) c.cool = 1; c.cool0 = 1; } else drive(c, dt); } rideBikes(dt); walkPeds(dt); drawCars(); drawBikes(); }
   const reset = () => { for (const g of [...CARS, ...BIKES, ...PEDS]) { unlock(g); g.on = false; g.cool = 0; g.cool0 = 0; } };
-  return { update, hit, SIG, lampOf, walkOf, redGap, streets, at, BUS, busOK, CARS, BIKES, PEDS, PK, E, reset, inBox, isReady: () => ready };
+  return { update, hit, still, out, follow: append, SIG, lampOf, walkOf, redGap, streets, at, BUS, busOK, CARS, BIKES, PEDS, PK, E, reset, inBox, isReady: () => ready };
+})();
+
+// ---------------------------------------------------------------- demo: the bike rides by itself from one random place in town to the next, without end, until it is stopped
+// It steers and pedals like a person would (step() moves the bike in the usual way), on the bicycle lines of the road network, and minds red lights, traffic and parked cars.
+const DEMO = (() => {
+  const { E, out } = TRAFFIC, CRUISE = [5.6, 5.3, 5, 0, 0, 5, 0, 3], COST = [1.35, 1.1, 1, 0, 0, 1, 0, .9], rnd = Math.random, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const usable = k => { const e = E[k >> 1]; return CRUISE[e.c] > 0 && (e.c === 7 || !!(e.f & (k & 1 ? 16 : 8)) || !(k & 1 && e.ow)); }, bad = new Set(), end = k => k & 1 ? E[k >> 1].a : E[k >> 1].b;
+  // a state is edge * 2 + direction. Only those one can ride to and away from for ever, without a U-turn, are used
+  const OK = (() => { const fw = new Map(), bw = new Map(), all = []; E.forEach((e, i) => { for (const d of [0, 1]) if (usable(i * 2 + d)) all.push(i * 2 + d); });
+    for (const k of all) for (const [j, d] of out[end(k)]) { const q = j * 2 + d; if (j !== k >> 1 && usable(q)) { (fw.get(k) || fw.set(k, []).get(k)).push(q); (bw.get(q) || bw.set(q, []).get(q)).push(k); } }
+    const flood = (m, a) => { const s = new Set([a]), l = [a]; while (l.length) for (const q of m.get(l.pop()) || []) if (!s.has(q)) { s.add(q); l.push(q); } return s; };
+    let best = new Set(); for (const a of all.filter(k => E[k >> 1].c <= 1).filter((k, i) => i % 97 === 0)) { if (best.has(a)) continue; const f = flood(fw, a), b = flood(bw, a), s = new Set([...f].filter(k => b.has(k))); if (s.size > best.size) best = s; } return best; })();
+  const next = k => out[end(k)].map(([j, d]) => j * 2 + d).filter(q => q >> 1 !== k >> 1 && OK.has(q) && !bad.has(q >> 1));
+  const seen = new Map();      // how often each street has been ridden: fresh streets are preferred
+
+  function search(k0) {        // cheapest way from the end of k0 to everywhere else
+    const dist = new Map([[k0, 0]]), prev = new Map(), H = [[0, k0]], noise = new Map();
+    const push = v => { let i = H.push(v) - 1; while (i) { const p = (i - 1) >> 1; if (H[p][0] <= H[i][0]) break; [H[p], H[i]] = [H[i], H[p]]; i = p; } }, pop = () => { const t = H[0], l = H.pop(); if (H.length) { H[0] = l; for (let i = 0; ;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[i][0] <= H[c][0]) break; [H[c], H[i]] = [H[i], H[c]]; i = c; } } return t; };
+    while (H.length) { const [d, k] = pop(); if (d > dist.get(k)) continue; for (const q of next(k)) { const i = q >> 1, e = E[i]; let w = noise.get(i); if (!w) noise.set(i, w = .8 + rnd() * .5); const n = d + e.L * COST[e.c] * w * (1 + .35 * Math.min(4, seen.get(i) || 0)); if (n < (dist.has(q) ? dist.get(q) : 1e18)) { dist.set(q, n); prev.set(q, k); push([n, q]); } } }
+    return { dist, prev }; }
+  function choose(k0) { const { dist, prev } = search(k0), l = [...dist.keys()].filter(k => k !== k0), e0 = E[k0 >> 1]; if (!l.length) return null; const far = Math.hypot(e0.mx, e0.my);
+    const centre = rnd() < (far > 900 ? .75 : .4); let best = null, bs = -1;      // half of the trips go to the middle of town, the others anywhere
+    for (let t = 0; t < 400; t++) { const k = l[Math.floor(rnd() * l.length)], e = E[k >> 1], D = Math.hypot(e.mx - e0.mx, e.my - e0.my), r = Math.hypot(e.mx, e.my); const s = rnd() + (D > 250 ? 1 : 0) + (D < 1500 || centre && far > 1300 ? 1 : 0) + (centre ? r < 420 ? 1 : 0 : r < 2300 ? 1 : 0); if (s > bs) { bs = s; best = k; } if (bs > 3) break; }
+    const way = []; for (let k = best; k !== undefined && k !== k0; k = prev.get(k)) way.push(k); return way.reverse(); }
+
+  // ---- the path: points about 1 m apart, moved sideways where a parked car, a post or a wall is in the way
+  let P = null;
+  const free = (x, y, th, z, m) => { const c = Math.cos(th) * m, s = Math.sin(th) * m; return !collides(x, y, th, z) && !TRAFFIC.still(x, y, th, z) && (!m || !collides(x + c, y - s, th, z) && !collides(x - c, y + s, th, z) && !TRAFFIC.still(x + c, y - s, th, z) && !TRAFFIC.still(x - c, y + s, th, z)); };
+  const OFF = Array.from({ length: 17 }, (_, i) => (i - 8) * .4);
+  function tidy(n0) {          // from point n0 on: returns the edge that cannot be ridden, or -1
+    const X = P.X, Y = P.Y, n = X.length, T = [], Z = P.Z, bx = X.slice(n0), by = Y.slice(n0); let z = n0 ? Z[n0 - 1] : st.z;
+    for (let i = n0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); T.push(Math.atan2(X[b] - X[a], Y[b] - Y[a])); const h = TOWN.LEVEL.step(X[i], Y[i], z); z = h === null ? TOWN.LEVEL.near(X[i], Y[i], z) : h; Z[i] = z; }
+    const tight = T.map((t, i) => !free(X[n0 + i], Y[n0 + i], t, Z[n0 + i], .3)), N = n - n0;
+    for (let a = 0; a < N; a++) { if (!tight[a]) continue; let b = a, l = a; while (b < N && b - l < 16) { if (tight[b]) l = b; b++; } const i0 = Math.max(0, a - 7), i1 = Math.min(N - 1, l + 7), K = OFF.length, C = [], B = [];
+      for (let i = i0; i <= i1; i++) { const c = [], w = []; for (let k = 0; k < K; k++) { const o = OFF[k], x = X[n0 + i] + Math.cos(T[i]) * o, y = Y[n0 + i] - Math.sin(T[i]) * o, own = .12 * o * o + (free(x, y, T[i], Z[n0 + i], .3) ? 0 : free(x, y, T[i], Z[n0 + i], .12) ? 3 : 1000);
+          if (i === i0) { c.push(k === 8 ? own : own + 1e5); w.push(0); continue; } let m = 1e9, q = 0; for (let j = Math.max(0, k - 1); j <= Math.min(K - 1, k + 1); j++) { const v = C[C.length - 1][j] + (j === k ? 0 : .12); if (v < m) { m = v; q = j; } } c.push(m + own); w.push(q); } C.push(c); B.push(w); }
+      const F = C[C.length - 1]; let k = 8; if (F[8] > 900 && i1 === N - 1 || F[8] - Math.min(...F) > 900) k = F.indexOf(Math.min(...F)); const os = []; for (let i = C.length - 1; i >= 0; i--) { os[i] = OFF[k]; k = B[i][k]; }
+      for (let i = 0; i < os.length; i++) { let s = 0, w = 0; for (let j = -1; j <= 1; j++) if (os[i + j] !== undefined) { s += os[i + j]; w++; } const o = s / w, q = i0 + i; X[n0 + q] = bx[q] + Math.cos(T[q]) * o; Y[n0 + q] = by[q] - Math.sin(T[q]) * o; }
+      for (let i = i0; i <= i1; i++) if (i + n0 > P.lead && !free(X[n0 + i], Y[n0 + i], T[i], Z[n0 + i], .05)) return P.of(n0 + i) >> 1;
+      a = i1; }
+    const V = P.V; for (let i = Math.max(2, n0 - 3); i < n; i++) { let v = CRUISE[E[P.of(i) >> 1].c]; if (i < n - 2) { const d = Math.abs(wrap(Math.atan2(X[i + 2] - X[i], Y[i + 2] - Y[i]) - Math.atan2(X[i] - X[i - 2], Y[i] - Y[i - 2]))) / Math.max(1, Math.hypot(X[i + 2] - X[i - 2], Y[i + 2] - Y[i - 2]) / 2); v = Math.min(v, Math.max(1.5, Math.sqrt(1.5 / Math.max(d, 1e-3)))); } V[i] = v; }
+    for (let i = n - 2; i >= Math.max(0, n0 - 40); i--) V[i] = Math.min(V[i], Math.sqrt(V[i + 1] ** 2 + 2.4));
+    return -1; }
+  const fresh = () => ({ kind: 'bike', X: [], Y: [], V: [], Z: [], J: [], L: [], seg: [], s: 0, last: null, lead: 0, of(i) { let l = 0, h = this.seg.length - 1; while (l < h) { const m = (l + h + 1) >> 1; if (this.seg[m][0] <= i) l = m; else h = m - 1; } return this.seg[l][1]; } });
+  const put = k => { P.seg.push([P.X.length, k]); TRAFFIC.follow(P, k >> 1, k & 1); };
+  let todo = [];
+  function onward() {          // one more stretch of about 80 m of the trip, so that no single picture takes long to work out. At the end of a trip a new destination is picked
+    const k0 = P.last[0] * 2 + P.last[1]; if (!todo.length) { todo = choose(k0) || []; if (!todo.length) bad.add(k0 >> 1); return; }
+    const n = P.X.length, keep = { L: P.L.length, J: P.J.length, seg: P.seg.length, last: P.last, tx: P.tx, ty: P.ty }, now = []; while (todo.length && P.X.length - n < 80) { put(todo[0]); now.push(todo.shift()); }
+    const e = tidy(n); if (e < 0) { for (const k of now) seen.set(k >> 1, (seen.get(k >> 1) || 0) + 1); return; }
+    bad.add(e); todo = []; for (const a of ['X', 'Y', 'V', 'Z']) P[a].length = n; for (const a of ['L', 'J', 'seg']) P[a].length = keep[a]; P.last = keep.last; P.tx = keep.tx; P.ty = keep.ty; }
+  function begin() {           // from the bike straight to the nearest line it can follow
+    todo = []; const c = []; for (const k of OK) { const e = E[k >> 1]; if (bad.has(k >> 1) || Math.hypot(e.mx - st.x, e.my - st.y) > 70 + e.L / 2) continue; for (let s = 1; s < e.L - 1; s += 2) { const p = TRAFFIC.at(e, s), d = Math.hypot(p[0] - st.x, p[1] - st.y); if (d < 60) { const a = TRAFFIC.at(e, s - 1), b = TRAFFIC.at(e, s + 1), g = k & 1 ? -1 : 1; c.push([d + 5 * (1 - Math.cos(Math.atan2((b[0] - a[0]) * g, (b[1] - a[1]) * g) - st.th)), k, p]); } } }
+    c.sort((a, b) => a[0] - b[0]); const tried = new Set();
+    for (const [, k, p] of c) { if (tried.has(k)) continue; tried.add(k); if (tried.size > 24) break; P = fresh(); P.lead = 0; put(k); let i = 0, b = 1e9; P.X.forEach((x, j) => { const d = Math.hypot(x - p[0], P.Y[j] - p[1]); if (d < b) { b = d; i = j; } }); i = Math.min(P.X.length - 1, i + 2);
+      const D = Math.hypot(P.X[i] - st.x, P.Y[i] - st.y), th = Math.atan2(P.X[i] - st.x, P.Y[i] - st.y), n = Math.max(1, Math.round(D)); let ok = true, z = st.z; for (let j = 1; ok && j <= n; j++) { const x = st.x + (P.X[i] - st.x) * j / n, y = st.y + (P.Y[i] - st.y) * j / n, h = TOWN.LEVEL.step(x, y, z); if (h === null) ok = false; else { z = h; ok = free(x, y, th, z, 0); } }
+      if (!ok) continue; const lx = [], ly = [], lv = []; for (let j = 0; j < n; j++) { lx.push(st.x + (P.X[i] - st.x) * j / n); ly.push(st.y + (P.Y[i] - st.y) * j / n); lv.push(3); }
+      for (const [a, l] of [['X', lx], ['Y', ly], ['V', lv]]) P[a].splice(0, i, ...l); for (const l of P.L) l.i += n - i; P.L = P.L.filter(l => l.i > n); P.J = []; P.lead = n; if (tidy(0) < 0) { for (let t = 0; t < 12 && P.X.length - n < 50; t++) onward(); if (P.X.length - n >= 50) return true; } }
+    P = null; return false; }
+  const start = () => begin() || toRoad(true) && begin();
+
+  // ---- riding
+  let wait = 0, still = 0, hx = 0, hy = 0, side = 0, sideT = 0, backT = 0, on = false, lock = null, tries = 0;
+  const label = () => { const b = $('demo'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = tr(on ? 'demoOff' : 'demoOn'); b.title = tr('demoTitle'); };
+  const awake = async () => { try { if (on && !lock && !document.hidden && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); if (!on) { l.release(); return; } lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); } } catch (e) { } };      // the screen must not go to sleep in the middle of it
+  function set(v, msg) { if (v === on) return; if (v) { st.v = Math.max(0, st.v); reset(); if (!start()) return; } on = st.demo = v; if (!on) { P = null; if (lock) { lock.release(); lock = null; } } else { hideIntro(); orb.yaw = 0; awake(); } if (msg !== false) toast(tr(on ? 'demoGo' : 'demoEnd')); label(); }
+  function reset() { wait = still = side = sideT = backT = 0; hx = st.x; hy = st.y; }
+  function again() { reset(); tries++; if (tries > 1 || !begin()) { toRoad(true); if (!begin()) { set(false); return; } } }
+  function trim() { const n = Math.floor(P.s) - 60; if (n < 200) return; for (const a of ['X', 'Y', 'V', 'Z']) P[a].splice(0, n); P.s -= n; P.lead = Math.max(0, P.lead - n); P.L = P.L.filter(l => (l.i -= n) > -5); P.J = []; const k = P.seg.findIndex((q, i) => i === P.seg.length - 1 || P.seg[i + 1][0] > n); P.seg.splice(0, k); for (const q of P.seg) q[0] = Math.max(0, q[0] - n); }
+  const V2 = { v: 0, want: 0 };
+  function drive(dt) {         // the speed and the turn of the front box that the rider wants now
+    if (P.X.length - P.s < 150) { trim(); onward(); if (P.X.length - P.s < 12) { again(); return null; } }
+    const { X, Y } = P, n = X.length; let i = Math.max(0, Math.floor(P.s) - 2), b = 1e9, bi = i; for (const m = Math.min(n - 2, i + 8); i <= m; i++) { const dx = X[i + 1] - X[i], dy = Y[i + 1] - Y[i], t = Math.max(0, Math.min(1, ((st.x - X[i]) * dx + (st.y - Y[i]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(st.x - X[i] - t * dx, st.y - Y[i] - t * dy); if (d < b - 1e-6) { b = d; bi = i + t; } } P.s = bi;
+    if (b > 7) { again(); return null; }
+    sideT -= dt; if (sideT <= 0) side = 0; const look = 1.7 + .5 * st.v, at = s => { const j = Math.min(n - 2, Math.floor(s)), f = Math.min(1, s - j); return [X[j] + (X[j + 1] - X[j]) * f, Y[j] + (Y[j + 1] - Y[j]) * f, Math.atan2(X[j + 1] - X[j], Y[j + 1] - Y[j])]; };
+    const q = at(P.s + look), gx = q[0] + Math.cos(q[2]) * side - st.x, gy = q[1] - Math.sin(q[2]) * side - st.y, al = wrap(Math.atan2(gx, gy) - st.th), D = Math.max(1, Math.hypot(gx, gy)); let v = P.V[Math.floor(P.s)], want = Math.max(-.5, Math.min(.5, Math.atan(2.9 * Math.sin(al) / D)));
+    if (Math.abs(al) > 1.1) { v = .3; want = Math.sign(al) * .5; }
+    // red lights
+    const g = { kind: 'bike', L: P.L, s: P.s + .8, v: st.v }, [rg] = TRAFFIC.redGap(g); let red = false; if (rg < 1e8) { v = Math.min(v, rg < .4 ? 0 : Math.sqrt(3 * (rg - .3))); red = rg < 4; }
+    // others: where will they be when the bike gets there?
+    let by = null, gap = 1e9; const s0 = Math.sin(st.th), c0 = Math.cos(st.th), reach = Math.min(18, 5 + st.v * 2.4);
+    const near = (o, r, soft) => { const dx = o.x + (o.dx || 0) - st.x, dy = o.y + (o.dy || 0) - st.y; if (dx * dx + dy * dy > 900 || Math.abs((o.z || 0) - st.z) > 2) return; const ov = soft ? 0 : o.v, ux = Math.sin(o.th) * ov, uy = Math.cos(o.th) * ov;
+      for (let j = 1.4; j < reach; j += .8) { const p = at(P.s + j), t = Math.min(2.5, Math.max(0, j - 1.5) / Math.max(1.5, st.v)), px = p[0] + Math.cos(p[2]) * side - st.x, py = p[1] - Math.sin(p[2]) * side - st.y; if ((dx + ux * t - px) ** 2 + (dy + uy * t - py) ** 2 < r * r) { const G = Math.max(0, j - 1.9); if (soft) { PED.ring(); v = Math.min(v, 1.5 + .5 * G); } else if (G < gap) { gap = G; by = o; } break; } } };
+    for (const c of TRAFFIC.CARS) if (c.on && Math.abs(c.x - st.x) < 32 && Math.abs(c.y - st.y) < 32) for (const o of c.bus ? [-5.1, -3.4, -1.7, 0, 1.7, 3.4, 5.1] : [-1.35, 0, 1.35]) near({ x: c.x + Math.sin(c.th) * o, y: c.y + Math.cos(c.th) * o, z: c.z, th: c.th, v: c.v, c }, c.bus ? 1.8 : 1.45);
+    for (const o of TRAFFIC.BIKES) if (o.on) near(o, .85); for (const o of TRAFFIC.PEDS) if (o.on) near(o, .7, true); if (Math.hypot(st.x, st.y) < 400) for (const o of PED.W) near(o, .7, true);
+    if (by) { const ov = Math.max(0, by.v * Math.cos(by.th - st.th)); v = Math.min(v, wait > 4 && gap > .6 ? .8 : gap < .3 ? 0 : Math.sqrt(ov * ov + 3 * (gap - .2))); }
+    const queue = by && (by.c || by).queue; if (red || queue) wait = still = 0; else if (st.v < .3) wait += dt; else if (st.v > 1.5) wait = 0;
+    if (by && !red && !queue && wait > 5 && !side) for (const o of [-1.8, 1.4, -2.8, 2.2, -3.6]) { let ok = true; for (let j = 0; ok && j < 12; j += 1) { const p = at(P.s + j), f = Math.min(1, j / 3), x = p[0] + Math.cos(p[2]) * o * f, y = p[1] - Math.sin(p[2]) * o * f; ok = free(x, y, p[2], st.z, 0) && !TRAFFIC.hit(x, y, p[2]); } if (ok) { side = o; sideT = 7; break; } }
+    if (Math.hypot(st.x - hx, st.y - hy) > 2) { hx = st.x; hy = st.y; still = 0; if (P.s > 40) tries = 0; } else if ((still += dt) > 18) { again(); return null; }
+    if (backT <= 0 && !red && !queue && (!by || gap > 1) && wait > 1.2 && st.v < .15) { backT = 1.7; wait = 0; }      // up against something: back out and have another go
+    if (backT > 0) { backT -= dt; v = -1.1; want = Math.abs(al) > .08 ? -Math.sign(al) * .45 : 0; }
+    V2.v = v; V2.want = want; return V2; }
+
+  $('demo').addEventListener('click', e => { set(!on); e.currentTarget.blur(); }); $('i_demo').addEventListener('click', e => { e.stopPropagation(); hideIntro(); set(true); e.currentTarget.blur(); });
+  document.addEventListener('visibilitychange', awake); label();
+  return { set, toggle: () => set(!on), drive, label, again, OK, bad, get on() { return on; }, get path() { return P; }, get wait() { return wait; }, get still() { return still; } };
 })();
 
 // ---------------------------------------------------------------- HUD: street name, speed, minimap
@@ -1420,11 +1520,11 @@ const PLACE = { key: 'rundtur-sted',
   free(x, y, th, z) { const at = (u, v) => { const h = TOWN.LEVEL.near(u, v, z); return collides(u, v, th, h) ? null : [u, v, h]; }; let p = at(x, y); if (p) return p; for (let r = .5; r < 12; r += .5) for (let a = 0; a < 16; a++) if (p = at(x + r * Math.cos(a * Math.PI / 8), y + r * Math.sin(a * Math.PI / 8))) return p; return null; },   // houses may have changed since
   put(x, y, th, z) { const p = this.free(x, y, th, z); if (!p) return false; [st.x, st.y, st.z] = p; st.th = th; return true; },
   read() { try { const o = JSON.parse(sessionStorage.getItem(this.key)); return o && [o.x, o.y, o.th, o.dist, o.yaw, o.pitch].every(Number.isFinite) ? o : null; } catch (e) { return null; } },
-  save() { try { sessionStorage.setItem(this.key, JSON.stringify({ x: +st.x.toFixed(2), y: +st.y.toFixed(2), th: +st.th.toFixed(4), z: +st.z.toFixed(2), w: weather, dist: orb.dist, yaw: orb.yaw, pitch: orb.pitch })); } catch (e) { } },
+  save() { try { sessionStorage.setItem(this.key, JSON.stringify({ x: +st.x.toFixed(2), y: +st.y.toFixed(2), th: +st.th.toFixed(4), z: +st.z.toFixed(2), w: weather, dist: orb.dist, yaw: orb.yaw, pitch: orb.pitch, demo: DEMO.on })); } catch (e) { } },
   start() { const g = k => { const r = location.hash.match(new RegExp('[#&]' + k + '=(-?[\\d.]+)')); return r ? +r[1] : null; }, o = this.read(), nav = performance.getEntriesByType('navigation')[0], link = g('x') !== null && g('y') !== null;
-    if (o && (!link || nav && nav.type === 'reload') && this.put(o.x, o.y, o.th, Number.isFinite(o.z) ? o.z : o.up ? 99 : 0)) { orb.dist = o.dist; orb.yaw = o.yaw; orb.pitch = o.pitch; hideIntro(); return WEATHER[o.w] ? o.w : 'sol'; }
+    if (o && (!link || nav && nav.type === 'reload') && this.put(o.x, o.y, o.th, Number.isFinite(o.z) ? o.z : o.up ? 99 : 0)) { orb.dist = o.dist; orb.yaw = o.yaw; orb.pitch = o.pitch; hideIntro(); this.demo = o.demo; return WEATHER[o.w] ? o.w : 'sol'; }
     if (link) this.put(g('x'), g('y'), g('r') !== null ? g('r') * Math.PI / 180 : st.th, g('z') || (TOWN.LEVEL.deck(g('x'), g('y'), TOWN.LEVEL.near(g('x'), g('y'), 99)) ? 99 : 0)); return 'sol'; } };
-setWeather(PLACE.start()); step(0); st.camTh = st.th; step(0);
-window.TOUR = { toRoad, collides, COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: () => renderer.render(scene, camera), blocked, renderer };
+setWeather(PLACE.start()); step(0); st.camTh = st.th; step(0); if (PLACE.demo) DEMO.set(true, false);
+window.TOUR = { DEMO, toRoad, collides, COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: () => renderer.render(scene, camera), blocked, renderer };
 addEventListener('pagehide', () => PLACE.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) PLACE.save(); }); setInterval(() => PLACE.save(), 1000);
 if (!TEST) requestAnimationFrame(frame); else { hud(1); renderer.render(scene, camera); }
