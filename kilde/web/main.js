@@ -477,22 +477,22 @@ const rainFx = precip(7000, true), snowFx = precip(5000, false);
 // ---------------------------------------------------------------- language (Danish / English) for menus, help and messages; street and shop names stay as they are
 const I18N = {
   da: { html: 'da', wx: 'Vejr', regn: 'Regn', sol: 'Solskin', sommer: 'Sommer', vinter: 'Vinter', sndOn: '🔊 Lyd til', sndOff: '🔇 Lyd fra', sndTitle: 'Slå lyd til eller fra (L)', tOn: 'Lyd til', tOff: 'Lyd fra',
-    langBtn: 'English', langTitle: 'Change language to English', langCode: 'en', unit: 'km/t', near: 'Lige her: ', copyBtn: 'Kopiér', copied: 'Kopieret – sæt det ind i din besked', posT: 'Position', aimT: 'Udpeget', coHelp: 'Shift+klik: udpeg et sted · K: skjul/vis', roof: 'Kvickly, parkering på taget', bridge: 'Højbroen', edge: 'Her slutter kortet – vend om.', mapTitle: 'M: stort/lille kort',
+    langBtn: 'English', langTitle: 'Change language to English', langCode: 'en', unit: 'km/t', near: 'Lige her: ', copyBtn: 'Kopiér', copied: 'Kopieret – sæt det ind i din besked', posT: 'Position', aimT: 'Udpeget', coHelp: 'Shift+klik: udpeg et sted · K: skjul/vis', roof: 'Kvickly, parkering på taget', bridge: 'Højbroen', edge: 'Her slutter kortet – vend om.', back: 'Tilbage på vejen', stuck: 'Sidder du fast? Tryk R for at komme til nærmeste vej.', stuckT: 'Sidder du fast? Tryk på ↺ for at komme til nærmeste vej.', padR: 'Til nærmeste vej', mapTitle: 'M: stort/lille kort',
     pad: ['Træd', 'Venstre', 'Brems', 'Højre'],
-    keys: '<kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · musehjul zoom · træk med musen for at se dig omkring',
+    keys: '<kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · <kbd>R</kbd> til nærmeste vej · musehjul zoom · træk med musen for at se dig omkring',
     h: 'Rundt i Nykøbing F. på ladcykel',
     p: 'Start på Torvet og cykl ud i hele Nykøbing F. – villavejene, havnen, broen over Guldborgsund og ud til bygrænsen. Tryk M for et større kort. Vælg vejr øverst: regn, solskin, sommer eller vinter. I regnvejr spejler husene og himlen sig i vandpytterne. Butikkernes navne står på skilte over vinduerne og øverst til venstre, når du er tæt på.',
     rows: [['<kbd>↑</kbd> / <kbd>W</kbd>', 'træd i pedalerne'], ['<kbd>↓</kbd> / <kbd>S</kbd>', 'brems og bak'], ['<kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd>', 'styr'], ['musehjul', 'zoom ind og ud – helt ud til fugleperspektiv'], ['træk med musen', 'se dig omkring (dobbeltklik nulstiller)'],
-      ['<kbd>C</kbd>', 'skift mellem at se cyklen udefra og fra sadlen'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'vejr: regn, solskin, sommer, vinter'], ['<kbd>M</kbd>', 'stort eller lille kort'], ['<kbd>K</kbd>', 'vis eller skjul koordinater til fejlmelding (Shift+klik udpeger et sted)'], ['<kbd>mellemrum</kbd>', 'fodgængerne går til side']],
+      ['<kbd>C</kbd>', 'skift mellem at se cyklen udefra og fra sadlen'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'vejr: regn, solskin, sommer, vinter'], ['<kbd>M</kbd>', 'stort eller lille kort'], ['<kbd>R</kbd>', 'sidder du fast: flyt til nærmeste vej'], ['<kbd>K</kbd>', 'vis eller skjul koordinater til fejlmelding (Shift+klik udpeger et sted)'], ['<kbd>mellemrum</kbd>', 'fodgængerne går til side']],
     go: 'Tryk på en piletast for at køre.' },
   en: { html: 'en', wx: 'Weather', regn: 'Rain', sol: 'Sunshine', sommer: 'Summer', vinter: 'Winter', sndOn: '🔊 Sound on', sndOff: '🔇 Sound off', sndTitle: 'Turn sound on or off (L)', tOn: 'Sound on', tOff: 'Sound off',
-    langBtn: 'Dansk', langTitle: 'Skift sprog til dansk', langCode: 'da', unit: 'km/h', near: 'Right here: ', copyBtn: 'Copy', copied: 'Copied – paste it into your message', posT: 'Position', aimT: 'Marked', coHelp: 'Shift+click: mark a spot · K: hide/show', roof: 'Kvickly rooftop car park', bridge: 'Højbroen', edge: 'The map ends here – turn around.', mapTitle: 'M: large/small map',
+    langBtn: 'Dansk', langTitle: 'Skift sprog til dansk', langCode: 'da', unit: 'km/h', near: 'Right here: ', copyBtn: 'Copy', copied: 'Copied – paste it into your message', posT: 'Position', aimT: 'Marked', coHelp: 'Shift+click: mark a spot · K: hide/show', roof: 'Kvickly rooftop car park', bridge: 'Højbroen', edge: 'The map ends here – turn around.', back: 'Back on the road', stuck: 'Stuck? Press R to go to the nearest road.', stuckT: 'Stuck? Tap ↺ to go to the nearest road.', padR: 'To the nearest road', mapTitle: 'M: large/small map',
     pad: ['Pedal', 'Left', 'Brake', 'Right'],
-    keys: '<kbd>↑</kbd> pedal · <kbd>↓</kbd> brake/reverse · <kbd>←</kbd><kbd>→</kbd> steer · <kbd>C</kbd> camera · <kbd>M</kbd> map · mouse wheel zoom · drag with the mouse to look around',
+    keys: '<kbd>↑</kbd> pedal · <kbd>↓</kbd> brake/reverse · <kbd>←</kbd><kbd>→</kbd> steer · <kbd>C</kbd> camera · <kbd>M</kbd> map · <kbd>R</kbd> to nearest road · mouse wheel zoom · drag with the mouse to look around',
     h: 'Around Nykøbing F. on a cargo bike',
     p: 'Start at Torvet, the town square, and ride out into all of Nykøbing F. – the residential streets, the harbour, the bridge across Guldborgsund and out to the edge of town. Press M for a larger map. Choose the weather at the top: rain, sunshine, summer or winter. In the rain the houses and the sky are mirrored in the puddles. Shop names are on the signs above the windows, and at the top left when you are close.',
     rows: [['<kbd>↑</kbd> / <kbd>W</kbd>', 'pedal'], ['<kbd>↓</kbd> / <kbd>S</kbd>', 'brake and reverse'], ['<kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd>', 'steer'], ['mouse wheel', 'zoom in and out – all the way to a bird\'s-eye view'], ['drag with the mouse', 'look around (double-click resets)'],
-      ['<kbd>C</kbd>', 'switch between seeing the bike from outside and from the saddle'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'weather: rain, sunshine, summer, winter'], ['<kbd>M</kbd>', 'large or small map'], ['<kbd>K</kbd>', 'show or hide coordinates for reporting errors (Shift+click marks a spot)'], ['<kbd>space</kbd>', 'pedestrians step aside']],
+      ['<kbd>C</kbd>', 'switch between seeing the bike from outside and from the saddle'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'weather: rain, sunshine, summer, winter'], ['<kbd>M</kbd>', 'large or small map'], ['<kbd>R</kbd>', 'stuck? move to the nearest road'], ['<kbd>K</kbd>', 'show or hide coordinates for reporting errors (Shift+click marks a spot)'], ['<kbd>space</kbd>', 'pedestrians step aside']],
     go: 'Press an arrow key to ride.' } };
 let LANG = 'da', curW = 'sol'; try { if (localStorage.getItem('rundtur-sprog') === 'en') LANG = 'en'; } catch (e) { }
 const tr = k => I18N[LANG][k];
@@ -500,7 +500,7 @@ function applyLang() {
   const L = I18N[LANG]; document.documentElement.lang = L.html; $('wxl').textContent = L.wx; $('wx').setAttribute('aria-label', L.wx);
   document.querySelectorAll('#wx button[data-w]').forEach(b => { b.textContent = L[b.dataset.w]; }); $('wlabel').textContent = L[curW];
   const lb = $('lang'); lb.textContent = L.langBtn; lb.title = L.langTitle; lb.lang = L.langCode; $('snd').title = L.sndTitle; SND.label();
-  $('unit').textContent = L.unit; $('co_c').textContent = L.copyBtn; $('co_h').textContent = L.coHelp; $('keys').innerHTML = L.keys; $('map').title = L.mapTitle; document.querySelectorAll('#pad button').forEach((b, i) => b.setAttribute('aria-label', L.pad[i]));
+  $('unit').textContent = L.unit; $('co_c').textContent = L.copyBtn; $('co_h').textContent = L.coHelp; $('keys').innerHTML = L.keys; $('map').title = L.mapTitle; document.querySelectorAll('#pad button[data-k]').forEach((b, i) => b.setAttribute('aria-label', L.pad[i])); $('back').setAttribute('aria-label', L.padR);
   $('i_h').textContent = L.h; $('i_p').textContent = L.p; $('i_t').innerHTML = L.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); $('i_go').textContent = L.go;
 }
 $('lang').addEventListener('click', e => { LANG = LANG === 'da' ? 'en' : 'da'; try { localStorage.setItem('rundtur-sprog', LANG); } catch (err) { } applyLang(); e.currentTarget.blur(); });
@@ -674,10 +674,11 @@ const st = { z: 0, pit: 0, x: 12, y: -14, th: -0.6, v: 0, steer: 0, cam: 0, camT
 const orb = { yaw: 0, pitch: 0.34, dist: 5.0, idle: 9, fpPitch: -0.06 };
 const keys = {};
 const KM = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
-addEventListener('keydown', e => { if (KM[e.code]) { keys[KM[e.code]] = 1; e.preventDefault(); hideIntro(); } SND.init(); if (SOUND && e.code === 'KeyL') SND.toggle(); if (e.code === 'KeyC') { orb.dist = orb.dist < 1.3 ? 5.0 : 0.8; orb.yaw = 0; } const wk = { Digit1: 'regn', Digit2: 'sol', Digit3: 'sommer', Digit4: 'vinter' }[e.code]; if (wk) setWeather(wk); if (e.code === 'Space') { bell(); PED.ring(); e.preventDefault(); } if (e.code === 'KeyM') $('map').classList.toggle('big'); });
+addEventListener('keydown', e => { if (KM[e.code]) { keys[KM[e.code]] = 1; e.preventDefault(); hideIntro(); } SND.init(); if (SOUND && e.code === 'KeyL') SND.toggle(); if (e.code === 'KeyC') { orb.dist = orb.dist < 1.3 ? 5.0 : 0.8; orb.yaw = 0; } const wk = { Digit1: 'regn', Digit2: 'sol', Digit3: 'sommer', Digit4: 'vinter' }[e.code]; if (wk) setWeather(wk); if (e.code === 'Space') { bell(); PED.ring(); e.preventDefault(); } if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { hideIntro(); toRoad(); } if (e.code === 'KeyM') $('map').classList.toggle('big'); });
 addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = 0; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
-document.querySelectorAll('#pad button').forEach(b => { const k = b.dataset.k; const on = e => { e.preventDefault(); keys[k] = 1; hideIntro(); }, off = e => { e.preventDefault(); keys[k] = 0; };
+$('back').addEventListener('click', () => { hideIntro(); toRoad(); });
+document.querySelectorAll('#pad button[data-k]').forEach(b => { const k = b.dataset.k; const on = e => { e.preventDefault(); keys[k] = 1; hideIntro(); }, off = e => { e.preventDefault(); keys[k] = 0; };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); });
 { const el = renderer.domElement; let drag = null; el.style.touchAction = 'none'; el.style.cursor = 'grab';
   el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; });
@@ -766,7 +767,19 @@ const barred = (x, y, z, on) => { const b = TOWN.LEVEL.bar(x, y, z, on); return 
 function collides(x, y, th, z = st.z) { const s = Math.sin(th), c = Math.cos(th), on = TOWN.LEVEL.deck(x, y, z); for (const [l, f] of hitPts) { if (barred(x + s * f + c * l, y + c * f - s * l, z, on)) return true; } return !TOWN.inside(x, y); }
 let toastT = 0; function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); toastT = 2.5; }
 
+// R: out of any corner and onto the nearest street, on its right-hand side and with room to ride on
+function toRoad() {
+  for (const [e, s0] of TRAFFIC.streets(st.x, st.y)) for (let k = 0; k < 9; k++) {
+    const s = s0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5; if (s < 0 || s > e.L) continue;
+    const p = TRAFFIC.at(e, s), a = TRAFFIC.at(e, s - 1), b = TRAFFIC.at(e, s + 1); let th = Math.atan2(b[0] - a[0], b[1] - a[1]); if (Math.cos(th - st.th) < 0) th += Math.PI; th = Math.atan2(Math.sin(th), Math.cos(th));
+    for (const o of e.c <= 2 ? [1.6, .8, 0, -1.6] : [0, 1, -1]) { const x = p[0] + Math.cos(th) * o, y = p[1] - Math.sin(th) * o, z = TOWN.LEVEL.start(x, y, e.f & 128);
+      if ([0, 1.5, 3].some(d => { const u = x + Math.sin(th) * d, v = y + Math.cos(th) * d; return collides(u, v, th, d ? TOWN.LEVEL.near(u, v, z) : z) || TRAFFIC.hit(u, v, th); })) continue;
+      Object.assign(st, { x, y, z, th, v: 0, steer: 0, pit: 0, camTh: th }); orb.yaw = 0; STUCK.t = 0; toast(tr('back')); return true; } }
+  return false;
+}
+const STUCK = { x: 0, y: 0, t: 0, touch: matchMedia('(pointer:coarse)').matches };      // pedalling without getting anywhere: tell about the way out
 function step(dt) {
+  if (!(keys.f || keys.b) || Math.hypot(st.x - STUCK.x, st.y - STUCK.y) > .5) { STUCK.x = st.x; STUCK.y = st.y; STUCK.t = 0; } else if ((STUCK.t += dt) > 2) { STUCK.t = -4; if (TOWN.inside(st.x, st.y, 30)) toast(tr(STUCK.touch ? 'stuckT' : 'stuck')); }
   st.t += dt;
   const acc = keys.f ? 3.2 : 0, brake = keys.b ? 1 : 0, MAXV = 7.5;
   SND.update(dt, !!keys.f, !!keys.b);
@@ -1014,6 +1027,8 @@ const TRAFFIC = (() => {
   const busOK = new Set(); E.forEach((e, i) => { e.id = i; for (const d of [0, 1]) if (e.c <= 1 && ok.car(e, d)) busOK.add(i * 2 + d); });
   for (let n = -1; n !== busOK.size;) { n = busOK.size; for (const k of [...busOK]) { const i = k >> 1, e = E[i]; if (!out[k & 1 ? e.a : e.b].some(([j, d]) => j !== i && busOK.has(j * 2 + d))) busOK.delete(k); } }
   const may = (g, e, d) => ok[g.bus ? 'bus' : g.kind](e, d);
+  // the streets nearest to a point (not paths and tracks), each with the place along it
+  const streets = (x, y) => { const l = []; for (const e of E) { if (e.c > 2 && e.c !== 7) continue; let b = 1e9, s = 0; for (let i = 1; i < e.pts.length; i++) { const p = e.pts[i - 1], q = e.pts[i], dx = q[0] - p[0], dy = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - p[0] - t * dx, y - p[1] - t * dy); if (d < b) { b = d; s = e.cum[i - 1] + t * (e.cum[i] - e.cum[i - 1]); } } l.push([e, s, b]); } return l.sort((p, q) => p[2] - q[2]).slice(0, 60); };
   const deg = out.map(l => l.filter(([i]) => E[i].f & 6).length);
   const GC = 150, cells = new Map(), ck = (x, y) => Math.floor(x / GC) * 4096 + Math.floor(y / GC);
   E.forEach((e, i) => { const p = at(e, e.L / 2), k = ck(p[0], p[1]); (cells.get(k) || cells.set(k, []).get(k)).push(i); e.mx = p[0]; e.my = p[1]; });
@@ -1214,7 +1229,7 @@ const TRAFFIC = (() => {
   function update(dt) { if (Math.hypot(st.x - px, st.y - py) > 12) { px = st.x; py = st.y; shown = nearParked(px, py, PARK_R).sort((a, b) => a[0] - b[0]).slice(0, NPARK).map(o => o[1]); }
     VIEW.update(); obstacles(); for (const c of CARS) { if (!c.on) { c.cool = (c.cool || 0) - dt; if (c.cool <= 0 && !spawn(c, c.cool0 !== 1)) c.cool = 1; c.cool0 = 1; } else drive(c, dt); } rideBikes(dt); walkPeds(dt); drawCars(); drawBikes(); }
   const reset = () => { for (const g of [...CARS, ...BIKES, ...PEDS]) { unlock(g); g.on = false; g.cool = 0; g.cool0 = 0; } };
-  return { update, hit, BUS, busOK, CARS, BIKES, PEDS, PK, E, reset, inBox, isReady: () => ready };
+  return { update, hit, streets, at, BUS, busOK, CARS, BIKES, PEDS, PK, E, reset, inBox, isReady: () => ready };
 })();
 
 // ---------------------------------------------------------------- HUD: street name, speed, minimap
@@ -1290,6 +1305,6 @@ const PLACE = { key: 'rundtur-sted',
     if (o && (!link || nav && nav.type === 'reload') && this.put(o.x, o.y, o.th, Number.isFinite(o.z) ? o.z : o.up ? 99 : 0)) { orb.dist = o.dist; orb.yaw = o.yaw; orb.pitch = o.pitch; hideIntro(); return WEATHER[o.w] ? o.w : 'sol'; }
     if (link) this.put(g('x'), g('y'), g('r') !== null ? g('r') * Math.PI / 180 : st.th, g('z') || (TOWN.LEVEL.deck(g('x'), g('y'), TOWN.LEVEL.near(g('x'), g('y'), 99)) ? 99 : 0)); return 'sol'; } };
 setWeather(PLACE.start()); step(0); st.camTh = st.th; step(0);
-window.TOUR = { COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: () => renderer.render(scene, camera), blocked, renderer };
+window.TOUR = { toRoad, collides, COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: () => renderer.render(scene, camera), blocked, renderer };
 addEventListener('pagehide', () => PLACE.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) PLACE.save(); }); setInterval(() => PLACE.save(), 1000);
 if (!TEST) requestAnimationFrame(frame); else { hud(1); renderer.render(scene, camera); }

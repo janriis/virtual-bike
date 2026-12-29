@@ -29,7 +29,7 @@ kbd{display:inline-block;border:1px solid #fff6;border-radius:4px;padding:0 5px;
 #intro .go{margin-top:12px;font-weight:600;color:#ffb23e}
 #pad{position:fixed;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}
 #pad button{background:#12181cc8;color:#fff;border:1px solid #fff5;border-radius:12px;font-size:22px;touch-action:none}
-@media (pointer:coarse){#pad{display:grid}#keys{display:none}}
+@media (pointer:coarse){#pad{display:grid}#keys{display:none}}@media (pointer:coarse) and (max-width:700px){#pad{bottom:124px}}
 @media (max-width:700px){#keys{display:none}#map{width:130px}}
 #coord{position:fixed;right:14px;bottom:62px;background:#12181cd9;border-radius:10px;padding:9px 11px;color:#fff;font-size:12px;max-width:270px}#coord pre{margin:0 0 7px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;user-select:text}#coord button{background:#ffb23e;color:#1b2228;border:0;border-radius:6px;padding:4px 10px;font:600 12px inherit;cursor:pointer;margin-right:8px}#coord small{opacity:.75}@media (max-width:700px){#coord{display:none}}
 #credit{position:fixed;right:14px;bottom:5px;font-size:10.5px;opacity:.8;text-shadow:0 1px 4px #000}#credit a{color:#fff;text-decoration:none}
@@ -37,8 +37,8 @@ kbd{display:inline-block;border:1px solid #fff6;border-radius:4px;padding:0 5px;
 <div id="top"><small>Nykøbing Falster · <span id="wlabel"></span></small><div id="street"></div><div id="near"></div></div>
 <div id="map" title="M: stort/lille kort"><canvas id="mapc" width="420" height="420"></canvas></div>
 <div id="spd"><b id="speed">0</b><span id="unit">km/t</span></div>
-<div id="keys"><kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · musehjul zoom · træk med musen for at se dig omkring</div>
-<div id="pad"><span></span><button data-k="f" aria-label="Træd">▲</button><span></span><button data-k="l" aria-label="Venstre">◀</button><button data-k="b" aria-label="Brems">▼</button><button data-k="r" aria-label="Højre">▶</button></div>
+<div id="keys"><kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · <kbd>R</kbd> til nærmeste vej · musehjul zoom · træk med musen for at se dig omkring</div>
+<div id="pad"><button id="back" aria-label="Til nærmeste vej">↺</button><button data-k="f" aria-label="Træd">▲</button><span></span><button data-k="l" aria-label="Venstre">◀</button><button data-k="b" aria-label="Brems">▼</button><button data-k="r" aria-label="Højre">▶</button></div>
 <div id="wx" role="group" aria-label="Vejr"><span id="wxl">Vejr</span><button data-w="regn">Regn</button><button data-w="sol">Solskin</button><button data-w="sommer">Sommer</button><button data-w="vinter">Vinter</button><i></i><button id="snd" aria-pressed="true" title="Slå lyd til eller fra (L)">🔊 Lyd til</button><i></i><button id="lang" title="Change language to English" lang="en">English</button></div>
 <div id="coord"><pre id="co_t"></pre><button id="co_c"></button><small id="co_h"></small></div>
 <div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
