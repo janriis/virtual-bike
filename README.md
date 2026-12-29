@@ -36,7 +36,7 @@ Stil dig ved stedet, brug evt. Shift+klik til at udpege det, tryk **Kopiér**, o
 
 ## Hvor virkeligt er det?
 
-Gader, grundplaner og butiksnavne kommer fra OpenStreetMap. Langgade, Brogade, Klosterkirken, Midtpunktet, Netto, restaurant Duomo og murstensbygningen ved siden af på Fejøgade, Kvickly på Højbrogade samt sukkerfabrikken er tilpasset, så de ligner. Resten af husene har rigtig grundplan, men gættet højde, farve, facade og tag. Mennesker, biler, bybusser og butiksudstillinger er opdigtede; busserne følger hovedgaderne, ikke rigtige ruter. Rundturen har ingen forbindelse til de viste butikker.
+Gader, grundplaner og butiksnavne kommer fra OpenStreetMap. Langgade, Brogade, Klosterkirken, Midtpunktet, Netto, restaurant Duomo og murstensbygningen ved siden af på Fejøgade, Kvickly på Højbrogade samt sukkerfabrikken er tilpasset, så de ligner. Resten af husene har rigtig grundplan, men gættet højde, farve, facade og tag. Mennesker, biler, bybusser og butiksudstillinger er opdigtede; busserne følger hovedgaderne, ikke rigtige ruter. Lyssignalerne står i de 20 kryds, hvor OpenStreetMap har dem, og biler, busser, cyklister og fodgængere følger dem; standernes præcise plads og tiderne er gættet. Rundturen har ingen forbindelse til de viste butikker.
 
 ## Byg selv
 
@@ -57,6 +57,8 @@ python3 materialer.py            # brosten, fliser, asfalt, græs, mursten, puds
 python3 facade.py                # vinduer, døre og butiksfronter
 python3 trae.py                  # træer
 ```
+
+**Lyskryds:** Krydsene står i `SIGJ` i `kilde/prep_net.py`; signalpunkterne fra OpenStreetMap ligger i `kilde/signaler_osm.json`.
 
 Bussernes folie er `kilde/bus/folie.jpg`. Den tegnes af `node kilde/bus/folie.mjs` (kræver Playwright).
 

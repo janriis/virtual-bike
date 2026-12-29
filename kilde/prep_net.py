@@ -104,11 +104,110 @@ for e in el:
 for x, y, s_ in huse.CARS:                          # marked bays read off Street View
     if random.random() < .7: put(x, y, huse.CAR_DIR, clear=.75)
 for x, y, th in huse.roof_cars() + huse.yard_cars(): cars.append((x, y, th, random.randrange(1 << 16)))      # the roof of Kvickly
+dm_ = lambda v: int(round(v * 10)); dm2 = lambda v: round(v, 2)
+# ---- signal-controlled junctions (signaler_osm.json: every node in OpenStreetMap with traffic lights). Centre, radius of the core where the streams cross, and phase offset in seconds
+SIGJ = [('Brovejen/Vesterskovvej/Engboulevarden', 598, 17, 17, 0), ('Brovejen/Nørregade/Banegårdspladsen', 578, -100, 17, 0), ('Østerbrogade/Nygade/Tværgade/Voldgade', 309, -295, 6, 5), ('Brovejen/Højbrogade', 490, -330, 11, 20),
+        ('Brovejen/Fejøgade', 202, -772, 12, 9), ('Fejøgade/Prinsholmvej', 151, -729, 5, 9), ('Engboulevarden/Vestensborg Alle', 82, 349, 5, 14), ('Gaabensevej/Nybrogade', -23, 645, 5, 26), ('Gaabensevej/Stubbekøbingvej', -20, 687, 5, 26),
+        ('Gaabensevej/Hammerlodden/Ejegodvej', -30, 1353, 5, 3), ('Gaabensevej/Nordre Ringvej/Parkvej', -8, 1684, 5, 17), ('Skovalleen/Merkurs Plads', 838, 800, 5, 8), ('Vesterskovvej/Grønnegårdsvej/Rosendahlsgade', 938, -140, 5, 11), ('Vesterskovvej/Østre Alle', 1280, -217, 13, 22),
+        ('Østerbrogade/Enighedsvej', 1134, -806, 5, 2), ('Enighedsvej/Gedservej', 1090, -1112, 5, 29), ('Østerbrogade/Gedser Landevej/Kringelborg Alle', 1643, -905, 5, 13), ('Brovejen/Guldborgsundcentret', -1054, -1085, 34, 6), ('Brovejen/Eggertsvej/Engmosevej', -1288, -1070, 13, 6), ('Brovejen/Sakskøbingvej/Linde Alle', -2110, -1094, 17, 0)]
+NOZEB = {'Brovejen/Højbrogade', 'Brovejen/Fejøgade', 'Brovejen/Guldborgsundcentret'}      # no zebra crossing over Brovejen itself (Street View, autumn 2025)
+GREENP = {'Brovejen/Vesterskovvej/Engboulevarden', 'Brovejen/Nørregade/Banegårdspladsen', 'Brovejen/Fejøgade', 'Vesterskovvej/Østre Alle'}   # dark green posts there, galvanised ones elsewhere
+SN = [(n['kind'], xy(n)) for n in json.load(open('signaler_osm.json'))['nodes'] if n['kind'] in ('signal', 'crossing')]
+nxy = {}
+for e in E: nxy[e['a']], nxy[e['b']] = e['ln'].coords[0], e['ln'].coords[-1]
+CE = [i for i, e in enumerate(E) if e['c'] <= 2]; TRIMC = [8, 7, 6.5]; POFF = [5.55, 4.85, 4.4]; sig = []
+adist = lambda a, b: abs(math.atan2(math.sin(a - b), math.cos(a - b)))
+def lane_free(x, y, m): return all(E[i]['ln'].distance(Point(x, y)) > WID[E[i]['c']] / 2 + m for i in near_e)
+for name, cx, cy, R, off in SIGJ:
+    core = {n for i in CE for n in (E[i]['a'], E[i]['b']) if math.dist(nxy[n], (cx, cy)) <= R}; assert core, name
+    ap = []                                                   # (edge, comes in, goes out, line from the core outwards)
+    for i in CE:
+        e = E[i]; ia, ib = e['a'] in core, e['b'] in core
+        if ia != ib: c = list(e['ln'].coords); ap.append((i, ib or not e['ow'], ia or not e['ow'], LineString(c if ia else c[::-1])))
+    near_e = [i for i in CE if E[i]['ln'].distance(Point(cx, cy)) < 70]
+    brg = lambda l: (lambda p, q: math.atan2(q.y - p.y, q.x - p.x))(l.interpolate(min(6, l.length * .3)), l.interpolate(min(22, l.length)))
+    arms = []
+    for a in ap:
+        b = brg(a[3]); m = [r for r in arms if adist(r['b'], b) < .6 and Point(r['ap'][0][3].coords[0]).distance(Point(a[3].coords[0])) < 26]
+        if m: r = m[0]; r['ap'].append(a); r['b'] = math.atan2(sum(math.sin(brg(q[3])) for q in r['ap']), sum(math.cos(brg(q[3])) for q in r['ap']))
+        else: arms.append(dict(b=b, ap=[a]))
+    best = None                                               # two phases: arms that lie opposite each other run together
+    for mask in range(1, 2 ** (len(arms) - 1)):
+        g = [mask >> k & 1 for k in range(len(arms))]; cost = 0
+        for v in (0, 1):
+            q = [r['b'] for r, w in zip(arms, g) if w == v]; cost += .9 * (len(q) == 1) + 3 * max(0, len(q) - 2) + sum((math.pi - adist(q[i], q[j])) for i in range(len(q)) for j in range(i))
+        if best is None or cost < best[0]: best = (cost, g)
+    for r, g in zip(arms, best[1]): r['g'] = g
+    if min(E[a[0]]['c'] for r in arms if r['g'] == 0 for a in r['ap']) > min(E[a[0]]['c'] for r in arms if r['g'] == 1 for a in r['ap']) or (sum(E[a[0]]['c'] for r in arms if r['g'] == 0 for a in r['ap']) / sum(len(r['ap']) for r in arms if r['g'] == 0) > sum(E[a[0]]['c'] for r in arms if r['g'] == 1 for a in r['ap']) / sum(len(r['ap']) for r in arms if r['g'] == 1)):
+        for r in arms: r['g'] = 1 - r['g']                    # phase 0 is the main road
+    J = dict(name=name, p=[cx, cy], off=off, green=int(name in GREENP), st=[], heads=[], poles=[], bars=[], lines=[]); rep = []
+    for r in arms:
+        u = (math.cos(r['b']), math.sin(r['b'])); v = (-u[1], u[0]); pr = lambda p: (p[0] - cx) * u[0] + (p[1] - cy) * u[1]; la = lambda p: (p[0] - cx) * v[0] + (p[1] - cy) * v[1]
+        at_ = lambda l, S_: next((l.interpolate(k / 4) for k in range(int(l.length * 4) + 1) if pr(l.interpolate(k / 4).coords[0]) >= S_), l.interpolate(1, normalized=True))
+        S_ = None; ins = [a for a in r['ap'] if a[1]]; r['ins'] = ins
+        need = max(pr(a[3].interpolate(min(TRIMC[E[a[0]]['c']] + .3, a[3].length * .6)).coords[0]) for a in r['ap'])      # beyond the curve of the turning cars
+        for kind, add in (('signal', 0), ('crossing', 3.2)):
+            c = [pr(p) + add for k_, p in SN if k_ == kind for a in ins if a[3].distance(Point(p)) < 2.5 and 1.5 < a[3].project(Point(p)) < 40]
+            if c and S_ is None: S_ = min(c); src = kind
+        if S_ is None: S_ = need + 4; src = 'guess'
+        S_ = max(S_, need + (0 if src != 'guess' else 0)); r['S'] = S_; rep.append((round(math.degrees(r['b'])), r['g'], src, round(S_, 1), [E[a[0]]['c'] for a in ins], len(r['ap'])))
+        iv = sorted((la(at_(a[3], S_).coords[0]) - WID[E[a[0]]['c']] / 2, la(at_(a[3], S_).coords[0]) + WID[E[a[0]]['c']] / 2, a[1]) for a in r['ap']); un = []
+        for x0, x1, inn in iv:
+            if un and x0 < un[-1][1] + .6: un[-1][1] = max(un[-1][1], x1); un[-1][2] |= inn
+            else: un.append([x0, x1, inn])
+        P = lambda s, l: (cx + u[0] * s + v[0] * l, cy + u[1] * s + v[1] * l); th = math.atan2(u[0], u[1])
+        zeb = not (name in NOZEB and min(E[a[0]]['c'] for a in r['ap']) == 0); tall = int(min(E[a[0]]['c'] for a in r['ap']) == 0 or name == 'Vesterskovvej/Østre Alle' and r['g'] == 0)
+        for x0, x1, _ in un if zeb else ():                                  # zebra crossing between the stop line and the junction
+            k = math.ceil(x0 + .4)
+            while k < x1 - .4: J['bars'] += [*P(S_ - 2.4, k), th]; k += 1
+        for a in ins:
+            i = a[0]; w = WID[E[i]['c']] / 2; q = at_(a[3], S_); s = a[3].project(q); L_ = E[i]['L']; d = 0 if E[i]['b'] in core else 1; J['st'] += [i, d, dm_(L_ - s), r['g'], 3]
+            l0 = la(q.coords[0]); lo, hi = (l0 - w + .3, l0 + w - .3) if E[i]['ow'] else (l0 + .15, l0 + w - .3); J['lines'] += [*P(S_, (lo + hi) / 2), th, hi - lo]
+        def pole(l, side, car, ped):
+            if not (car or ped): return True
+            for k in range(0, 56):
+                x, y = P(S_ - .3 + (k // 2) * .3 * (1 if k % 2 else -1), l + side * (.45 + (k % 5) * .12))
+                if lane_free(x, y, .35) and not near(Point(x, y), .2): break
+            else: return False
+            J['poles'] += [x, y, tall if car else 0]
+            if car: J['heads'] += [x, y, th, 2 if tall else 0, r['g']]
+            if ped: J['heads'] += [x, y, th + (math.pi / 2 if side > 0 else -math.pi / 2) , 1, 1 - r['g']]      # looks across the street
+            return True
+        ok_ = [pole(un[-1][1], 1, bool(ins), zeb), pole(un[0][0], -1, bool(ins) and len(un) == 1, zeb)]
+        for (a0, a1, _), (b0, b1, inn) in zip(un, un[1:]):
+            if ins and b0 - a1 > 1.0: x, y = P(S_ - .3, (a1 + b0) / 2); J['poles'] += [x, y, tall]; J['heads'] += [x, y, th, 2 if tall else 0, r['g']]
+        if not all(ok_): print('  no room for a pole', name, rep[-1])
+        # pedestrians along the street: they wait where the pavement meets another arm
+        oth = [E[a[0]] for q in arms if q is not r for a in q['ap']]
+        for a in r['ap']:
+            i = a[0]; l = a[3]; d = 0 if E[i]['b'] in core else 1; o = POFF[E[i]['c']]
+            for sd in (1, -1):                                # right (+) and left (-) of the walking direction, which is inwards
+                s = min(l.length, 30)
+                while s > .5:
+                    p, q = l.interpolate(max(0, s - .5)), l.interpolate(s + .5); L_ = math.dist(p.coords[0], q.coords[0]) or 1; tx, ty = (p.x - q.x) / L_, (p.y - q.y) / L_; m = l.interpolate(s); X = Point(m.x + ty * o * sd, m.y - tx * o * sd)
+                    if any(f['ln'].distance(X) < WID[f['c']] / 2 + .5 for f in oth): break
+                    s -= .25
+                J['st'] += [i, d, dm_(E[i]['L'] - s - .3), r['g'], 4 if sd > 0 else 8]
+    # paths and cycle tracks that cross one of the arms
+    for i, e in enumerate(E):
+        if e['c'] not in (5, 6, 7) or e['ln'].distance(Point(cx, cy)) > max(r['S'] for r in arms) + 10: continue
+        for d in ((0,) if e['ow'] else (0, 1)):
+            l = e['ln'] if d == 0 else LineString(list(e['ln'].coords)[::-1]); was = True; s = 0
+            while s < l.length:
+                p = l.interpolate(s); hit_ = [r for r in arms for a in r['ap'] if a[3].distance(p) < WID[E[a[0]]['c']] / 2 + .3 and a[3].project(p) < r['S'] + 10]
+                if hit_ and not was:
+                    f = l.interpolate(min(l.length, s + 1.5)); r = hit_[0]; al = abs((f.x - p.x) * math.cos(r['b']) + (f.y - p.y) * math.sin(r['b'])) / (p.distance(f) or 1)
+                    if al < .75: J['st'] += [i, d, dm_(s - .4), 1 - r['g'], 14]
+                was = bool(hit_); s += .25
+    J['poles'] = [dm2(v) for v in J['poles']]; J['bars'] = [dm2(v) for v in J['bars']]; J['lines'] = [dm2(v) for v in J['lines']]; J['heads'] = [dm2(v) for v in J['heads']]; sig.append(J)
+    print('signals', name, 'arms (bearing, phase, stop line from, distance, lanes in, parts)', rep, 'poles', len(J['poles']) // 3)
+    n0 = len(cars); ns -= sum(1 for c in cars[:ns] if math.dist(c[:2], (cx, cy)) < 40 and any(a[3].distance(Point(c[:2])) < 4.5 and a[3].project(Point(c[:2])) < 24 for r in arms for a in r['ap']))
+    cars[:] = [c for k, c in enumerate(cars) if not (math.dist(c[:2], (cx, cy)) < 40 and any(a[3].distance(Point(c[:2])) < 4.5 and a[3].project(Point(c[:2])) < 24 for r in arms for a in r['ap']))]
 print('parked: street', ns, 'lots', len(cars) - ns, 'in centre', sum(math.hypot(c[0], c[1]) < RC for c in cars))
 dm = lambda v: int(round(v * 10)); out = []
 for i, e in enumerate(E):
     f = e['ow'] | ((i, 0) in car) << 1 | ((i, 1) in car) << 2 | ((i, 0) in bike) << 3 | ((i, 1) in bike) << 4 | e['urban'] << 5 | e['rb'] << 6 | e['up'] << 7
     out += [e['c'], int(f), e['sp'], e['a'], e['b'], len(e['pts'])]; px = py = 0
     for x, y in e['pts']: out += [dm(x) - px, dm(y) - py]; px, py = dm(x), dm(y)
-json.dump(dict(edges=out, nn=len(nid), parked=[v for x, y, th, r in cars for v in (dm(x), dm(y), int(round(th * 100)), r)]), open('net.json', 'w'), separators=(',', ':'))
+json.dump(dict(sig=sig, edges=out, nn=len(nid), parked=[v for x, y, th, r in cars for v in (dm(x), dm(y), int(round(th * 100)), r)]), open('net.json', 'w'), separators=(',', ':'))
 import os; print(os.path.getsize('net.json') // 1024, 'KB')
