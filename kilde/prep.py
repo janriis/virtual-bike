@@ -15,7 +15,7 @@ _way=lambda wid: next(([xy(p) for p in e['geometry']] for e in el if e['type']==
 STREETS=gader.make_streets(_way)
 for e in el:
     t=e.get('tags',{})
-    if 'building' not in t or e['type']=='node': continue
+    if 'building' not in t or e['type']=='node' or e['id'] in (284605085,615806503): continue          # the water tower and Torvet 7 are modelled in huse.py
     for k,r in enumerate(rings(e)):
         if len(r)<4 or r[0]!=r[-1]: continue
         p=Polygon(r)

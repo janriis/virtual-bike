@@ -434,7 +434,7 @@ def folketidende(foot):
     for s in (6.4, 7.2): post(P(s, 1.0), .14, 0, .6, (.33, .33, .32))
     h.foot = Polygon([N, P(8.6, 0)] + [P(*q_) for q_ in dr[1:]] + [P(18.6, 2.1), P(18.6, 0), S, W1, W2, T, V, X, A]); h.door = P(12.5, 3.2)
     h.pois = [('Folketidende', 'kontor', 'newspaper'), ('Radio Sydhavsøerne', 'kontor', 'radio')]; return h
-CLAIMED = {('Lolland-Falsters Folketidende A/S', 405, -162), ('Restaurant Asia', 338, -102), ('H&M', 352, -102), ('Hua Xin', 222.6, -235.8), ('Kb-smørrebrød', 224.3, -235.3)}         # address point lies in the block next door: the name belongs to a house modelled here
+CLAIMED = {('Lolland-Falsters Folketidende A/S', 405, -162), ('Dhaba Indian Kitchen Nykøbing', 62.8, 26.8), ('Restaurant Asia', 338, -102), ('H&M', 352, -102), ('Hua Xin', 222.6, -235.8), ('Kb-smørrebrød', 224.3, -235.3)}         # address point lies in the block next door: the name belongs to a house modelled here
 _st = lambda s, o: (425.1 - .4742 * s - .8804 * o, -123.4 - .8804 * s + .4742 * o)
 FOLKE_SQ = [(Polygon([(433.6, -128), (425.1, -123.4), (421.5, -118.5), (426, -110.5), (436.5, -109), (446, -121), (451, -130), (456.5, -139), (460, -150), (450, -166), (443, -171), (434, -166), (442.7, -151.9), (425.7, -142.8)]), (88, 86, 84)),   # paved yard, soil in the beds, cobbles by the porch
             (Polygon([_st(.4, 0), _st(5.6, 0), _st(5.6, 2.3), _st(.4, 2.3)]), (72, 58, 46)), (Polygon([_st(19, 0), _st(27, 0), _st(27, 2.2), _st(19, 2.2)]), (72, 58, 46)), (Polygon([_st(5.8, 0), _st(19, 0), _st(19, 2.9), _st(5.8, 2.9)]), (118, 113, 106))]
@@ -631,7 +631,161 @@ NOPARK = Polygon([(172, -266), (200, -233), (206, -240), (186.5, -263.5), (189, 
 HUAXIN_SQ = [(Polygon([(222.5, -221.5), (212.2, -237.7), (222.1, -252.5), (196, -284), (179.7, -273), (173, -268), (200, -234), (217, -218)]), (70, 70, 73)),        # asphalt drive and car park, paved forecourt
              (Polygon([(203.2, -235.0), (190.6, -225.5), (193.1, -222.4), (197.2, -218.8), (203.5, -211.8), (216.0, -218.6)]), (138, 130, 120))]
 
-BUILD = {615808193: huaxin, 615808230: smoerrebroed, 615808233: asia, 553474300: folketidende, 615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
+def vandtaarn(foot):
+    """Nykoebing F. Vandtaarn (1908), Hollands Gaard: tapering octagonal tower in pale yellow plaster, a ribbed collar under the tank storey, wide red eaves, tiled roof with a red lookout
+    lantern and a bell-shaped tiled dome with a vane. Measured from Street View Sep 2025 (two views from Hollands Gaard, one from Havnepladsen); total height 43 m from OpenStreetMap.
+    Guessed: the four faces towards Oestergaade, taken to repeat the pattern of the ones that can be seen."""
+    h = House(284605085, 'Nykøbing F. Vandtårn'); c = (51.2, -108.9); A0 = 6.5                     # azimuth of a corner; faces look towards 29 + 45k degrees
+    PL, PL2, ROLL, BASE, RED, RED2, TILE, LEAD, STONE = (.75, .58, .29), (.58, .43, .20), (.95, .72, .36), (.42, .45, .44), (.56, .11, .07), (.36, .075, .045), (.36, .095, .05), (.33, .37, .37), (.50, .48, .43)
+    PROF = [(0, 6.28), (.75, 6.24), (6.0, 6.12), (21.2, 5.12), (23.6, 5.82), (28.4, 5.88)]
+    def rad(z):
+        for (a, r0), (b, r1) in zip(PROF, PROF[1:]):
+            if z <= b: return r0 + (r1 - r0) * (z - a) / (b - a)
+        return PROF[-1][1]
+    def V(k, r, z): t = math.radians(A0 + 45 * k); return (c[0] + r * math.sin(t), c[1] + r * math.cos(t), z)
+    def ring(r0, z0, r1, z1, col, roof=False, n=range(8)):                                         # eight-sided band; corners run clockwise, so k + 1 -> k has the outside to the right
+        for k in n: h.quad([V(k + 1, r0, z0), V(k, r0, z0), V(k, r1, z1), V(k + 1, r1, z1)], col, roof)
+    def on(az, s, z, o, r=None):                                                                    # point on the face looking towards az: s metres to the right seen from outside
+        t = math.radians(az); a = (r or rad(z)) * math.cos(math.pi / 8) + o; return (c[0] + a * math.sin(t) - s * math.cos(t), c[1] + a * math.cos(t) + s * math.sin(t), z)
+    def pane(az, s0, s1, z0, z1, col, o, r=None): h.quad([on(az, s0, z0, o, r), on(az, s1, z0, o, r), on(az, s1, z1, o, r), on(az, s0, z1, o, r)], col)
+    def win(az, s, z0, z1, w, nx, nz, r=None, fr=WHITE):
+        pane(az, s - w / 2 - .1, s + w / 2 + .1, z0 - .1, z1 + .1, fr, .05, r); pw, ph = w / nx, (z1 - z0) / nz
+        for i in range(nx):
+            for j in range(nz): pane(az, s - w / 2 + i * pw + .035, s - w / 2 + (i + 1) * pw - .035, z0 + j * ph + .035, z0 + (j + 1) * ph - .035, GLASS, .075, r)
+    ring(6.34, 0, 6.32, .8, BASE); ring(6.32, .8, 6.24, .82, BASE)
+    ring(rad(.8), .8, rad(5.8), 5.8, PL); ring(6.12, 5.75, 6.32, 5.85, PL2); ring(6.32, 5.85, 6.32, 6.1, PL2); ring(6.32, 6.1, 6.1, 6.25, PL)            # string course above the first floor
+    ring(rad(6), 6, 5.12, 21.2, PL)
+    for i in range(6):                                                                              # the ribbed collar: six rolls, each a little further out
+        z, r0, r1 = 21.2 + i * .4, 5.12 + i * .7 / 6, 5.12 + (i + 1) * .7 / 6
+        ring(r0, z, r1 + .05, z + .12, ROLL); ring(r1 + .05, z + .12, r1 + .05, z + .3, PL); ring(r1 + .05, z + .3, r1, z + .4, PL)
+    ring(5.82, 23.6, 5.88, 28.4, PL)
+    for k in range(8): az = A0 + 22.5 + 45 * k; pane(az, -2.3, 2.3, 27.95, 28.25, PL2, .06)
+    for k in range(8):
+        az = round(A0 + 22.5 + 45 * k)
+        if k % 2:                                                                                   # 74, 164, 254, 344 degrees: two tall windows below, small ones above
+            win(az, 0, 1.25, 3.05, 1.0, 4, 4); win(az, 0, 4.2, 5.4, 1.0, 4, 3)
+            for z in (7.4, 15.2, 23.9 if az == 254 else 26.1): win(az, 0, z, z + .75, .5, 1, 1)
+            for z in (7.4, 15.2): pane(az, -.32, .32, z + 1.05, z + 1.13, PL2, .05)
+            if az == 254: pane(az, -.55, .55, 18.1, 19.2, PL2, .04); pane(az, -.45, .45, 18.2, 19.1, (.40, .33, .20), .06)                                             # tablet with relief
+        else:                                                                                       # 29, 119, 209, 299 degrees: half a turn of the stairs higher
+            for z in (11.5, 18.7, 25.7): win(az, .25, z, z + .75, .5, 1, 1)
+            for z in (11.5, 18.7): pane(az, -.07, .57, z + 1.05, z + 1.13, PL2, .05)
+            pane(az, -1.15, -.95, 2.55, 2.8, (.12, .11, .10), .04)
+            if az == 119: win(az, .5, 6.3, 8.2, .95, 3, 5)
+    ring(5.8, 28.35, 7.1, 28.0, RED); ring(7.1, 28.0, 7.12, 28.18, WHITE)                           # red boarded eaves with a white gutter
+    ring(7.12, 28.18, 3.75, 31.4, TILE, True)
+    ring(3.6, 31.3, 3.45, 33.95, RED2); ring(3.72, 31.35, 3.72, 31.5, RED)
+    for k in range(8):                                                                              # lantern: two arched openings in each side, boarded below
+        az = A0 + 22.5 + 45 * k
+        for s in (-.62, .62):
+            for z0, z1, w in ((32.45, 33.25, .92), (33.25, 33.45, .82), (33.45, 33.6, .56)): pane(az, s - w / 2, s + w / 2, z0, z1, GLASS, .04, 3.53)
+        pane(az, -1.3, 1.3, 32.28, 32.38, RED, .07, 3.56)
+        for i in range(5): pane(az, -1.1 + i * .55 - .02, -1.1 + i * .55 + .02, 31.5, 32.28, RED, .05, 3.6)
+    ring(3.4, 34.1, 4.0, 33.9, RED); ring(4.0, 33.9, 4.0, 34.0, RED)
+    D = [(4.0, 34.0), (3.62, 34.6), (3.42, 35.4), (3.18, 36.3), (2.78, 37.2), (2.2, 37.95), (1.4, 38.55), (.42, 39.0)]                                               # bell-shaped dome
+    for (r0, z0), (r1, z1) in zip(D, D[1:]): ring(r0, z0, r1, z1, TILE, True)
+    for (r0, z0), (r1, z1) in zip([(.46, 38.95), (.2, 39.5), (.08, 41.2)], [(.2, 39.5), (.08, 41.2), (.05, 42.9)]): ring(r0, z0, r1, z1, LEAD)
+    ring(.03, 41.05, .2, 41.25, LEAD); ring(.2, 41.25, .03, 41.45, LEAD)
+    for d in (1, -1): h.quad([(c[0] + a * .8, c[1] + a * .6, z) for a, z in ((0, 42.3), (.9, 42.2), (.9, 42.6), (0, 42.5))][::d], (.30, .25, .12))                      # vane
+    for k, r in ((3, 4.6), (4, 5.4), (5, 4.7), (7, 4.7)):                                           # aerials round the lantern
+        a, b = V(k + .3, r, 30.2)[:2], V(k + .3, r + .5, 34.6)[:2]
+        for d in (1, -1): h.quad([(a[0], a[1], 30.2), (a[0] + .07, a[1] + .05, 30.2), (b[0] + .05, b[1] + .03, 34.8), (b[0], b[1], 34.8)][::d], (.62, .62, .60))
+    # the curved basin in front of the tower, with a low stone kerb on both sides and shrubs along the wall
+    P = lambda t, r, z=0: (c[0] + r * math.sin(math.radians(t)), c[1] + r * math.cos(math.radians(t)), z); h.extra = []
+    for t in range(170, 290, 10):
+        for r0, r1, z in ((8.7, 8.95, .5), (9.75, 10.1, .5)):
+            h.quad([P(t + 10, r1), P(t, r1), P(t, r1, z), P(t + 10, r1, z)], STONE); h.quad([P(t, r0), P(t + 10, r0), P(t + 10, r0, z), P(t, r0, z)], STONE)
+            h.quad([P(t, r0, z), P(t + 10, r0, z), P(t + 10, r1, z), P(t, r1, z)][::-1], STONE)
+        h.quad([P(t, 8.95, .36), P(t + 10, 8.95, .36), P(t + 10, 9.75, .36), P(t, 9.75, .36)][::-1], (.16, .24, .23))
+        h.extra.append(Polygon([P(t, 8.7)[:2], P(t + 10, 8.7)[:2], P(t + 10, 10.1)[:2], P(t, 10.1)[:2]]))
+    for t in (170, 290):
+        q = [P(t, 8.7), P(t, 10.1), P(t, 10.1, .5), P(t, 8.7, .5)]; h.quad(q if t == 170 else q[::-1], STONE); h.quad(q[::-1] if t == 170 else q, STONE)
+    for t, w in ((152, .9), (184, 1.3), (207, .8), (233, 1.0), (278, 1.1)):                           # lavender and low shrubs
+        x, y, _ = P(t, 7.0); f = frame((x, y), (math.cos(math.radians(t)), -math.sin(math.radians(t)))); 
+        for i in range(int(w * 5)):
+            u, v, q, g = -w + i * .42, .18 * math.sin(i * 2.3 + t), .30 + .07 * math.sin(i * 1.7 + t), (.10 + .03 * (i % 3), .14 + .02 * (i % 2), .075 + .02 * (i % 3))
+            for a in range(6):
+                e0, e1 = [(math.cos(b * math.pi / 3), math.sin(b * math.pi / 3)) for b in (a, a + 1)]; m = lambda e, k, z: (*f(u + e[0] * q * k, v + e[1] * q * k), z)
+                for (k0, z0), (k1, z1) in (((.8, 0), (1.1, .3)), ((1.1, .3), (.6, .55 + q * .3)), ((.6, .55 + q * .3), (.02, .65 + q * .3))): h.quad([m(e1, k0, z0), m(e0, k0, z0), m(e0, k1, z1), m(e1, k1, z1)], g)
+    h.foot = Polygon([V(k, 6.34, 0)[:2] for k in range(8)][::-1]); h.door = on(164, 0, 0, 1.2)[:2]; h.pois = [('Nykøbing F. Vandtårn', 'kultur', 'water_tower', h.door)]; return h
+
+def torvet7(foot):
+    """Torvet 7, the grey three-storey house with fluted pilasters where Dhaba Indian Kitchen is, with the restaurant's terrace towards Torvet: zinc pavilion, planters with bamboo, tables.
+    Street View Sep 2019 (front and terrace) and Oct 2025 (Kongensgade side and the pavilion). Guessed: the south side, the low part in the corner towards Dronningensgade, the roof."""
+    h = House(615806503, 'Torvet 7'); GR, GR2, PLI, WH, SL, BRZ = (.215, .20, .175), (.27, .235, .195), (.165, .135, .122), (.74, .74, .71), (.075, .077, .08), (.035, .035, .038); EV = 10.2
+    A, C = (53.0, 34.2), (54.16, 26.5); up = lambda r: r if Polygon(r).exterior.is_ccw else r[::-1]
+    main = up([A, C, (59.2, 27.0), (59.7, 22.95), (76.0, 23.2), (75.9, 31.4), (75.0, 34.1), (67.3, 34.0), (66.5, 38.0)]); low = up([C, (54.7, 22.9), (59.7, 22.95), (59.2, 27.0)])
+    def win(f, s, z, w=1.15, hh=1.75, nx=4, nz=4): f.window(s, z, z + hh, w, nx, nz, WH, .07, .06); f.box(s - w / 2 - .12, s + w / 2 + .12, z - .12, z, (.20, .14, .12), .12)
+    BAYS = {(A, C): 0, ((66.5, 38.0), A): 4, ((59.7, 22.95), (76.0, 23.2)): 5, ((76.0, 23.2), (75.9, 31.4)): 3, ((75.0, 34.1), (67.3, 34.0)): 3, ((67.3, 34.0), (66.5, 38.0)): 1, (C, (59.2, 27.0)): 1}
+    for a, b in zip(main, main[1:] + main[:1]):
+        f = h.face(a, b); f.rect(0, f.L, 0, EV, GR); f.rect(0, f.L, 0, 1.35, PLI, .04); f.box(0, f.L, 3.95, 4.2, GR2, .1); f.box(0, f.L, EV - .35, EV, (.30, .16, .12), .35); n = BAYS.get((a, b), 0)
+        for i in range(n):
+            for z in (1.75, 4.75, 7.45): win(f, (i + .5) * f.L / n, z)
+            if n == 4: f.window((i + .5) * f.L / n, .35, 1.0, 1.1, 4, 1, WH, .08, .07)
+    W = h.face(A, C)                                   # front towards Torvet: four pilasters, three bays, the door in the middle
+    for s in (.42, 2.62, 5.18, 7.36):
+        W.box(s - .36, s + .36, 4.2, 9.5, GR2, .16); W.box(s - .44, s + .44, 9.3, 9.75, GR2, .24); W.box(s - .42, s + .42, 1.35, 3.95, GR, .1)
+        for k in range(5): W.rect(s - .28 + k * .13, s - .24 + k * .13, 4.5, 9.2, tuple(v * .6 for v in GR2), .175)
+    W.box(0, W.L, 9.75, EV, GR2, .42); W.rect(.2, W.L - .2, EV, EV + .85, GR); W.rect(.2, W.L - .2, EV + .75, EV + .85, GR2, .05)
+    h.quad([W.p(W.L - .2, EV, -.05), W.p(.2, EV, -.05), W.p(.2, EV + .85, -.05), W.p(W.L - .2, EV + .85, -.05)], GR)
+    for s in (1.52, 3.9, 6.28):
+        for z in ((4.75, 7.45) if s == 3.9 else (1.75, 4.75, 7.45)): win(W, s, z)
+    W.box(3.15, 4.65, 1.2, 3.8, (.30, .20, .17), .1); W.rect(3.42, 4.38, 1.3, 3.0, (.36, .15, .05), .13); W.rect(3.42, 4.38, 3.1, 3.6, GLASS, .13); W.rect(3.88, 3.92, 1.35, 2.95, (.18, .07, .03), .15)
+    for s in (2.6, 5.2): W.box(s - .36, s + .36, 1.95, 2.4, BRZ, .16); W.label(s, 2.17, .66, .36, .18, 'DHABA', '#d9a441', '#0c0c0d')
+    h.lid(main, EV, SL, True)                          # low roof, not visible from the street
+    for a, b in zip(low, low[1:] + low[:1]):
+        f = h.face(a, b); f.rect(0, f.L, 0, 3.4, GR); f.rect(0, f.L, 0, .6, PLI, .04)
+        if a[1] < 23 and b[1] < 23: win(f, f.L * .5, 1.1, 1.6, 1.5)
+    h.lid(low, 3.4, SL, True)
+    def stick(a, b, t, c):                             # square bar between two points
+        d = [b[i] - a[i] for i in range(3)]; L = math.hypot(*d); d = [v / L for v in d]; u = (-d[1], d[0], 0) if abs(d[2]) < .95 else (1, 0, 0); m = math.hypot(*u); u = [v * t / m for v in u]
+        w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]]; q = [[u[i] * p + w[i] * r for i in range(3)] for p, r in ((1, 1), (-1, 1), (-1, -1), (1, -1))]; P = lambda o, e: tuple(o[i] + e[i] for i in range(3))
+        for i in range(4): h.quad([P(a, q[i]), P(a, q[(i + 1) % 4]), P(b, q[(i + 1) % 4]), P(b, q[i])], c)
+    p = W.p(3.9, EV, -.5); stick(p, (p[0], p[1], EV + 5), .05, (.6, .6, .58))
+    for g in (1, -1): h.quad([(p[0], p[1], EV + 3.9), (p[0] + 1.5, p[1] + .5, EV + 3.75), (p[0] + 1.5, p[1] + .5, EV + 4.75), (p[0], p[1], EV + 4.9)][::g], (.03, .04, .09))
+    # steps up to the door, with black railings
+    G, RAIL = (.36, .35, .335), (.03, .03, .032); cw = lambda a, b, c, d: [W.p(a, 0, c)[:2], W.p(b, 0, c)[:2], W.p(b, 0, d)[:2], W.p(a, 0, d)[:2]]
+    h.block(cw(2.9, 5.6, .02, 1.7), 0, 1.25, G)
+    for i in range(6): h.block(cw(2.9 - (i + 1) * .33, 2.9 - i * .33, .02, 1.7), 0, 1.25 - (i + 1) * .18, G)
+    for zz in (1.4, 2.15): stick(W.p(2.9, zz, 1.65), W.p(5.55, zz, 1.65), .025, RAIL); stick(W.p(5.55, zz, 1.65), W.p(5.55, zz, .1), .025, RAIL); stick(W.p(.95, zz - 1.1, 1.65), W.p(2.9, zz, 1.65), .025, RAIL)
+    for i in range(14): stick(W.p(2.9 + i * .2, 1.25, 1.65), W.p(2.9 + i * .2, 2.15, 1.65), .012, RAIL)
+    for i in range(1, 9): x = .95 + i * .22; z = 1.05 + (x - .95) / 1.95 * 1.1; stick(W.p(x, max(0, z - .95), 1.65), W.p(x, z, 1.65), .012, RAIL)
+    # pavilion of dark zinc with a pyramid roof and a cowl
+    ZN, ZN2, COR, SG = (.105, .11, .115), (.17, .178, .185), (.17, .055, .03), (.045, .045, .046); c = (45.2, 29.2); a0 = .30
+    ring = lambda r, k=8: [(c[0] + r * math.cos(a0 + i * 2 * math.pi / k), c[1] + r * math.sin(a0 + i * 2 * math.pi / k)) for i in range(k)]; r0, r1, r2 = ring(2.35), ring(2.5), ring(.42)
+    for i in range(8):
+        j = (i + 1) % 8; f = h.face(r0[i], r0[j]); f.rect(0, f.L, 0, 2.7, ZN); f.box(0, f.L, 2.55, 2.75, ZN2, .08); f.rect(0, f.L, .95, 1.0, ZN2, .03)
+        for s in (.02, .5, .98): f.rect(f.L * s - .02, f.L * s + .02, 0, 2.55, ZN2, .04)
+        h.slope([(*r1[i], 2.75), (*r1[j], 2.75), (*r2[j], 3.65), (*r2[i], 3.65)], (.20, .21, .225)); g = h.face(r2[i], r2[j]); g.rect(0, g.L, 3.6, 4.15, ZN); h.slope([(*r2[i], 4.15), (*r2[j], 4.15), (*c, 4.3), (*c, 4.3)], ZN)
+    f = h.face(r0[3], r0[4]); f.rect(.25, f.L - .25, 1.0, 2.15, (.30, .22, .13), .05); f.box(.1, f.L - .1, .92, 1.02, WH, .3); f.label(f.L / 2, 2.36, 1.3, .3, .1, 'DHABA', '#d9a441', '#0c0c0d')      # serving hatch
+    # planters with bamboo towards Torvet and Dronningensgade, every other one with the restaurant's sign
+    rnd = random.Random(7); h.extra = []
+    def planter(a, b, sign, w=1.0):                    # a -> b with the outside to the right
+        f = h.face(a, b); L = f.L; q = [f.p(.04, 0)[:2], f.p(L - .04, 0)[:2], f.p(L - .04, 0, -w)[:2], f.p(.04, 0, -w)[:2]]; h.block(q, 0, .85, COR, (.05, .035, .025)); h.extra.append(Polygon(q))
+        if sign: f.rect(L / 2 - .5, L / 2 + .5, .22, .68, SG, .02); f.label(L / 2, .45, .9, .36, .035, 'DHABA', '#d9a441', '#0c0c0d')
+        for i in range(int(L * 44)):
+            s, d, hh, t, r = rnd.uniform(.1, L - .1), -rnd.uniform(.1, w - .1), rnd.uniform(.28, .55), rnd.uniform(0, math.pi), rnd.uniform(.05, .13); z = .85 + rnd.uniform(-.1, 1.35); col = [(.07, .125, .03), (.10, .16, .04), (.05, .09, .025)][i % 3]
+            x, y, _ = f.p(s, 0, d); dx, dy = math.cos(t) * r, math.sin(t) * r
+            for e in (1, -1): h.quad([(x - dx * .2, y - dy * .2, z), (x + dx, y + dy, z + hh * .45), (x + dx * .2, y + dy * .2, z + hh), (x - dx, y - dy, z + hh * .55)][::e], col)
+    for i in range(5): planter((40.6 + i * .10, 31.2 - i * 1.85), (40.7 + i * .10, 29.35 - i * 1.85), i % 2 == 0)
+    for i in range(4): planter((41.3 + i * 2.0, 21.9 + i * .08), (43.3 + i * 2.0, 21.98 + i * .08), i % 2 == 1)
+    q = [(42.6, 32.2), (50.2, 33.4), (50.3, 32.8), (42.7, 31.6)]; h.block(up(q), 0, .5, (.17, .172, .175), (.22, .224, .228)); h.extra.append(Polygon(q))                             # long granite bench along Kongensgade
+    q = [(49.2, 31.6), (50.6, 31.8), (50.7, 31.1), (49.3, 30.9)]; h.block(up(q), 0, 1.15, (.42, .41, .38)); f = h.face(q[1], q[0]); f.rect(.2, 1.2, .4, .9, SG, .02); f.label(.7, .65, .95, .4, .035, 'DHABA', '#d9a441', '#0c0c0d'); h.extra.append(Polygon(q))
+    WD = (.30, .17, .085)                              # tables with benches, folded black parasols
+    for tx, ty in ((43.4, 25.4), (46.2, 25.0), (49.0, 25.3), (43.8, 23.6), (47.0, 23.4), (50.2, 23.7), (50.4, 27.6)):
+        T = frame((tx, ty), (.985, .17)); B = lambda u, v, a, b: up([T(u - a, v - b), T(u + a, v - b), T(u + a, v + b), T(u - a, v + b)])
+        h.block(B(0, 0, .9, .4), .68, .75, WD)
+        for v in (-.75, .75): h.block(B(0, v, .9, .15), .40, .46, WD)
+        for u in (-.65, .65): h.block(B(u, 0, .05, .8), 0, .40, tuple(v * .7 for v in WD)); h.block(B(u, 0, .05, .08), .4, .68, WD)
+    for tx, ty in ((44.8, 24.6), (48.2, 24.3), (51.3, 25.6)):
+        rr = lambda r: [(tx + r * math.cos(i * math.pi / 3), ty + r * math.sin(i * math.pi / 3)) for i in range(6)]
+        for (ra, za), (rb, zb) in (((.04, 0), (.04, 1.2)), ((.20, 1.2), (.14, 2.2)), ((.14, 2.2), (.02, 2.7))):
+            u, v = rr(ra), rr(rb)
+            for i in range(6): j = (i + 1) % 6; h.quad([(*u[i], za), (*u[j], za), (*v[j], zb), (*v[i], zb)], (.02, .02, .0205))
+    h.extra += [Polygon(r1), Polygon(cw(.9, 5.6, .02, 1.7)), Polygon([(42.3, 22.9), (52.2, 23.0), (52.2, 28.6), (49.3, 28.6), (48.5, 26.2), (42.3, 26.4)])]
+    h.foot = unary_union([Polygon(main), Polygon(low)]).buffer(.02).buffer(-.02); h.door = W.p(3.9, 0, 2.4)[:2]; h.pois = [('Dhaba Indian Kitchen', 'mad', 'restaurant', h.door)]; return h
+
+BUILD = {615806503: torvet7, 284605085: vandtaarn, 615808193: huaxin, 615808230: smoerrebroed, 615808233: asia, 553474300: folketidende, 615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
 OFFGROUND = {372211979, 372211980, 372211981, 372211983, 405146700, 497282110}   # Kvickly's roof car park, its ramp and a footbridge: not at street level, so they are not drawn as roads through the shop
 _L = math.dist(S0, SW); _P = frame(S0, ((SW[0] - S0[0]) / _L, (SW[1] - S0[1]) / _L))
 FORECOURT = [Polygon([KV_RAMP(-9, -4), KV_RAMP(4, -3.4), KV_RAMP(4, 3.4), KV_RAMP(-9, 4)]), Polygon([(383, -349), (388, -372), (400, -362), (408, -343), (416, -349), (436, -318), (441, -321), (444, -316), (436, -300), (424, -306), (405, -330)]),

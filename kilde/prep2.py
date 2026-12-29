@@ -33,13 +33,12 @@ OV=[((7,36),   dict(style=0,tint=(0.80,0.55,0.12),floors=2,dark_roof=False,nosho
     ((-30,67), dict(style=0,tint=(0.86,0.76,0.58),floors=3,dark_roof=True,note='Torvets nordvesthjørne (café): cremefarvet puds, mørkt mansardtag – Street View sep. 2025')),
     ((-90,-10),dict(style=0,tint=(0.85,0.68,0.36),floors=2,dark_roof=False,noshop=True,note='Færgestræde sydside: gul puds – Street View sep. 2025')),
     ((54,52),  dict(style=0,tint=(0.66,0.65,0.62),floors=2,dark_roof=True,noshop=True,note='Kongensgade nordside: grå pudset længe – Street View okt. 2025')),
-    ((60,30),  dict(style=0,tint=(0.72,0.68,0.60),floors=3,dark_roof=False,note='Kongensgade sydside: beige puds – Street View okt. 2025')),
     ((112,62), dict(style=1,tint=(0.50,0.40,0.26),floors=3,dark_roof=False,noshop=True,note='Kongensgade: gulbrun murstensblok – Street View okt. 2025')),
     ((92,38),  dict(style=0,tint=(0.42,0.52,0.64),floors=2,dark_roof=False,noshop=True,note='Kongensgade: blågråt hus – Street View okt. 2025')),
     ((-43,-216),dict(style=0,tint=(0.85,0.68,0.36),floors=2,dark_roof=False,note='Langgades sydende, vestsiden: gult pudset hus med rød pubfacade – Street View sep. 2025'))]
 # Per-wall zones inside one large footprint: (point in building, (x0,y0,x1,y1), style, tint)
 ZN=[((-50,30),(-200,110,200,400),0,(0.86,0.85,0.82))]       # Slotsgade vest, nordlige del: hvid puds
-import gader, gadehuse
+import gader, gadehuse, huse
 STLINE={st.name:LineString(list(st.line.coords)) for st in gader.make_streets(lambda wid: next(([xy(p) for p in e['geometry']] for e in el if e['type']=='way' and e['id']==wid),None))}
 ovmap={}
 for pt,o in OV:
@@ -102,7 +101,7 @@ for B in S['buildings']:                      # shops named in the street survey
     if fx and fx.get('name'):
         c=Polygon(B['ring']).centroid; ln=STLINE[fx['street']]; q=ln.interpolate(ln.project(c)); kd=fx['shop']
         pois.append(dict(name=fx['name'],k=kd,kind='mad' if kd in('restaurant','cafe','bar') else 'butik',disp=DISP.index(kd),p=(c.x+(q.x-c.x)*0.7,c.y+(q.y-c.y)*0.7),street=fx['street']))
-pois=[P for P in pois if not gadehuse.taken(P['name'],P['p'])]       # shops that have their own house in gadehuse.py
+pois=[P for P in pois if not gadehuse.taken(P['name'],P['p']) and not any(P['name']==n_ and math.dist(P['p'],(x_,y_))<5 for n_,x_,y_ in huse.CLAIMED)]       # shops that have their own house in gadehuse.py
 def segdist(p,a,b):
     dx,dy=b[0]-a[0],b[1]-a[1]; L2=dx*dx+dy*dy; t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2)); return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy),t
 per={}
