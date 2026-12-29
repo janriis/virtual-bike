@@ -367,7 +367,7 @@ for e in tagged('building'):
 for H_ in gadehuse.HOUSES:
     hand.append(H_.out(DISP))
     for q in H_.parts: rg = list(q.exterior.coords)[:-1]; rings_o += enc(rg if q.exterior.is_ccw else rg[::-1]); attr += [3, 1, 0, 0, 0, 0, 0, -1]; bpolys.append(q)
-    tpois += [dict(name=n_, kind=k_, type=t_, x=round(at_[0], 1), y=round(at_[1], 1)) for n_, k_, t_, at_ in H_.pois]
+    htrees += getattr(H_, 'trees', []); tpois += [dict(name=n_, kind=k_, type=t_, x=round(at_[0], 1), y=round(at_[1], 1)) for n_, k_, t_, at_ in H_.pois]
 for (pr, at8, kd), fr_ in EXTRA:
     shops += [len(bpolys), kd, len(fr_)] + fr_; rings_o += enc(pr); attr += at8; bpolys.append(Polygon(pr))
 tpois.append(dict(name='Sukkerfabrikken (Nordic Sugar)', kind='kultur', type='factory', x=204, y=-935)); tpois.append(dict(name='Nordic Sugar', kind='kultur', type='factory', x=128, y=-765))

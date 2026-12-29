@@ -468,7 +468,7 @@ def oestergaagade():
     mz, wz = (.24, .255, .28), (.07, .075, .085); rib = lambda n: [(n, .07, a, b, (.17, .18, .20)) for a, b in ((3.6, 5.2), (6.7, 7.9), (9.4, 10.6))] + [(n * 2, .09, a, b, wz) for a, b in ((5.2, 6.7), (7.9, 9.4))]
     dn = lambda n, sh: P(area=[(0, 1, 3.5, 5.2, mz), (0, 1, 6.7, 7.9, mz), (0, 1, 9.4, 10.6, mz)], win=[(n, 1.28, 5.25, 6.65, 2, 1, P(c=wz, f=wz)), (n, 1.28, 7.95, 9.35, 2, 1, P(c=wz, f=wz))], pil=rib(n), shop=sh)
     dk = dict(fr=(.05, .055, .065), base=.2, top=2.85, pane=2.8, fas=(.05, .055, .065))
-    add(house('Din Tøjmand', [(117.4, -164.0), (123.9, -148.1), F(130.9, V_)], [dn(12, [(.03, .97, *T('toj', None, **dk, door=None))]), dn(14, [(.01, .30, *T('toj', None, **dk, door=.4)), (.31, .99, *T('toj', 'DIN TØJMAND', **dk, door=None, tw=3.6))])], kind='flat', D=11, e=10.7, wall=wz), poi('Din Tøjmand', 'toj', 140, V_))
+    add(house('Din Tøjmand', [(117.4, -164.0), (123.9, -148.1), F(130.9, V_)], [dn(12, [(.03, .97, *T('toj', None, **dk, door=None))]), dn(14, [(.01, .30, *T('toj', None, **dk, door=.4)), (.31, .99, *T('toj', 'DIN TØJMAND', **dk, door=None, tw=3.6))])], kind='flat', D=11, e=10.7, wall=wz, side=B(.40, .135, .075)), poi('Din Tøjmand', 'toj', 140, V_))
     return H
 
 # ------------------------------------------------------------------ Hollands Gaard
@@ -1696,7 +1696,57 @@ def nygade():
     h = house('gul fløj i Voldgade', [at(26.5), at(8.65)], [P(base=(.5, BLACK), door=[(.62, .1, 1.7, 2.7, GN)], cap=(.40, .16, .09))], kind='flat', D=5.5, e=5.2, wall=OG_); add(h)
     return H
 
-HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade()
+# ------------------------------------------------------------------ Raadhusstraede
+def raadhusstraede():
+    """Raadhusstraede from Lilletorv to the church, with the corner of Store Kirkestraede. Street View August 2018 (nothing newer exists in the street), checked against a customer photo of the Thai restaurant from July 2025 and the aerial picture and shop
+    names on Google Maps in December 2026. Guessed: backs, the courtyard, the empty shops in the low concrete wing"""
+    H = []; add = lambda h, *p: (h.pois.extend(p), H.append(h), h)[2]; W = (.70, .70, .68)
+    # ---- no. 4: yellow plaster, hairdresser
+    Y = (.62, .47, .25); a, b = (112.75, -175.7), (116.7, -166.1); sp = dict(f=W, c=(.60, .57, .50)); six = [.105, .26, .415, .57, .725, .88]
+    h = house('Rådhusstræde 4', [a, b], [P(win=[(six, .95, 3.85, 5.35, 2, 3, P(s='sur', **sp)), (six[:3] + six[4:], 1.15, .45, 2.5, 2, 2, P(f=(.10, .11, .13), c=(.55, .55, .53)))], door=[(six[3], .08, 1.15, 2.4, (.05, .045, .045))], band=[(3.45, .12, (.62, .58, .50), .06), (2.72, .07, (.34, .37, .42), .22), (5.7, .25, (.62, .55, .42), .2)], base=(.32, (.13, .12, .12)), dorm=[([.79], 1.35, 1.45, 'tri', W, P(t=.35))], text=[(.57, 3.08, 4.4, .42, .07, 'Kicki Merkel · Grøn Frisørsalon', '#26402b')])], D=9, e=5.9, r=3.1, wall=Y, roof=TILE)
+    f = h.face(a, b)
+    for x in (.18, .34, .49, .65, .80): f.box(x * f.L - .1, x * f.L + .1, 1.85, 2.1, W, .14)
+    h.trees = [(119.0, -168.6, .42)]; add(h, ('Kicki Merkel - Grøn Frisørsalon', 'butik', 'hairdresser', f.p(.57 * f.L, 0, 2)[:2]))
+    # ---- red brick corner building round a courtyard, with a gateway from Store Kirkestraede
+    RB, FR = B(.27, .085, .055), (.62, .63, .64); w2 = P(f=FR, c=(.12, .05, .04)); A = [(90.1, -198.2), (101.0, -201.9), (103.5, -200.8), (112.25, -177.2)]; L = math.dist(A[2], A[3]); u = lambda s: 1 - (s - 10.9) / L; LS = math.dist(A[0], A[1]); v = lambda s: 1 - s / LS
+    up = [u(s) for s in (12.6, 15.7, 18.8, 21.9, 29.3, 31.8, 34.2)]; big, sm = up[:4], up[4:]
+    h = house('Rette Kurs', A, [
+        P(win=[([v(2.9), v(5.8)], 2.0, 4.6, 6.05, 2, 1, w2), ([v(2.9), v(5.8)], 2.0, 1.35, 2.85, 2, 1, w2), ([v(2.9), v(5.8)], 1.6, .12, .5, 4, 1, P(f=(.05, .05, .05), c=(.10, .10, .10)))], port=[(v(11.4), v(7.5), 3.05)], portc=RB, area=[(v(11.2), v(7.7), 4.6, 6.1, (.04, .045, .05))]),
+        P(win=[([.5], .95, 4.6, 6.05, 1, 1, w2), ([.5], .95, 1.35, 2.85, 1, 1, w2)]),
+        P(win=[(big, 2.25, 4.65, 6.15, 2, 1, w2), (sm, 1.75, 4.65, 6.1, 2, 1, w2), (big, 2.1, 1.15, 3.35, 2, 2, w2), (sm, 1.75, 1.15, 3.0, 2, 2, w2)], pil=[([u(11.1)], .12, .2, 6.9, (.06, .06, .065))])], D=7, e=7.0, r=2.6, wall=RB, roof=(.10, .095, .095))
+    f = h.face(A[2], A[3]); m = u(25.6) * L; WG = (.66, .67, .69); T3 = [(m - 1.75, 0), (m + 1.75, 0), (m + 1.75, 7.3), (m, 9.1), (m - 1.75, 7.3)]
+    f.box(m - 1.75, m + 1.75, 0, 7.3, WG, .4); spids(_eaves(h, 7.0), h.face(f.p(0, 0, .4)[:2], f.p(L, 0, .4)[:2]), m - 1.75, m + 1.75, 7.3, 1.8, 4.5, WG, (.55, .56, .58), None, .02); f.poly([(m - 1.0, 5.0), (m + 1.0, 5.0), (m + 1.0, 7.1), (m, 8.15), (m - 1.0, 7.1)], GLASS, .43)
+    for x in (m - .35, m + .35): f.rect(x - .04, x + .04, 5.0, 7.5, WG, .45)
+    f.rect(m - 1.0, m + 1.0, 5.9, 5.98, WG, .45); f.window(m, 3.35, 4.6, 2.0, 2, 1, WG, .07, .45); f.rect(m - 1.0, m + 1.0, 0, 2.7, GLASS, .43); f.rect(m - .04, m + .04, 0, 2.7, WG, .45); f.rect(m - 1.0, m + 1.0, 2.15, 2.22, WG, .45); f.label(m, 2.95, 1.7, .26, .45, 'Rette Kurs', '#2a2c30')
+    g = h.face(A[0], A[1]); x0, x1 = LS - 11.3, LS - 7.4; [g.rect(x0 + .15 + i * 1.22, x0 + 1.25 + i * 1.22, 4.75, 6.0, GLASS, .05) for i in range(3)]; g.box(x0, x1, 3.75, 3.95, (.05, .05, .055), 1.1); g.box(x0, x1, 3.95, 4.85, (.045, .045, .05), 1.12, 1.04); g.label(LS - .9, 3.3, 1.5, .24, .05, 'Store Kirkestræde', '#ffffff', '#1d3f8e')
+    h.trees = [(111.4, -186.8, .42), (106.6, -198.6, .5)]; add(h, ('Rette Kurs', 'kultur', 'education', f.p(m, 0, 2)[:2]))
+    # ---- nos. 7-11: the low concrete wing, shops under a long canopy
+    CC, ST, BP, DK, WE = (.40, .39, .36), (.46, .44, .39), (.10, .32, .50), (.035, .036, .04), (.62, .62, .60); a, b, z = (128.2, -172.4), (118.8, -197.4), (132.5, -174.0)
+    h = house('Rådhusstræde 7', [z, a, b], [P(cap=CC), P(cap=CC)], kind='flat', D=10.4, e=7.15, wall=CC, side=ST); f, n = h.face(a, b), h.face(z, a); L = f.L; n.rect(0, n.L, 0, 7.0, (.38, .385, .39), .02); n.box(.6, 1.7, 0, 2.3, (.12, .13, .14), .03)
+    for k in range(1, 7): n.rect(0, n.L, k, k + .025, (.25, .25, .26), .025)
+    for k in range(1, 4): n.rect(k * n.L / 4, k * n.L / 4 + .025, 0, 7, (.25, .25, .26), .025)
+    p = L / 9
+    for i in range(9):
+        x0, x1 = i * p + .17, (i + 1) * p - .17; m = (x0 + x1) / 2
+        if i in (1, 5): f.window(m, 4.3, 6.6, x1 - x0, 4, 1, WE, .08, .05); railing(h, f.p(x0 + .55, 0, .16)[:2], f.p(x1 - .55, 0, .16)[:2], 4.35, 5.35, (.5, .51, .52), .14)
+        else: f.rect(x0, x1, 4.3, 5.2, BP, .04); f.window(m, 5.2, 6.6, x1 - x0, 2, 1, WE, .08, .05); f.rect(m - .04, m + .04, 4.3, 5.2, WE, .06)
+    for i in range(10): x = min(max(i * p, .15), L - .15); f.box(x - .15, x + .15, 4.0, 6.95, CC, .38)
+    f.box(0, L, 3.05, 3.95, DK, .9); f.box(0, L, 2.72, 3.05, (.60, .59, .56), 1.25)
+    sf = dict(fr=(.36, .37, .38), base=.65, top=2.62, fas=DK, pane=2.4); q = lambda i, k=0: i * p + k
+    shop(h, f, .15, q(3, -.5), 'restaurant', None, door=.12, **sf); f.rect(q(3, -.5), q(3, .8), 0, 2.65, (.03, .03, .032), .03); shop(h, f, q(3, .8), q(6, -.6), 'frisor', None, door=.85, **sf); shop(h, f, q(6, -.5), q(8, -.2), 'neutral', None, door=.12, **sf); shop(h, f, q(8, -.1), L - .15, 'neutral', None, door=.25, **sf)
+    f.label(q(1.75), 3.52, 3.3, .5, .92, 'BANG RACHAN', '#f4f4f2'); f.label(q(2.75), 3.42, 1.7, .22, .92, 'THAILANSK KØKKEN', '#f4f4f2'); f.label(q(4.3), 3.48, 2.6, .3, .92, 'HERSKOV & JENSEN', '#e8e8e4')
+    c = q(.55); ring = lambda r, t0, t1, col, o: f.poly([(c + r * math.cos(t0 + (t1 - t0) * i / 12), 3.85 + 1.2 * r * math.sin(t0 + (t1 - t0) * i / 12)) for i in range(13)], col, o); ring(.86, 0, 2 * math.pi - .01, W, .95); ring(.8, math.pi / 2, 3 * math.pi / 2, (.04, .05, .10), .97); ring(.8, -math.pi / 2, math.pi / 2, (.55, .035, .05), .97); f.label(c, 3.82, 1.1, .3, .99, 'BANG RACHAN', '#ffffff')
+    s = h.face(b, (b[0] + 10.4 * .936, b[1] - 10.4 * .352))
+    for k in range(1, 9): s.rect(0, s.L, k * .8, k * .8 + .025, (.30, .28, .25), .02)
+    for k in range(1, 9): s.rect(k * s.L / 9, k * s.L / 9 + .02, 0, 7.1, (.32, .30, .27), .02)
+    s.label(3.0, .95, .45, .45, .04, 'P', '#ffffff', '#1d4f9e'); h.parts = h.parts + []
+    add(h, ('Bang Rachan', 'mad', 'restaurant', f.p(q(1.5), 0, 3)[:2]), ('Herskov & Jensen', 'butik', 'beauty', f.p(q(4.3), 0, 3)[:2]))
+    # ---- low brick wall beside the way in to the car park
+    h = Hus('mur Rådhusstræde'); bar(h, (120.6, -203.9), (136.5, -209.3), .3, 1.0, B(.42, .16, .09), (.14, .14, .14)); bar(h, (120.3, -203.8), (120.6, -203.9), .34, 1.05, W, W); h.foot = h.parts[0]; add(h)
+    return H
+def _eaves(h, e): h.e = e; return h
+
+HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede()
 # ways through to the car parks and yards behind the houses: kept open through the old block, and drawn as paths
 LANES = [([(185.7, -145.2), (186.9, -134.2), (186.4, -132.0), (191.0, -98.6)], 2.0), ([(320.9, -186.2), (325.2, -175.2), (324.2, -171.3), (322.3, -168.5)], 1.7), ([(438.9, -244.2), (434.4, -254.2), (424.5, -265.5), (419.6, -272.0), (414.2, -287.7)], 1.6)] + [([(51.2, -49.2), (55.2, -48.0), (74.6, -41.9), (79.0, -37.0), (80.5, -33.0)], 2.0)]
 LANES += [([(-12.5, -162.6), (-10.4, -162.35), (-.45, -161.0), (3.5, -162.0)], 2.0)]
@@ -1706,6 +1756,9 @@ _g = nyg(127.5, 1); _h = nyg(152.2, 1); _i = nyg(50.95, -1)          # Nygade: g
 LANES += [([(_g[0] - 2.6, _g[1] - 3.1), (_g[0] + 9.6, _g[1] + 11.6), (_g[0] + 13, _g[1] + 15.6)], 1.9), ([(_h[0] - 2.6, _h[1] - 3.1), (_h[0] + 8, _h[1] + 9.6), (_h[0] + 21, _h[1] + 25)], 2.4), ([(_i[0] + 2.6, _i[1] + 3.1), (_i[0] - 6.6, _i[1] - 7.9), (_i[0] - 9.6, _i[1] - 11.6)], 1.7)]
 YARDS += [([(_g[0] + 11, _g[1] + 13.5), (_g[0] + 17, _g[1] + 9)], 5, (124, 119, 113)), ([(_h[0] + 3, _h[1] + 3.6), (_h[0] + 21, _h[1] + 25)], 6, (118, 116, 113)), ([(_i[0] - 8.5, _i[1] - 10.2), (_i[0] - 11, _i[1] - 13)], 3.5, (124, 119, 113))]
 _y = lambda s, d: (nyg(s, 1)[0] + .638 * d, nyg(s, 1)[1] + .770 * d); YARDS += [([_y(24, 11), _y(60, 17), _y(85, 20), _y(113, 21), _y(143, 17)], 9, (121, 117, 111))]        # paved back yards (guessed)
+# Raadhusstraede: gateway into the courtyard of the brick building, and the drive to the car park behind the concrete wing
+LANES += [([(91.3, -203.4), (93.6, -196.6), (95.6, -190.2), (99.5, -184.5)], 1.9), ([(113.5, -198.6), (121.5, -201.6), (131, -205.2), (143, -209.8)], 1.9)]
+YARDS += [([(95.6, -190), (99.3, -183.5)], 4, (118, 116, 113)), ([(131, -204.5), (148, -212)], 5, (112, 111, 110))]
 # parts of the mapped blocks that are open yards or lower than the block: nothing is put up there
 CLEAR = [Polygon([(-18, -125), (14.5, -123), (14.5, -113.2), (26, -95), (26, -78.5), (-18, -78.5)]), Polygon([(41, -69.5), (63, -80), (72, -97), (72, -108), (58, -105), (45, -92)]), Polygon([(-15, -131), (18, -130), (18, -146), (22, -153), (22, -168), (12, -168), (12, -157), (1, -153), (-14, -154)]), Polygon([(-34, 4.2), (-24.4, 4.2), (-26.4, .7), (-25.8, -11.9), (-23.9, -29.2), (-24, -31.8), (-29, -31.8)])]
 CLEAR += [Polygon(_way(i)).buffer(.1) for i in (615808345, 615805372, 615807738, 615804877, 615806341, 615806957, 615804867, 615804500, 615807249, 615808412, 615807326, 615806922, 615807095, 553338645, 553338646, 553338647, 553338648, 553338656, 553338655, 553338654, 553338653, 553338652, 553338651, 553338650, 553338649)]      # Kongensgade: detached houses, replaced whole
