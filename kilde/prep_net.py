@@ -99,7 +99,7 @@ for e in el:
     for r, y in enumerate(rows):
         x = x0 + 1.6
         while x < x1 - 1.4:
-            if random.random() < fill and R.contains(box(x - 1, y - 2.1, x + 1, y + 2.1)): put(x * ca - y * sa, x * sa + y * ca, math.atan2(-sa, ca) + (math.pi if random.random() < .5 else 0), clear=.75)
+            if random.random() < fill and not huse.NOPARK.contains(Point(x * ca - y * sa, x * sa + y * ca)) and R.contains(box(x - 1, y - 2.1, x + 1, y + 2.1)): put(x * ca - y * sa, x * sa + y * ca, math.atan2(-sa, ca) + (math.pi if random.random() < .5 else 0), clear=.75)
             x += 2.65
 for x, y, s_ in huse.CARS:                          # marked bays read off Street View
     if random.random() < .7: put(x, y, huse.CAR_DIR, clear=.75)
