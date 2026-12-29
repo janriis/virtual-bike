@@ -550,20 +550,20 @@ def hollandsgaard():
     add(c, ('Konya Pizza & Cafe', 'mad', 'restaurant', (69, -145)))
     # -------- south side, from east to west
     fs = dict(fr=(.42, .43, .44), base=.3, top=2.45, fas=(.10, .11, .15), pane=2.2); pr = lambda *x: [(list(x), .7, 0, 3.5, (.30, .10, .065))]
-    c = house('butikslænge i tegl', [(68.5, -157.8), (67.3, -173.3)], [P(pil=pr(.02, .19, .40, .62, .83, .98), shop=[(.05, .165, *T('frisor', None, **fs, door=.5)), (.215, .375, *T('frisor', 'FRISØR HOS MARIZA', **fs, door=None, tw=2.2)), (.425, .595, *T('mobil', 'VIVA', **{**fs, 'fas': (.72, .72, .71)}, door=None, fg='#b01f2a', tw=1.4)), (.645, .805, *T('mobil', None, **fs, door=.5)), (.855, .955, *T('mobil', None, **fs, door=None))])], D=10.8, e=3.6, r=4.2, wall=RED, roof=(.27, .10, .06))
+    c = house('butikslænge i tegl', [(68.5, -157.8), (67.3, -173.3)], [P(pil=pr(.02, .19, .40, .62, .83, .98), shop=[(.05, .165, *T('frisor', None, **fs, door=.5)), (.215, .375, *T('frisor', 'FRISØR HOS MARIZA', **fs, door=None, tw=2.2)), (.425, .595, *T('neutral', None, **{**fs, 'fas': (.72, .72, .71)}, door=None)), (.645, .805, *T('neutral', None, **fs, door=.5)), (.855, .955, *T('mobil', None, **fs, door=None))])], D=10.8, e=3.6, r=4.2, wall=RED, roof=(.27, .10, .06))
     f = c.face((79.3, -158.6), (68.5, -157.8))
     for a, b, d in ((2.2, 4.6, .5), (6.0, 9.4, None)): shop(c, f, a, b, 'frisor', 'FRISØR HOS MARIZA' if d is None else None, **fs, door=d, tw=2.4)
     for x in (4.6, 6.1): f.window(x, 4.4, 5.7, .75, 1, 1, (.16, .09, .07))
-    add(c, ('Frisør hos Mariza', 'butik', 'frisor', (69.5, -161)), ('Viva', 'butik', 'mobil', (69, -168)))
+    add(c, ('Frisør hos Mariza', 'butik', 'frisor', (69.5, -161)))
     gr = (.62, .62, .60)
     add(house('Restaurant Italy, udestue', [(56.6, -163.2), (53.3, -162.85)], [P(shop=[(.02, .98, *T('restaurant', 'Restaurant Italy', fr=gr, base=.3, top=2.3, door=.5, fas=(.05, .05, .055), pane=1.2, tw=2.5))])], kind='flat', D=5, e=3.0, wall=gr), ('Restaurant Italy', 'mad', 'restaurant', (55, -164.5)))
     dr = (.40, .10, .075)
     c = wedge('mørkerødt baghus', (53.3, -162.85), (49.3, -162.4), 8, 6.6, 7.5, P(gf=(3.7, (.25, .03, .03)), area=[(.36, .74, 1.2, 2.7, (.68, .42, .40))]), dr, SLATE, side=(.42, .41, .39)); f = c.face((53.3, -162.85), (49.3, -162.4)); f.box(3.1, 3.65, 3.2, 8.1, (.46, .20, .17), .4, 0); f.box(3.05, 3.7, 8.1, 8.35, (.36, .16, .14), .45, -.05); add(c)
-    yb = B(.55, .45, .29); st = lambda a, b, **k: (a, b, *T('madvarer', None, **{**dict(fr=(.05, .055, .065), base=.35, top=2.75, door=None, pane=2.2), **k}))
+    yb = B(.55, .45, .29); st = lambda a, b, **k: (a, b, *T('restaurant', None, **{**dict(fr=(.05, .055, .065), base=.35, top=2.75, door=None, pane=2.2), **k}))
     c = house('SMAG Mad & Vin', [(42.3, -165.0), (39.0, -154.6), (27.4, -155.2)], [
         P(win=[([.30], 1.5, 5.0, 5.9, 3, 1, P(f=DARK)), ([.30], 1.5, 8.0, 8.8, 3, 1, P(f=DARK)), ([.72], 1.35, 3.7, 6.4, 1, 1, P(f=DARK)), ([.72], 1.35, 7.2, 9.3, 1, 1, P(f=DARK))], base=(.5, (.06, .06, .065)), shop=[st(.22, .37, door=.5), st(.65, .78)]),
         P(win=[([.86], 1.0, 8.3, 9.1, 1, 1, P(f=DARK))], base=(.5, (.06, .06, .065)), band=[(3.0, .3, (.52, .50, .46), .03)], shop=[st(.13, .30), st(.50, .66), st(.80, .90)], text=[(.40, 2.2, 1.5, .4, .05, 'SMAG', '#2a2622', '#c9b48a')])], kind='flat', D=9, e=9.9, wall=yb)
-    storey(c, [(38.6, -164.0), (37.7, -156.0), (31.0, -156.3), (31.4, -164.0)], 9.9, 11.2, (.16, .19, .22)); add(c, ('SMAG Mad & Vin', 'butik', 'vin', (37, -157)))
+    storey(c, [(38.6, -164.0), (37.7, -156.0), (31.0, -156.3), (31.4, -164.0)], 9.9, 11.2, (.16, .19, .22)); add(c, ('SMAG Mad & Vin', 'mad', 'restaurant', (37, -157)))
     cb = B(.66, .57, .44)
     add(house('beige længe', [(21.6, -166.7), (20.6, -153.0)], [P(win=[([.10, .32, .54, .76, .93], 1.05, a, a + 1.3, 2, 2, P(s='seg', c=(.60, .52, .40))) for a in (4.6, 7.7, 10.2)] + [([.30], .9, 1.0, 2.2, 2, 1)], door=[(.62, .05, 1.1, 2.3, (.62, .64, .66)), (.88, .02, 2.6, 2.6, BLACK)])], kind='flat', D=8, e=12.0, wall=cb))
     lg = (.60, .60, .58); fw = lambda n, z: (n, 1.0, z, z + 1.65, 2, 2, P(s='sur', c=(.66, .66, .64)))
