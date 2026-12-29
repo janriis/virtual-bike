@@ -8,6 +8,7 @@ scene=bpy.context.scene
 random.seed(7)
 
 def img(name, colorspace='sRGB'):
+    if not os.path.exists(os.path.join(HERE,name)): return bpy.data.images.new(name,8,8,alpha=True)   # the web page gets its textures from materialer/; only the geometry is exported
     i=bpy.data.images.load(os.path.join(HERE,name)); i.colorspace_settings.name=colorspace; i.pack(); return i
 
 def new_mat(name):
