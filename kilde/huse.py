@@ -1,12 +1,13 @@
 # Hand-modelled houses outside the centre: described wall by wall from Street View (only pictures from after 2020, used as reference - no imagery is included).
 # Each house gives a footprint (map + collision) and a list of flat coloured quads for web/main.js. Heights are judged by eye from the pictures.
-import math
+import math, random
+import shapely
 from shapely.geometry import Polygon, LineString
 from shapely.ops import unary_union
 
 class House:
     """collects quads in map metres. frame(o, along, left): local (u, v) -> map"""
-    def __init__(s, wid, name): s.id, s.name, s.pal, s.wall, s.roof, s.disc, s.foot = wid, name, [], [], [], [], None
+    def __init__(s, wid, name): s.id, s.name, s.pal, s.wall, s.roof, s.disc, s.text, s.pois, s.foot = wid, name, [], [], [], [], [], [], None
     def col(s, c):
         c = tuple(c)
         if c not in s.pal: s.pal.append(c)
@@ -23,8 +24,13 @@ class House:
         if len(ring) == 4 and z1 < 50: s.quad([(*p, z1) for p in ring], top or c)
     def out(s):
         o = s.foot.exterior.coords[0]; cm = lambda v: int(round(v * 100)); enc = lambda l: [n for pts, c in l for n in [c] + [cm(w) for p in pts for w in (p[0] - o[0], p[1] - o[1], p[2])]]
-        return dict(o=[round(o[0], 2), round(o[1], 2)], pal=[list(c) for c in s.pal], w=enc(s.wall), r=enc(s.roof), disc=s.disc)
+        return dict(o=[round(o[0], 2), round(o[1], 2)], pal=[list(c) for c in s.pal], w=enc(s.wall), r=enc(s.roof), disc=s.disc, text=s.text)
+    def lid(s, ring, z, c, roof=False):                # flat roof on any outline
+        for t in shapely.constrained_delaunay_triangles(Polygon(ring)).geoms:
+            q = list((t if t.exterior.is_ccw else shapely.reverse(t)).exterior.coords)[:3]; s.quad([(*p[:2], z) for p in q + q[-1:]], c, roof)
 class Face:
+    def label(f, s, z, w, hh, o, txt, fg, bg='', turn=0):  # plain lettering, no logos. turn = 1: reads downwards
+        x, y, _ = f.p(s, 0, o); f.h.text.append([round(x, 2), round(y, 2), z, w, hh, round(f.n[0], 4), round(f.n[1], 4), txt, fg, bg, turn])
     def __init__(f, h, a, b): f.h, f.a, f.L = h, a, math.dist(a, b); f.t = ((b[0] - a[0]) / f.L, (b[1] - a[1]) / f.L); f.n = (f.t[1], -f.t[0])
     def p(f, s, z, o=0): return (f.a[0] + f.t[0] * s + f.n[0] * o, f.a[1] + f.t[1] * s + f.n[1] * o, z)
     def rect(f, s0, s1, z0, z1, c, o=0, rel=False):
@@ -165,8 +171,76 @@ def pakhus(foot):
     h.foot = hull(foot, Polygon([P(0, 0), P(L, 0), P(L, D), P(0, D)]), *[Polygon([P(L - a_, 0), P(L - b_, 0), P(L - b_, -.9), P(L - a_, -.9)]) for a_, b_ in tow]); h.extra = hedge
     h.trees = [(*P(s_, -1.35), .5) for s_ in (4, 9, 26, 31.5, 49, 54)]; return h
 
-BUILD = {615805772: duomo, 454207218: pakhus}
+def kvickly(foot):
+    """Kvickly, Hoejbrogade: low brick supermarket with roof parking, chequered grey panels towards the car park, a round glass entrance next to a brick tower and a concrete ramp to the roof.
+    Street View Oct 2025 from Hoejbrogade and Oesterbrogade. Guessed: the side facing the railway, the ramp's exact slope (Oesterbrogade is higher than the car park in reality) and the panel pattern."""
+    h = House(429567297, 'Kvickly'); BR, DARK, CON, GL2, MUL = (.25, .135, .085), (.055, .072, .088), (.30, .29, .27), (.085, .125, .155), (.016, .02, .024); H = 8.2
+    PAN = [(.07, .092, .112), (.15, .185, .22), (.29, .335, .39), (.43, .48, .54), (.22, .26, .31)]; rnd = random.Random(5)
+    ring = [(422.9, -407.1), (429.1, -397.8), (468.1, -339.1), (465.5, -330.4), (443.6, -316.1), (440.3, -321.0), (436.2, -318.5), (415.6, -349.0), (411.2, -346.2), (406.7, -343.3), (390.5, -368.0)]
+    F = {}
+    for i in range(len(ring)): f = F[i] = h.face(ring[i], ring[(i + 1) % len(ring)]); f.rect(0, f.L, 0, H, BR); f.box(0, f.L, H - .02, H + .28, DARK, .08, -.2)
+    h.lid(ring, H, (.10, .10, .105), True)
+    f = F[6]; f.rect(0, f.L, 0, H, DARK, .05)          # chequered panels, dark goods gate at the far end
+    y = .9
+    while y < H - .3:
+        x = 9.0
+        while x < f.L - .05:
+            w = min(rnd.choice((1.25, 1.25, 2.5)), f.L - x); f.rect(x, x + w - .03, y, min(y + .9, H) - .03, PAN[rnd.choices(range(5), (4, 3, 2, 2, 3))[0]], .08); x += w
+        y += .9
+    f.rect(2.2, 7.6, 0, 5.2, (.03, .036, .042), .07); f.rect(8.0, 8.95, .05, 2.2, (.10, .12, .14), .1)
+    for i in (7, 8): F[i].rect(0, F[i].L, 0, H, PAN[1], .05)
+    f = F[9]; back = lambda s, o: f.p(s, 0, o)[:2]      # entrance wall: brick, glass drum, brick tower, ramp
+    h.block([back(0, .1), back(0, -9), back(23.6, -9), back(23.6, .1)][::-1], 0, 9.4, BR, DARK)
+    h.block([back(17, -.6), back(17, -7), back(22.6, -7), back(22.6, -.6)][::-1], 9.4, 11.6, CON, DARK)
+    n, s0, s1, bul = 12, 9.6, 19.4, 2.7; arc = [back(s0 + (s1 - s0) * (1 - math.cos(math.pi * i / n)) / 2, .1 + bul * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    for i in range(n):
+        g = h.face(arc[i], arc[i + 1]); g.rect(0, g.L, 0, 10.3, MUL)
+        for z0, z1 in ((.15, 2.7), (3.5, 5.1), (5.2, 6.8), (6.9, 8.5), (8.6, 9.7)):
+            g.rect(.05, g.L - .05, z0, z1, GL2 if rnd.random() < .45 else (.05, .075, .095), .02)
+    h.lid(arc, 10.3, DARK, True); f.box(12, 17, 2.75, 3.4, MUL, bul + .35, 1.5)
+    f.label(14.5, 8.55, 6.6, 1.6, bul + .5, 'Kvickly', '#f4f4f2'); f.label(14.5, 3.08, 2.0, .55, bul + .4, '7-20', '#f4f4f2')
+    f.box(19.5, 23.6, 0, 9.8, BR, .35); f.label(21.55, 8.7, 3.5, .95, .42, 'Kvickly', '#f4f4f2')
+    f = F[10]; f.label(7.0, 5.6, 7.0, 1.7, .1, 'Kvickly', '#f4f4f2')                                            # south-west wall, towards Oesterbrogade (ring[10] -> ring[0])
+    for k in (10, 0, 1):                               # railing round the roof car park
+        g = F[k]; g.box(0, g.L, 9.2, 9.25, (.4, .42, .44), -.1, -.14); m = max(1, round(g.L / 2.5)); [g.box(j * g.L / m - (.04 if j else 0), j * g.L / m + (.04 if j < m else 0), H, 9.2, (.4, .42, .44), -.1, -.14) for j in range(m + 1)]
+    # ramp: solid at the bottom, then an open concrete deck on two piers
+    A, B = (370.5, -340.0), (396.0, -370.0); L = math.dist(A, B); P = frame(A, ((B[0] - A[0]) / L, (B[1] - A[1]) / L)); w = 3.2; top = lambda t: H * min(1, t / (L - 2)); cut = 22.0
+    seg = [0, 4, 8, 12, 17, cut, 28, 34, L - 2, L]
+    for a, b in zip(seg, seg[1:]):
+        za, zb = top(a), top(b); h.slope([(*P(a, -w), za), (*P(b, -w), zb), (*P(b, w), zb), (*P(a, w), za)], (.16, .16, .16))
+        for sd in (-1, 1):
+            for o, zl in ((w, 0), (w - .25, 1)):       # outer side, inner side of the parapet
+                lo = lambda z: z if zl else (0 if b <= cut else z - .9); q = [(*P(a, sd * o), lo(za)), (*P(b, sd * o), lo(zb)), (*P(b, sd * o), zb + .95), (*P(a, sd * o), za + .95)]; out = (sd > 0) != bool(zl); h.quad([q[1], q[0], q[3], q[2]] if not out else q, CON)
+            h.slope([(*P(a, sd * w), za + .95), (*P(b, sd * w), zb + .95), (*P(b, sd * (w - .25)), zb + .95), (*P(a, sd * (w - .25)), za + .95)], CON)
+        if a >= cut: h.slope([(*P(a, -w), za - .9), (*P(b, -w), zb - .9), (*P(b, w), zb - .9), (*P(a, w), za - .9)], (.2, .2, .19))
+    h.face(P(cut, -w), P(cut, w)).rect(0, 1, 0, top(cut), CON, rel=True); h.face(P(cut, w), P(cut, -w)).rect(0, 1, 0, top(cut), CON, rel=True)
+    ramp = [P(2.5, -w), P(cut, -w), P(cut, w), P(2.5, w)]; h.extra = [Polygon(ramp)]
+    for v in (-2.4, 2.4): c = P(33, v); q = [(c[0] - .3, c[1] - .3), (c[0] + .3, c[1] - .3), (c[0] + .3, c[1] + .3), (c[0] - .3, c[1] + .3)]; h.block(q, 0, top(33) - .5, CON); h.extra.append(Polygon(q))
+    hq = [P(5, -w - .9), P(cut, -w - .9), P(cut, -w - .05), P(5, -w - .05)]; h.block(hq, 0, 2.2, (.055, .085, .025))
+    # red totem at the car park entrance
+    c = (399.0, -308.0); t = frame(c, (.8, .6)); q = [t(-.7, -.2), t(.7, -.2), t(.7, .2), t(-.7, .2)]; h.block(q, 0, 6.6, (.62, .03, .05)); h.extra.append(Polygon(q))
+    for a, b in ((t(-.7, .2), t(.7, .2)), (t(.7, -.2), t(-.7, -.2))): g = h.face(a, b); g.label(.7, 4.1, 1.15, 4.2, .02, 'Kvickly', '#ffffff', '', 1)
+    h.foot = hull(Polygon(ring), Polygon(arc)); h.door = F[9].p(14.5, 0, 5)[:2]; h.pois = [('Kvickly', 'mad', 'supermarket')]; return h
+
+def shelter(wid):
+    """small footprint in a supermarket car park = arched shelter for the trolleys. Seen in Street View at Kvickly; assumed at the two Netto shops."""
+    def make(foot):
+        h = House(wid, 'indkoebsvogne'); o = list(foot.minimum_rotated_rectangle.exterior.coords); i = 0 if math.dist(o[0], o[1]) >= math.dist(o[1], o[2]) else 1; a, b, c = o[i], o[i + 1], o[i + 2]; L = math.dist(a, b); P = frame(a, ((b[0] - a[0]) / L, (b[1] - a[1]) / L)); W = math.dist(b, c)
+        if Polygon([P(0, 0), P(L, 0), P(L, W)]).distance(foot.centroid) > .5: P0 = P; P = lambda u, v: P0(u, -v)
+        n = 8; pr = [(W * (1 - math.cos(math.pi * k / n)) / 2, .9 + 1.4 * math.sin(math.pi * k / n)) for k in range(n + 1)]; pr = [(0, 0)] + pr + [(W, 0)]; ST, GL = (.45, .47, .48), (.33, .37, .37)
+        for (v0, z0), (v1, z1) in zip(pr, pr[1:]):
+            q = [(*P(0, v0), z0), (*P(L, v0), z0), (*P(L, v1), z1), (*P(0, v1), z1)]; h.quad(q, GL); h.quad(q[::-1], GL)
+            for u in (0, L / 3, 2 * L / 3, L - .08): q = [(*P(u, v0), z0 + .02), (*P(u + .08, v0), z0 + .02), (*P(u + .08, v1), z1 + .02), (*P(u, v1), z1 + .02)]; h.quad(q, ST); h.quad(q[::-1], ST)
+        for k in range(4):                              # rows of trolleys
+            u = .5 + k * .75
+            for v in (W * .28, W * .72): q = [P(u, v - .25), P(u + .6, v - .25), P(u + .6, v + .25), P(u, v + .25)]; h.block(q, .35, .95, (.30, .31, .32))
+        h.foot = foot; h.door = P(-1, W / 2); return h
+    return make
+
+BUILD = {615805772: duomo, 454207218: pakhus, 429567297: kvickly, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
+OFFGROUND = {372211979, 372211980, 372211981, 372211983, 405146700, 497282110}   # Kvickly's roof car park, its ramp and a footbridge: not at street level, so they are not drawn as roads through the shop
 _L = math.dist(S0, SW); _P = frame(S0, ((SW[0] - S0[0]) / _L, (SW[1] - S0[1]) / _L))
-FORECOURT = [Polygon([_P(-24, 6), _P(-24, -13), _P(62, -13), _P(62, 2)])]          # asphalt in front of both houses (the map data has none, so it was drawn as lawn)
+FORECOURT = [Polygon([(383, -349), (388, -372), (400, -362), (408, -343), (416, -349), (436, -318), (441, -321), (444, -316), (436, -300), (424, -306), (405, -330)]),
+             Polygon([_P(-24, 6), _P(-24, -13), _P(62, -13), _P(62, 2)])]          # asphalt in front of both houses (the map data has none, so it was drawn as lawn)
 CARS = [(*_P(s, -7.9), s) for s in [2 + 2.75 * i for i in range(20)]]               # marked bays along the block
 CAR_DIR = math.atan2(_P(0, 1)[0] - _P(0, 0)[0], _P(0, 1)[1] - _P(0, 0)[1])

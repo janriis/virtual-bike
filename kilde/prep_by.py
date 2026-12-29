@@ -91,7 +91,7 @@ for e in tagged('highway', None, ('way',)):       # pedestrian squares and other
         for p in polys_of(e): fill(p, (132, 129, 124))
 for e in tagged('place', ('square',), ('way',)):
     for p in polys_of(e): fill(p, (132, 129, 124))
-PARK = [p for e in tagged('amenity', ('parking',), ('way',)) for p in polys_of(e)]
+PARK = [p for e in tagged('amenity', ('parking',), ('way',)) if e['tags'].get('parking') != 'rooftop' for p in polys_of(e)]
 SHOPB = [e for e in tagged('building') if e['tags'].get('shop')]
 for e in tagged('highway', None, ('way',)):         # paved from wall to wall: pedestrian streets everywhere, and the streets of the inner town
     if len(e['geometry']) < 2 or e['tags'].get('area') == 'yes': continue
@@ -217,6 +217,7 @@ for e in tagged('building'):
       if e['id'] in huse.BUILD:                        # modelled by hand in huse.py: footprint for map and collisions, plus its own quads
           H_ = huse.BUILD[e['id']](p00); rg = list(H_.foot.exterior.coords)[:-1]; rg = rg if H_.foot.exterior.is_ccw else rg[::-1]
           rings_o += enc(rg); attr += [3, 1, 0, 0, 0, 0, 0, -1]; bpolys.append(H_.foot); hand.append(H_.out()); hblock += [enc(list(q.exterior.coords)[:-1]) for q in getattr(H_, 'extra', [])]; htrees += getattr(H_, 'trees', [])
+          tpois += [dict(name=n_, kind=k_, type=t_, x=round(H_.door[0], 1), y=round(H_.door[1], 1)) for n_, k_, t_ in H_.pois]
           for q in POI:
               if H_.foot.distance(Point(q['p'])) < 3.5 and not q['used']: q['used'] = True; tpois.append(dict(name=q['name'], kind='mad' if disp_of(q['k']) in ('cafe', 'restaurant', 'bar', 'madvarer', 'slik') else 'butik', type=q['k'], x=round(H_.door[0], 1), y=round(H_.door[1], 1)))
           continue
@@ -363,7 +364,7 @@ def add_line(ln, cls, name):
 road_lines = []
 for e in tagged('highway', None, ('way',)):
     t = e['tags']
-    if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes': continue
+    if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND: continue
     ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, CLS[t['highway']] + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
 for e in tagged('railway', ('rail',), ('way',)):
     if len(e['geometry']) > 1 and e['tags'].get('tunnel') != 'yes': add_line(LineString([xy(p) for p in e['geometry']]), 8 + (20 if e['id'] in UPID else 0), '')

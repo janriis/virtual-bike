@@ -36,7 +36,7 @@ Stil dig ved stedet, brug evt. Shift+klik til at udpege det, tryk **Kopiér**, o
 
 ## Hvor virkeligt er det?
 
-Gader, grundplaner og butiksnavne kommer fra OpenStreetMap. Langgade, Brogade, Klosterkirken, Midtpunktet, Netto, restaurant Duomo og murstensbygningen ved siden af på Fejøgade samt sukkerfabrikken er tilpasset, så de ligner. Resten af husene har rigtig grundplan, men gættet højde, farve, facade og tag. Mennesker, biler og butiksudstillinger er opdigtede. Rundturen har ingen forbindelse til de viste butikker.
+Gader, grundplaner og butiksnavne kommer fra OpenStreetMap. Langgade, Brogade, Klosterkirken, Midtpunktet, Netto, restaurant Duomo og murstensbygningen ved siden af på Fejøgade, Kvickly på Højbrogade samt sukkerfabrikken er tilpasset, så de ligner. Resten af husene har rigtig grundplan, men gættet højde, farve, facade og tag. Mennesker, biler og butiksudstillinger er opdigtede. Rundturen har ingen forbindelse til de viste butikker.
 
 ## Byg selv
 
