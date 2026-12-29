@@ -145,6 +145,7 @@ for e in json.load(open('by_butikker.json'))['elements']:
     t_ = e['tags']; k_ = t_.get('shop') or t_.get('amenity') or t_.get('office'); q_ = xy(e)
     if k_ in ('fuel', 'taxi') or any(t_['name'] == n_ and math.dist(q_, (x_, y_)) < 5 for n_, x_, y_ in huse.CLAIMED) or t_['name'] in have and math.hypot(*q_) < 260: continue
     POI.append(dict(name=t_['name'], k=k_, p=q_, used=False))
+NT_NAMED = [bool(e['tags'].get('name')) for e in tagged('highway', ('pedestrian', 'residential', 'tertiary', 'secondary', 'primary', 'unclassified', 'living_street', 'service'), ('way',)) if len(e['geometry']) > 1]; WALLS = STRtree([q for e in tagged('building') for q in polys_of(e)]); WRAPPED = []
 def disp_of(k): return S['dmap'].get(k, 'generic')
 def fronts(ring, own):
     out = []; n = len(ring)
@@ -186,7 +187,29 @@ def shop_sections(ring, own, items, site):
             kinds[len(new) - 1] = DISP.index(disp_of(it['k'])); c = at_((cuts[j] + cuts[j + 1]) / 2); wd = cuts[j + 1] - cuts[j]; it['used'] = True
             sg.append(dict(name=it['name'], kind='mad' if disp_of(it['k']) in ('cafe', 'restaurant', 'bar', 'madvarer', 'slik') else {'bank': 'bank', 'apotek': 'apotek', 'genbrug': 'genbrug', 'kultur': 'kultur'}.get(disp_of(it['k']), 'butik'), x=c[0], y=c[1], nx=nx, ny=ny, w=max(1.0, min(5.0, wd - .4, .29 * len(it['name']) + 1.0)), k=it['k']))
             if cuts[j + 1] < L: new.append(at_(cuts[j + 1]))
-    return new, kinds, sg
+    return wrap_corners(new, kinds, sg, own, bool(site))
+def wrap_corners(ring, kinds, sg, own, full):
+    """a shop on a street corner has windows and a sign towards both streets: carry it round the corner (across a cut-off corner too) for about nine metres"""
+    if not sg: return ring, kinds, sg
+    sign_at = lambda i, k: min((g for g in sg if disp_of(g['k']) == DISP[k]), key=lambda g: LineString([ring[i], ring[(i + 1) % len(ring)]]).distance(Point(g['x'], g['y'])), default=None)
+    for step in (1, -1):
+        for i in sorted(kinds, reverse=True):
+            n = len(ring); k = kinds.get(i); g = sign_at(i, k) if k is not None else None
+            if g is None or LineString([ring[i], ring[(i + 1) % n]]).distance(Point(g['x'], g['y'])) > .3: continue
+            cham = []; j = (i + step) % n
+            while len(cham) < 2 and math.dist(ring[j], ring[(j + 1) % n]) < 5: cham.append(j); j = (j + step) % n
+            if j == i or j in kinds or any(c in kinds for c in cham): continue
+            a, b = ring[j], ring[(j + 1) % n]; L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); c, d = ring[i], ring[(i + 1) % n]; M = math.dist(c, d); v = ((d[0] - c[0]) / M, (d[1] - c[1]) / M)
+            turn = (v[0] * u[1] - v[1] * u[0]) * step
+            if L < 4 or turn < .5: continue                                      # not a convex corner
+            nx, ny = u[1], -u[0]; w = L if L < 13 else 9.0; s0 = 0 if step > 0 else L - w; at_ = lambda s_: (a[0] + u[0] * s_, a[1] + u[1] * s_); m = at_(s0 + w / 2); q = Point(m[0] + nx * 1.5, m[1] + ny * 1.5)
+            if own.contains(q) or min((NAMED[t].distance(q) for t in NT.query(q.buffer(22)) if NT_NAMED[t]), default=99) > 9 or WALLS.query(q.buffer(.4), predicate='intersects').size: continue
+            for c_ in cham:
+                if math.dist(ring[c_], ring[(c_ + 1) % n]) > 1.7: kinds[c_] = k
+            sg.append({**g, 'x': m[0], 'y': m[1], 'nx': nx, 'ny': ny, 'w': min(g['w'], w - .6)}); kinds[j] = k; WRAPPED.append(g['name'])
+            if w < L:
+                kinds.pop(j); ring = ring[:j + 1] + [at_(s0 + w if step > 0 else s0)] + ring[j + 1:]; kinds = {(q_ + 1 if q_ > j else q_): v_ for q_, v_ in kinds.items()}; kinds[j if step > 0 else j + 1] = k
+    return ring, kinds, sg
 # Nordic Sugar: heights and colours judged from Street View Oct 2025. cyl = [x, y, radius, height, top radius, r, g, b]; box = [x, y, width, depth, turn, z0, z1, r, g, b]
 FACT = {150356957: (13, (0.22, 0.24, 0.25)), 614429226: (40, (0.80, 0.80, 0.77)), 150476563: (17, (0.46, 0.48, 0.49)), 150356955: (12, (0.55, 0.56, 0.56)), 150356956: (15, (0.50, 0.21, 0.14)), 614430689: (14, (0.62, 0.62, 0.60)), 614428293: (16, (0.30, 0.32, 0.33)), 150356954: (6, (0.60, 0.62, 0.62))}
 CONC = [0.62, 0.62, 0.59]; tq = math.radians(-38)
@@ -341,6 +364,7 @@ for (pr, at8, kd), fr_ in EXTRA:
     shops += [len(bpolys), kd, len(fr_)] + fr_; rings_o += enc(pr); attr += at8; bpolys.append(Polygon(pr))
 tpois.append(dict(name='Sukkerfabrikken (Nordic Sugar)', kind='kultur', type='factory', x=204, y=-935)); tpois.append(dict(name='Nordic Sugar', kind='kultur', type='factory', x=128, y=-765))
 for b_ in BOX3[:1]: bpolys.append(Polygon([(b_[0] + a_ * b_[2] / 2 * math.cos(tq) - c_ * b_[3] / 2 * math.sin(tq), b_[1] + a_ * b_[2] / 2 * math.sin(tq) + c_ * b_[3] / 2 * math.cos(tq)) for a_, c_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))])); EXTRA_RING = bpolys.pop()
+print('corner shops with fronts on both streets:', WRAPPED)
 print('buildings', len(bpolys), 'signs', len(tsigns), 'unplaced', [q['name'] for q in POI if not q['used'] and math.hypot(*q['p']) > 250][:40])
 
 # ------------------------------------------------------------------ roads, paths and railway (clipped to outside the centre model)

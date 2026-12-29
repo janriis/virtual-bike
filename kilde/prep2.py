@@ -153,6 +153,31 @@ for (bi,i),lst in per.items():
         if ok: zones.append([cuts[j]/nb,cuts[j+1]/nb,k_])
     if zones: zones[0][0]=0.0; zones[-1][1]=1.0
     B['zones']=B.get('zones') or [None]*len(B['ring']); B['zones'][i]=zones
+# a shop on a street corner has windows and a sign towards both streets: carry it round the corner (across a cut-off corner too) for about nine metres
+wrapped=[]
+for bi,B in enumerate(S['buildings']):
+    if not B.get('zones'): continue
+    for step in (1,-1):
+        for i in [i for i,z in enumerate(B['zones']) if z][::-1]:
+            R_=B['ring']; n=len(R_)
+            if not B['shopz'][i]: continue
+            z=B['zones'][i][-1 if step>0 else 0]; s_,k_,nm=sorted(B['shopz'][i])[-1 if step>0 else 0]; cham=[]; j=(i+step)%n
+            while len(cham)<2 and math.dist(R_[j],R_[(j+1)%n])<5: cham.append(j); j=(j+step)%n
+            a,b=R_[j],R_[(j+1)%n]; L=math.dist(a,b); c,d=R_[i],R_[(i+1)%n]; M=math.dist(c,d)
+            if j==i or L<4 or B['shopz'][j] or any(B['shopz'][q] for q in cham) or B['blank'][j] or (M-s_ if step>0 else s_)>16: continue
+            u=((b[0]-a[0])/L,(b[1]-a[1])/L); v=((d[0]-c[0])/M,(d[1]-c[1])/M)
+            if (v[0]*u[1]-v[1]*u[0])*step<.5: continue
+            w=L if L<13 else 9.0; s0=0 if step>0 else L-w; nx,ny=u[1],-u[0]; m=(a[0]+u[0]*(s0+w/2),a[1]+u[1]*(s0+w/2)); q=Point(m[0]+nx*1.5,m[1]+ny*1.5)
+            if pallb.contains(q) or pallb.contains(Point(m[0]+nx*3.5,m[1]+ny*3.5)) or min(z_[1].distance(q) for z_ in named)>9: continue
+            for q_ in cham:
+                if math.dist(R_[q_],R_[(q_+1)%n])>1.7: B['shop'][q_]=True; B['shopk'][q_]=k_
+            old=next(g for g in signs if g['name']==nm); signs.append({**old,'x':round(m[0],2),'y':round(m[1],2),'nx':round(nx,4),'ny':round(ny,4),'w':round(min(old['w'],w-.6),2)}); wrapped.append(nm); t=j
+            if w<L:
+                p_=(a[0]+u[0]*(w if step>0 else s0),a[1]+u[1]*(w if step>0 else s0)); R_.insert(j+1,p_)
+                for key in ('shop','blank','seg','shopk','shopz','zones'): B[key].insert(j+1,B[key][j])
+                t=j if step>0 else j+1
+            B['shop'][t]=True; B['shopk'][t]=k_; B['zones'][t]=[[0.0,1.0,k_]]; B['shopz'][t]=[[round(w/2,2),k_,nm]]
+print('corner shops with fronts on both streets:',wrapped)
 DA={'generic':'tegnet','toj':'tøj','cafe':'café/bageri','bank':'bank','apotek':'apotek/materialist','genbrug':'genbrug','kultur':'museum/teater','sko':'sko og tasker','smykker':'smykker og ure','optiker':'optiker','frisor':'frisør/skønhed','mobil':'mobil/elektronik','gave':'bøger, gaver, brugskunst','restaurant':'restaurant/takeaway','bar':'bar/værtshus','madvarer':'vin, frugt, delikatesse','slik':'slik og is','neutral':'kontor (neutral)'}
 with open('out/butikker.csv','w',newline='',encoding='utf-8-sig') as fh:
     w=csv.writer(fh,delimiter=';'); w.writerow(['Butik','Type i OpenStreetMap','Udstilling i rundturen','Eget vinduesfelt'])
