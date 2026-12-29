@@ -17,7 +17,7 @@ import glob
 people=[dict(glb='data:model/gltf-binary;base64,'+base64.b64encode(open(f,'rb').read()).decode()) for f in sorted(glob.glob(V+'people/*.glb'))]
 rf=V+'rider.glb'
 data=dict(rider=(dict(glb='data:model/gltf-binary;base64,'+base64.b64encode(open(rf,'rb').read()).decode()) if os.path.exists(rf) else None),people=people,anims=json.load(open(V+'xbot_anims.json')),geo=GEO,town=TOWN,net=json.load(open(V+'net.json')),mesh=mesh,scene=scene,tree=json.load(open(V+'materialer/trae.json')),mat=[[wp(f),wp(f.replace('_c.','_n.'))] for f in sorted(glob.glob(V+'materialer/[0-9]*_c.webp'))],
-  tex=dict(land=du('tex_land.png'),mask=du('tex_ground_mask.png'),shop_atlas=wp(V+'tex_shop_atlas.webp'),**{n:wp(V+f'materialer/{n}.webp') for n in ['ground_shop_n','blade','trae_fjern','trae_fjern_n']+[f'{a}_{k}{q}' for a in ('upper','ground_res') for k in range(4) for q in ('','_n')]}))
+  tex=dict(land=du('tex_land.png'),bus='data:image/jpeg;base64,'+base64.b64encode(open(V+'bus/folie.jpg','rb').read()).decode(),mask=du('tex_ground_mask.png'),shop_atlas=wp(V+'tex_shop_atlas.webp'),**{n:wp(V+f'materialer/{n}.webp') for n in ['ground_shop_n','blade','trae_fjern','trae_fjern_n']+[f'{a}_{k}{q}' for a in ('upper','ground_res') for k in range(4) for q in ('','_n')]}))
 mesh.pop('crown',None); mesh.pop('trunk',None)
 subprocess.run(['npx','esbuild','main.js','--bundle','--minify','--format=iife','--outfile=bundle.js','--log-level=warning'],check=True)
 js=open('bundle.js').read().replace('</script>','<\\/script>')

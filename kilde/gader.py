@@ -54,6 +54,10 @@ STREETS = {
       P(s=(86, 98),   style=0, tint=(0.88, 0.70, 0.34), floors=2, note='gult hus med kamtakkede gavle'),
       P(s=(103, 118), style=0, tint=WHITE, floors=2, dark=True, note='hvidt klassisk hus med sort mansardtag'),
       P(s=(118, 133), style=0, tint=WHITE, floors=2, flat=True, note='hvidt moderne hus på hjørnet, fladt tag med glaskarnap')]}),
+  # Tværgade beside Folketidende, metres from Nørregade; Street View Oct 2025. The real ground floors are grey plaster under the brick
+  'Tværgade': dict(way=1392961208, sides={1: [
+      P(s=(96, 121),  style=1, tint=(0.44, 0.22, 0.15), floors=2, note='nr. 18: røde mursten over grå pudset stue, kviste, tegltag'),
+      P(s=(121, 146), style=1, tint=(0.44, 0.22, 0.15), floors=2, note='nr. 14-16: røde mursten over grå pudset stue, tegltag')]}),
 }
 
 def make_streets(find_way=None):

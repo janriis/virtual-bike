@@ -99,11 +99,11 @@ for e in el:
     for r, y in enumerate(rows):
         x = x0 + 1.6
         while x < x1 - 1.4:
-            if random.random() < fill and R.contains(box(x - 1, y - 2.1, x + 1, y + 2.1)): put(x * ca - y * sa, x * sa + y * ca, math.atan2(-sa, ca) + (math.pi if random.random() < .5 else 0), clear=.75)
+            if random.random() < fill and not huse.NOPARK.contains(Point(x * ca - y * sa, x * sa + y * ca)) and R.contains(box(x - 1, y - 2.1, x + 1, y + 2.1)): put(x * ca - y * sa, x * sa + y * ca, math.atan2(-sa, ca) + (math.pi if random.random() < .5 else 0), clear=.75)
             x += 2.65
 for x, y, s_ in huse.CARS:                          # marked bays read off Street View
     if random.random() < .7: put(x, y, huse.CAR_DIR, clear=.75)
-for x, y, th in huse.roof_cars(): cars.append((x, y, th, random.randrange(1 << 16)))      # the roof of Kvickly
+for x, y, th in huse.roof_cars() + huse.yard_cars(): cars.append((x, y, th, random.randrange(1 << 16)))      # the roof of Kvickly
 print('parked: street', ns, 'lots', len(cars) - ns, 'in centre', sum(math.hypot(c[0], c[1]) < RC for c in cars))
 dm = lambda v: int(round(v * 10)); out = []
 for i, e in enumerate(E):

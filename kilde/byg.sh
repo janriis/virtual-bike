@@ -8,7 +8,7 @@ python3 facade.py atlas         # butiksvinduer (facader, overflader og træer l
 python3 build.py                # 3D-model af midtbyen i Blender (bpy)
 python3 export_web.py
 python3 prep_by.py              # resten af byen
-python3 -c "from PIL import Image; Image.open('tex_land.png').convert('RGB').quantize(128, dither=Image.Dither.NONE).save('tex_land.png')"
+python3 -c "from PIL import Image; Image.open('tex_land.png').convert('RGB').quantize(128, method=Image.Quantize.MAXCOVERAGE, kmeans=4, dither=Image.Dither.NONE).save('tex_land.png')"
 python3 prep_net.py             # vejnet og parkerede biler
 [ -d web/node_modules ] || (cd web && npm ci)
 python3 web/build_web.py
