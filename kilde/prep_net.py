@@ -2,6 +2,7 @@
 import json, math, random, collections
 import numpy as np
 from geo import *
+import huse
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
 from shapely.affinity import rotate, translate
@@ -100,6 +101,8 @@ for e in el:
         while x < x1 - 1.4:
             if random.random() < fill and R.contains(box(x - 1, y - 2.1, x + 1, y + 2.1)): put(x * ca - y * sa, x * sa + y * ca, math.atan2(-sa, ca) + (math.pi if random.random() < .5 else 0), clear=.75)
             x += 2.65
+for x, y, s_ in huse.CARS:                          # marked bays read off Street View
+    if random.random() < .7: put(x, y, huse.CAR_DIR, clear=.75)
 print('parked: street', ns, 'lots', len(cars) - ns, 'in centre', sum(math.hypot(c[0], c[1]) < RC for c in cars))
 dm = lambda v: int(round(v * 10)); out = []
 for i, e in enumerate(E):

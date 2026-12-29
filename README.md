@@ -28,13 +28,15 @@ Sproget kan skiftes mellem dansk og engelsk øverst på siden.
 
 Sæt koordinaterne fra feltet nederst til højre på adressen, fx Klosterkirken: `https://janriis.github.io/virtual-bike/#x=88&y=-236&r=97` (`r` er retningen i grader).
 
+Genindlæser du siden, fortsætter du, hvor du slap. Åbner du den i en ny fane, starter du på Torvet eller det sted, linket peger på.
+
 ## Fejl og ændringer
 
 Stil dig ved stedet, brug evt. Shift+klik til at udpege det, tryk **Kopiér**, og sæt teksten ind i et [issue](https://github.com/janriis/virtual-bike/issues).
 
 ## Hvor virkeligt er det?
 
-Gader, grundplaner og butiksnavne kommer fra OpenStreetMap. Langgade, Brogade, Klosterkirken, Midtpunktet, Netto ved Fejøgade og sukkerfabrikken er tilpasset, så de ligner. Resten af husene har rigtig grundplan, men gættet højde, farve, facade og tag. Mennesker, biler og butiksudstillinger er opdigtede. Rundturen har ingen forbindelse til de viste butikker.
+Gader, grundplaner og butiksnavne kommer fra OpenStreetMap. Langgade, Brogade, Klosterkirken, Midtpunktet, Netto, restaurant Duomo og murstensbygningen ved siden af på Fejøgade samt sukkerfabrikken er tilpasset, så de ligner. Resten af husene har rigtig grundplan, men gættet højde, farve, facade og tag. Mennesker, biler og butiksudstillinger er opdigtede. Rundturen har ingen forbindelse til de viste butikker.
 
 ## Byg selv
 
@@ -45,7 +47,7 @@ pip install -r kilde/requirements.txt
 bash kilde/byg.sh
 ```
 
-Det laver en ny `index.html`. Browserkoden ligger i `kilde/web/main.js`; huse, der er tilpasset i hånden, står i `gader.py`, `kirke.py` og `prep_by.py`.
+Det laver en ny `index.html`. Browserkoden ligger i `kilde/web/main.js`; huse, der er tilpasset i hånden, står i `gader.py`, `kirke.py`, `huse.py` og `prep_by.py`.
 
 ## Kilder
 

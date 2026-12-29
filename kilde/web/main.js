@@ -284,7 +284,7 @@ const TOWN = (() => {
       const sh = 0.86 + 0.28 * rnd(b), col = [tint[0] * sh, tint[1] * sh, tint[2] * sh], rc0 = ROOFC[at[b * 8 + 6]], rs = 0.8 + 0.4 * rnd(b + 0.5), rcol = [rc0[0] * rs, rc0[1] * rs, rc0[2] * rs];
       let cx = 0, cy = 0, area = 0, per = 0; for (let i = 0; i < N; i++) { const p = ring[i], q = ring[(i + 1) % N]; cx += p[0]; cy += p[1]; area += p[0] * q[1] - q[0] * p[1]; per += Math.hypot(q[0] - p[0], q[1] - p[1]); } cx /= N; cy /= N; area /= 2;
       const t = tileOf(cx, cy), W = accOf(t, kind ? 4 : style), R = accOf(t, 5), PL = accOf(t, 4), off = Math.floor(rnd(b + 0.2) * 4);
-      allRings.push(ring); const open = kind === 2; if (!open) fillPoly([ring], 1);
+      allRings.push(ring); if (kind === 3) { fillPoly([ring], 1); for (let i = 0; i < N; i++) { const p = ring[i], q = ring[(i + 1) % N], L = Math.hypot(q[0] - p[0], q[1] - p[1]); for (let s = 0; s < L; s += 0.5) stamp(p[0] + (q[0] - p[0]) * s / L, p[1] + (q[1] - p[1]) * s / L, 1); } continue; } const open = kind === 2; if (!open) fillPoly([ring], 1);
       for (let i = 0; i < N; i++) { const p = ring[i], q = ring[(i + 1) % N], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (open) { quad(PL, [p[0], p[1], H - .3], [q[0], q[1], H - .3], [q[0], q[1], H], [p[0], p[1], H], null, col, 1); const w = area > 60 ? .16 : .07, mx = p[0] + (cx - p[0]) * .08, my = p[1] + (cy - p[1]) * .08, c4 = [[-w, -w], [w, -w], [w, w], [-w, w]].map(o => [mx + o[0], my + o[1]]); for (let k = 0; k < 4; k++) { const a = c4[k], b2 = c4[(k + 1) % 4]; quad(PL, [a[0], a[1], 0], [b2[0], b2[1], 0], [b2[0], b2[1], H], [a[0], a[1], H], null, [.35, .35, .35], 1); } stamp(mx, my, 1); continue; }
         for (let s = 0; s < L; s += 0.5) stamp(p[0] + (q[0] - p[0]) * s / L, p[1] + (q[1] - p[1]) * s / L, 1);
         if (kind) { quad(W, [p[0], p[1], 0], [q[0], q[1], 0], [q[0], q[1], H], [p[0], p[1], H], null, col, 1); continue; }
@@ -318,6 +318,13 @@ const TOWN = (() => {
       }
       if (!done) cap(R, ring, H, rcol);
     } }
+
+  // ---- houses modelled by hand (kilde/huse.py): flat coloured quads in centimetres from the house's own corner, and round name discs
+  for (const h of T.hand) { const t = tileOf(h.o[0], h.o[1]);
+    for (const [l, m] of [[h.w, 4], [h.r, 5]]) { const A = accOf(t, m); for (let i = 0; i < l.length; i += 13) { const p = k => [h.o[0] + l[i + 1 + k * 3] / 100, h.o[1] + l[i + 2 + k * 3] / 100, l[i + 3 + k * 3] / 100]; quad(A, p(0), p(1), p(2), p(3), null, h.pal[l[i]], 1); } }
+    for (const [x, y, z, r, nx, ny, txt] of h.disc) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#d9d4c8'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#3a3f49'; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.fillStyle = '#3a3f49'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 52px Georgia,serif'; g.fillText(txt, 128, 122, 196); g.font = '400 21px Georgia,serif'; g.fillText('RISTORANTE', 128, 164, 150);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const o = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshStandardMaterial({ map: tx, roughness: .6 })); o.position.set(x, z, -y); o.rotation.y = Math.atan2(nx, -ny); scene.add(o); } }
+  for (const a of T.hblock) fillPoly([dec(a, 0)[0]], 1);
 
   // ---- free-standing shop pylons (plain lettering, no logos)
   for (const [x, y, deg, lines] of T.pylons) { const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#4a4d50'; g.fillRect(0, 0, 256, 512); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -1236,7 +1243,16 @@ function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = i
 addEventListener('resize', resize); resize();
 let last = performance.now();
 function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt); hud(dt); renderer.render(scene, camera); if (!TEST) requestAnimationFrame(frame); }
-{ const g = k => { const r = location.hash.match(new RegExp('[#&]' + k + '=(-?[\\d.]+)')); return r ? +r[1] : null; }; if (g('x') !== null && g('y') !== null && !blocked(g('x'), g('y'))) { st.x = g('x'); st.y = g('y'); if (g('r') !== null) st.th = g('r') * Math.PI / 180; } }
-setWeather('sol'); step(0); st.camTh = st.th; step(0);
+// where to start: a reload carries on where the rider was (kept per browser tab); otherwise a link with coordinates, otherwise Torvet
+const PLACE = { key: 'rundtur-sted',
+  free(x, y, th) { if (!collides(x, y, th)) return [x, y]; for (let r = .5; r < 12; r += .5) for (let a = 0; a < 16; a++) { const u = x + r * Math.cos(a * Math.PI / 8), v = y + r * Math.sin(a * Math.PI / 8); if (!collides(u, v, th)) return [u, v]; } return null; },   // houses may have changed since
+  put(x, y, th, up) { const p = this.free(x, y, th); if (!p) return false; [st.x, st.y] = p; st.th = th; st.z = TOWN.LEVEL.start(p[0], p[1], up); return true; },
+  read() { try { const o = JSON.parse(sessionStorage.getItem(this.key)); return o && [o.x, o.y, o.th, o.dist, o.yaw, o.pitch].every(Number.isFinite) ? o : null; } catch (e) { return null; } },
+  save() { try { sessionStorage.setItem(this.key, JSON.stringify({ x: +st.x.toFixed(2), y: +st.y.toFixed(2), th: +st.th.toFixed(4), up: st.z > .5, w: weather, dist: orb.dist, yaw: orb.yaw, pitch: orb.pitch })); } catch (e) { } },
+  start() { const g = k => { const r = location.hash.match(new RegExp('[#&]' + k + '=(-?[\\d.]+)')); return r ? +r[1] : null; }, o = this.read(), nav = performance.getEntriesByType('navigation')[0], link = g('x') !== null && g('y') !== null;
+    if (o && (!link || nav && nav.type === 'reload') && this.put(o.x, o.y, o.th, !!o.up)) { orb.dist = o.dist; orb.yaw = o.yaw; orb.pitch = o.pitch; hideIntro(); return WEATHER[o.w] ? o.w : 'sol'; }
+    if (link) this.put(g('x'), g('y'), g('r') !== null ? g('r') * Math.PI / 180 : st.th, false); return 'sol'; } };
+setWeather(PLACE.start()); step(0); st.camTh = st.th; step(0);
 window.TOUR = { COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: () => renderer.render(scene, camera), blocked, renderer };
+addEventListener('pagehide', () => PLACE.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) PLACE.save(); }); setInterval(() => PLACE.save(), 1000);
 if (!TEST) requestAnimationFrame(frame); else { hud(1); renderer.render(scene, camera); }

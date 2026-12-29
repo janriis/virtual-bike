@@ -7,6 +7,7 @@ from shapely.ops import unary_union, polygonize, linemerge
 from shapely.prepared import prep
 from shapely.strtree import STRtree
 import cairocffi as cairo
+import huse
 
 random.seed(7)
 el = json.load(open('by_osm.json'))['elements']
@@ -98,6 +99,12 @@ for e in tagged('highway', None, ('way',)):         # paved from wall to wall: p
     if hw_ == 'pedestrian' or (hw_ in ('residential', 'tertiary', 'unclassified', 'living_street') and ln.interpolate(.5, normalized=True).distance(Point(0, 0)) < 480): fill(ln.buffer(9), (124, 119, 113))
 for e in SHOPB:                                    # paved forecourt round the supermarkets, with the car park on top
     for p in polys_of(e): fill(p.buffer(17 if e['id'] == 159540344 else 9, join_style=2), (126, 118, 112))
+BP = [p for e in tagged('building') for p in polys_of(e) if math.hypot(p.centroid.x, p.centroid.y) > RC - 30]; BPT = STRtree(BP); nf = set()
+for e in json.load(open('by_butikker.json'))['elements']:      # a business has paving round its house, not lawn up to the door
+    q = Point(xy(e)); nf |= {int(i) for i in BPT.query(q.buffer(3.5)) if BP[i].distance(q) < 3.5 and BP[i].area < 3000}
+for i in nf: fill(BP[i].buffer(6, join_style=2), (126, 118, 112))
+print('paved round', len(nf), 'houses with businesses')
+for p in huse.FORECOURT: fill(p, (70, 70, 73))
 for p in PARK: fill(p, (70, 70, 73))
 for g in water: fill(g, (48, 75, 85))
 surf.write_to_png('tex_land_raw.png')
@@ -197,7 +204,7 @@ def shop_front(ring, target, w):
     return ring[:i + 1] + ins + ring[i + 1:], k
 import gader
 STREETS = gader.make_streets(lambda wid: next(([xy(p) for p in e['geometry']] for e in el if e['type'] == 'way' and e['id'] == wid), None))
-DISP = S['disp']; shops, tsigns, tpois = [], [], []
+DISP = S['disp']; shops, tsigns, tpois = [], [], []; hand, hblock, htrees = [], [], []
 def pal_index(t):
     t = tuple(round(v, 3) for v in t)
     for i, q in enumerate(PAL):
@@ -207,6 +214,12 @@ for e in tagged('building'):
     t = e['tags']; bt = t['building']
     for k, p00 in enumerate(polys_of(e)):
       if f"{e['id']}_{k}" in central: continue
+      if e['id'] in huse.BUILD:                        # modelled by hand in huse.py: footprint for map and collisions, plus its own quads
+          H_ = huse.BUILD[e['id']](p00); rg = list(H_.foot.exterior.coords)[:-1]; rg = rg if H_.foot.exterior.is_ccw else rg[::-1]
+          rings_o += enc(rg); attr += [3, 1, 0, 0, 0, 0, 0, -1]; bpolys.append(H_.foot); hand.append(H_.out()); hblock += [enc(list(q.exterior.coords)[:-1]) for q in getattr(H_, 'extra', [])]; htrees += getattr(H_, 'trees', [])
+          for q in POI:
+              if H_.foot.distance(Point(q['p'])) < 3.5 and not q['used']: q['used'] = True; tpois.append(dict(name=q['name'], kind='mad' if disp_of(q['k']) in ('cafe', 'restaurant', 'bar', 'madvarer', 'slik') else 'butik', type=q['k'], x=round(H_.door[0], 1), y=round(H_.door[1], 1)))
+          continue
       todo = [(Polygon(p00.exterior), f"{e['id']}_{k}", None)]
       for stt in STREETS:                              # houses read off Street View replace the block's frontage on that street
           nxt = []
@@ -389,10 +402,10 @@ scatter(landpoly.get('park', []) + landpoly.get('recreation_ground', []), 1 / 90
 scatter(landpoly.get('scrub', []), 1 / 260, 0.45, 0.8, 1500)
 wat = prep(unary_union(water)) if water else None
 trees = [t for t in trees if not (wat and wat.contains(Point(t[0], t[1])))]
-print('trees', len(trees))
+trees += htrees; print('trees', len(trees))
 
 out = dict(rect=[round(X0, 1), round(Y0, 1), round(X1, 1), round(Y1, 1)], rc=RC, pal=PAL, names=names,
-           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, signs=tsigns, pois=tpois, roads=roads,
+           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, signs=tsigns, pois=tpois, roads=roads,
            water=[[enc(list(g.exterior.coords)[:-1])] + [enc(list(r.coords)[:-1]) for r in g.interiors if Polygon(r).area > 20] for g in water],
            trees=[v for t in trees for v in (dm(t[0]), dm(t[1]), int(round(t[2] * 100)))])
 json.dump(out, open('town.json', 'w'), separators=(',', ':'))
