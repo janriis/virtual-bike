@@ -23,6 +23,8 @@ for e in el:
         if p.geom_type!='Polygon' or p.area<12: continue
         p=p.simplify(0.15)
         todo=[(p,f"{e['id']}_{k}",None)]
+        if gadehuse.cut(p) is not None:            # streets rebuilt house by house (gadehuse.py) replace the block's own front; the rest can still have houses on a surveyed street (gader.py)
+            todo=[(rr,f"{e['id']}_{k}r{j}",None) for j,rr in enumerate(gadehuse.cut(p))]
         for stt in STREETS:                       # cut the block's frontage on a surveyed street into its individual houses
             nxt=[]
             for q,qid,hs in todo:
@@ -31,8 +33,6 @@ for e in el:
                 if not houses: nxt.append((q,qid,hs)); continue
                 nxt+=[(hh['poly'],f"{qid}h{j}",hh) for j,hh in enumerate(houses)]+[(rr,f"{qid}r{j}",None) for j,rr in enumerate(rest)]
             todo=nxt
-        if gadehuse.cut(p) is not None:            # streets rebuilt house by house (gadehuse.py) replace the block's own front
-            todo=[(rr,f"{e['id']}_{k}r{j}",None) for j,rr in enumerate(gadehuse.cut(p))]
         church=None
         if e['id']==264126025:
             import kirke; church=kirke.build(p); todo=[(Polygon(c['ring']),f"{e['id']}_{k}{c['sfx']}",None) for c in church]
