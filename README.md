@@ -20,9 +20,14 @@ Siden fylder ca. 23 MB og kræver en computer med tastatur og en nyere browser. 
 | 1–4 | regn, solskin, sommer, vinter |
 | M | stort eller lille kort |
 | K | vis eller skjul koordinater |
+| P | demo: cyklen kører selv; P igen, Esc eller en styretast stopper |
 | mellemrum | fodgængerne går til side |
 
 Sproget kan skiftes mellem dansk og engelsk øverst på siden.
+
+## Demo
+
+Tryk **▶ Demo** øverst (eller P), så kører cyklen selv fra det ene tilfældige sted i byen til det næste, uden ophør, til du trykker **■ Stop demo**. Den følger vejnettet, holder for rødt og viger for trafikken. Vejr, kamera og kort kan skiftes undervejs. Koden er `DEMO` i `kilde/web/main.js`.
 
 ## Link til et bestemt sted
 

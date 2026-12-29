@@ -19,18 +19,18 @@ kbd{display:inline-block;border:1px solid #fff6;border-radius:4px;padding:0 5px;
 #map.big{width:min(520px,70vmin)}#mapc{display:block;width:100%;height:auto}
 #wx{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#12181cc8;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px}
 #wx span{opacity:.8;margin-right:6px}#wx button{white-space:nowrap;background:none;color:#fff;border:1px solid transparent;border-radius:7px;padding:5px 10px;font:inherit;cursor:pointer}#wx button:hover{border-color:#fff5}#wx i{width:1px;height:18px;background:#fff3;margin:0 4px}#wx button.off{opacity:.65}#wx button.on{background:#ffb23e;color:#16110a;font-weight:600}
-@media (max-width:700px){#wx{top:auto;bottom:74px}#wx span{display:none}}
+@media (max-width:700px){#wx{top:auto;bottom:74px;width:max-content;max-width:calc(100vw - 36px);flex-wrap:wrap;justify-content:center;padding:5px 6px}#wx i{display:none}#wx span{display:none}}
 #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:#12181ce0;border-radius:10px;padding:10px 16px;opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.on{opacity:1}
 #intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#12181c99;transition:opacity .5s;cursor:pointer}
 #intro.gone{opacity:0;pointer-events:none}
-#intro div{background:#12181cf0;border-radius:16px;padding:26px 32px;max-width:440px;box-shadow:0 10px 40px #000a}
+#intro>div{background:#12181cf0;border-radius:16px;padding:26px 32px;max-width:504px;max-height:calc(100vh - 24px);box-sizing:border-box;overflow:auto;box-shadow:0 10px 40px #000a}
 #intro h1{margin:0 0 6px;font-size:24px}#intro p{margin:8px 0;opacity:.92}#intro table{margin:12px 0 4px;border-spacing:0 5px;font-size:14px}#intro td:first-child{padding-right:14px;white-space:nowrap}
-#i_demo{margin-top:4px;background:#ffb23e;color:#16110a;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+#i_demo{margin:4px 0;background:#ffb23e;color:#16110a;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
 #intro .go{margin-top:12px;font-weight:600;color:#ffb23e}
 #pad{position:fixed;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}
 #pad button{background:#12181cc8;color:#fff;border:1px solid #fff5;border-radius:12px;font-size:22px;touch-action:none}
-@media (pointer:coarse){#pad{display:grid}#keys{display:none}}@media (pointer:coarse) and (max-width:700px){#pad{bottom:124px}}
+@media (pointer:coarse){#pad{display:grid}#keys{display:none}}@media (pointer:coarse) and (max-width:700px){#pad{bottom:160px}}
 @media (max-width:700px){#keys{display:none}#map{width:130px}}
 #coord{position:fixed;right:14px;bottom:62px;background:#12181cd9;border-radius:10px;padding:9px 11px;color:#fff;font-size:12px;max-width:270px}#coord pre{margin:0 0 7px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;user-select:text}#coord button{background:#ffb23e;color:#1b2228;border:0;border-radius:6px;padding:4px 10px;font:600 12px inherit;cursor:pointer;margin-right:8px}#coord small{opacity:.75}@media (max-width:700px){#coord{display:none}}
 #credit{position:fixed;right:14px;bottom:5px;font-size:10.5px;opacity:.8;text-shadow:0 1px 4px #000}#credit a{color:#fff;text-decoration:none}
@@ -44,7 +44,7 @@ kbd{display:inline-block;border:1px solid #fff6;border-radius:4px;padding:0 5px;
 <div id="coord"><pre id="co_t"></pre><button id="co_c"></button><small id="co_h"></small></div>
 <div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 <div id="toast"></div>
-<div id="intro"><div><h1 id="i_h">Rundt i Nykøbing F. på ladcykel</h1><p id="i_p">Indlæser byen … (ca. 23 MB) · Loading the town …</p><table id="i_t"></table><p class="go" id="i_go"></p><button id="i_demo" hidden></button></div></div>
+<div id="intro"><div><h1 id="i_h">Rundt i Nykøbing F. på ladcykel</h1><p id="i_p">Indlæser byen … (ca. 23 MB) · Loading the town …</p><button id="i_demo" hidden></button><table id="i_t"></table><p class="go" id="i_go"></p></div></div>
 <script>window.DATA=/*DATA*/;</script>
 <script>/*BUNDLE*/</script>
 </body></html>
