@@ -631,7 +631,85 @@ NOPARK = Polygon([(172, -266), (200, -233), (206, -240), (186.5, -263.5), (189, 
 HUAXIN_SQ = [(Polygon([(222.5, -221.5), (212.2, -237.7), (222.1, -252.5), (196, -284), (179.7, -273), (173, -268), (200, -234), (217, -218)]), (70, 70, 73)),        # asphalt drive and car park, paved forecourt
              (Polygon([(203.2, -235.0), (190.6, -225.5), (193.1, -222.4), (197.2, -218.8), (203.5, -211.8), (216.0, -218.6)]), (138, 130, 120))]
 
-BUILD = {615808193: huaxin, 615808230: smoerrebroed, 615808233: asia, 553474300: folketidende, 615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
+def vandtaarn(foot):
+    """Nykoebing F. Vandtaarn (1908), Hollands Gaard: tapering octagonal tower in pale yellow plaster, a ribbed collar under the tank storey, wide red eaves, tiled roof with a red lookout
+    lantern and a bell-shaped tiled dome with a vane. Measured from Street View Sep 2025 (two views from Hollands Gaard, one from Havnepladsen); total height 43 m from OpenStreetMap.
+    Guessed: the four faces towards Oestergaade, taken to repeat the pattern of the ones that can be seen."""
+    h = House(284605085, 'Nykøbing F. Vandtårn'); c = (51.2, -108.9); A0 = 6.5                     # azimuth of a corner; faces look towards 29 + 45k degrees
+    PL, PL2, ROLL, BASE, RED, RED2, TILE, LEAD, STONE = (.75, .58, .29), (.58, .43, .20), (.95, .72, .36), (.42, .45, .44), (.56, .11, .07), (.36, .075, .045), (.36, .095, .05), (.33, .37, .37), (.50, .48, .43)
+    PROF = [(0, 6.28), (.75, 6.24), (6.0, 6.12), (21.2, 5.12), (23.6, 5.82), (28.4, 5.88)]
+    def rad(z):
+        for (a, r0), (b, r1) in zip(PROF, PROF[1:]):
+            if z <= b: return r0 + (r1 - r0) * (z - a) / (b - a)
+        return PROF[-1][1]
+    def V(k, r, z): t = math.radians(A0 + 45 * k); return (c[0] + r * math.sin(t), c[1] + r * math.cos(t), z)
+    def ring(r0, z0, r1, z1, col, roof=False, n=range(8)):                                         # eight-sided band; corners run clockwise, so k + 1 -> k has the outside to the right
+        for k in n: h.quad([V(k + 1, r0, z0), V(k, r0, z0), V(k, r1, z1), V(k + 1, r1, z1)], col, roof)
+    def on(az, s, z, o, r=None):                                                                    # point on the face looking towards az: s metres to the right seen from outside
+        t = math.radians(az); a = (r or rad(z)) * math.cos(math.pi / 8) + o; return (c[0] + a * math.sin(t) - s * math.cos(t), c[1] + a * math.cos(t) + s * math.sin(t), z)
+    def pane(az, s0, s1, z0, z1, col, o, r=None): h.quad([on(az, s0, z0, o, r), on(az, s1, z0, o, r), on(az, s1, z1, o, r), on(az, s0, z1, o, r)], col)
+    def win(az, s, z0, z1, w, nx, nz, r=None, fr=WHITE):
+        pane(az, s - w / 2 - .1, s + w / 2 + .1, z0 - .1, z1 + .1, fr, .05, r); pw, ph = w / nx, (z1 - z0) / nz
+        for i in range(nx):
+            for j in range(nz): pane(az, s - w / 2 + i * pw + .035, s - w / 2 + (i + 1) * pw - .035, z0 + j * ph + .035, z0 + (j + 1) * ph - .035, GLASS, .075, r)
+    ring(6.34, 0, 6.32, .8, BASE); ring(6.32, .8, 6.24, .82, BASE)
+    ring(rad(.8), .8, rad(5.8), 5.8, PL); ring(6.12, 5.75, 6.32, 5.85, PL2); ring(6.32, 5.85, 6.32, 6.1, PL2); ring(6.32, 6.1, 6.1, 6.25, PL)            # string course above the first floor
+    ring(rad(6), 6, 5.12, 21.2, PL)
+    for i in range(6):                                                                              # the ribbed collar: six rolls, each a little further out
+        z, r0, r1 = 21.2 + i * .4, 5.12 + i * .7 / 6, 5.12 + (i + 1) * .7 / 6
+        ring(r0, z, r1 + .05, z + .12, ROLL); ring(r1 + .05, z + .12, r1 + .05, z + .3, PL); ring(r1 + .05, z + .3, r1, z + .4, PL)
+    ring(5.82, 23.6, 5.88, 28.4, PL)
+    for k in range(8): az = A0 + 22.5 + 45 * k; pane(az, -2.3, 2.3, 27.95, 28.25, PL2, .06)
+    for k in range(8):
+        az = round(A0 + 22.5 + 45 * k)
+        if k % 2:                                                                                   # 74, 164, 254, 344 degrees: two tall windows below, small ones above
+            win(az, 0, 1.25, 3.05, 1.0, 4, 4); win(az, 0, 4.2, 5.4, 1.0, 4, 3)
+            for z in (7.4, 15.2, 23.9 if az == 254 else 26.1): win(az, 0, z, z + .75, .5, 1, 1)
+            for z in (7.4, 15.2): pane(az, -.32, .32, z + 1.05, z + 1.13, PL2, .05)
+            if az == 254: pane(az, -.55, .55, 18.1, 19.2, PL2, .04); pane(az, -.45, .45, 18.2, 19.1, (.40, .33, .20), .06)                                             # tablet with relief
+        else:                                                                                       # 29, 119, 209, 299 degrees: half a turn of the stairs higher
+            for z in (11.5, 18.7, 25.7): win(az, .25, z, z + .75, .5, 1, 1)
+            for z in (11.5, 18.7): pane(az, -.07, .57, z + 1.05, z + 1.13, PL2, .05)
+            pane(az, -1.15, -.95, 2.55, 2.8, (.12, .11, .10), .04)
+            if az == 119: win(az, .5, 6.3, 8.2, .95, 3, 5)
+    ring(5.8, 28.35, 7.1, 28.0, RED); ring(7.1, 28.0, 7.12, 28.18, WHITE)                           # red boarded eaves with a white gutter
+    ring(7.12, 28.18, 3.75, 31.4, TILE, True)
+    ring(3.6, 31.3, 3.45, 33.95, RED2); ring(3.72, 31.35, 3.72, 31.5, RED)
+    for k in range(8):                                                                              # lantern: two arched openings in each side, boarded below
+        az = A0 + 22.5 + 45 * k
+        for s in (-.62, .62):
+            for z0, z1, w in ((32.45, 33.25, .92), (33.25, 33.45, .82), (33.45, 33.6, .56)): pane(az, s - w / 2, s + w / 2, z0, z1, GLASS, .04, 3.53)
+        pane(az, -1.3, 1.3, 32.28, 32.38, RED, .07, 3.56)
+        for i in range(5): pane(az, -1.1 + i * .55 - .02, -1.1 + i * .55 + .02, 31.5, 32.28, RED, .05, 3.6)
+    ring(3.4, 34.1, 4.0, 33.9, RED); ring(4.0, 33.9, 4.0, 34.0, RED)
+    D = [(4.0, 34.0), (3.62, 34.6), (3.42, 35.4), (3.18, 36.3), (2.78, 37.2), (2.2, 37.95), (1.4, 38.55), (.42, 39.0)]                                               # bell-shaped dome
+    for (r0, z0), (r1, z1) in zip(D, D[1:]): ring(r0, z0, r1, z1, TILE, True)
+    for (r0, z0), (r1, z1) in zip([(.46, 38.95), (.2, 39.5), (.08, 41.2)], [(.2, 39.5), (.08, 41.2), (.05, 42.9)]): ring(r0, z0, r1, z1, LEAD)
+    ring(.03, 41.05, .2, 41.25, LEAD); ring(.2, 41.25, .03, 41.45, LEAD)
+    for d in (1, -1): h.quad([(c[0] + a * .8, c[1] + a * .6, z) for a, z in ((0, 42.3), (.9, 42.2), (.9, 42.6), (0, 42.5))][::d], (.30, .25, .12))                      # vane
+    for k, r in ((3, 4.6), (4, 5.4), (5, 4.7), (7, 4.7)):                                           # aerials round the lantern
+        a, b = V(k + .3, r, 30.2)[:2], V(k + .3, r + .5, 34.6)[:2]
+        for d in (1, -1): h.quad([(a[0], a[1], 30.2), (a[0] + .07, a[1] + .05, 30.2), (b[0] + .05, b[1] + .03, 34.8), (b[0], b[1], 34.8)][::d], (.62, .62, .60))
+    # the curved basin in front of the tower, with a low stone kerb on both sides and shrubs along the wall
+    P = lambda t, r, z=0: (c[0] + r * math.sin(math.radians(t)), c[1] + r * math.cos(math.radians(t)), z); h.extra = []
+    for t in range(170, 290, 10):
+        for r0, r1, z in ((8.7, 8.95, .5), (9.75, 10.1, .5)):
+            h.quad([P(t + 10, r1), P(t, r1), P(t, r1, z), P(t + 10, r1, z)], STONE); h.quad([P(t, r0), P(t + 10, r0), P(t + 10, r0, z), P(t, r0, z)], STONE)
+            h.quad([P(t, r0, z), P(t + 10, r0, z), P(t + 10, r1, z), P(t, r1, z)][::-1], STONE)
+        h.quad([P(t, 8.95, .36), P(t + 10, 8.95, .36), P(t + 10, 9.75, .36), P(t, 9.75, .36)][::-1], (.16, .24, .23))
+        h.extra.append(Polygon([P(t, 8.7)[:2], P(t + 10, 8.7)[:2], P(t + 10, 10.1)[:2], P(t, 10.1)[:2]]))
+    for t in (170, 290):
+        q = [P(t, 8.7), P(t, 10.1), P(t, 10.1, .5), P(t, 8.7, .5)]; h.quad(q if t == 170 else q[::-1], STONE); h.quad(q[::-1] if t == 170 else q, STONE)
+    for t, w in ((152, .9), (184, 1.3), (207, .8), (233, 1.0), (278, 1.1)):                           # lavender and low shrubs
+        x, y, _ = P(t, 7.0); f = frame((x, y), (math.cos(math.radians(t)), -math.sin(math.radians(t)))); 
+        for i in range(int(w * 5)):
+            u, v, q, g = -w + i * .42, .18 * math.sin(i * 2.3 + t), .30 + .07 * math.sin(i * 1.7 + t), (.10 + .03 * (i % 3), .14 + .02 * (i % 2), .075 + .02 * (i % 3))
+            for a in range(6):
+                e0, e1 = [(math.cos(b * math.pi / 3), math.sin(b * math.pi / 3)) for b in (a, a + 1)]; m = lambda e, k, z: (*f(u + e[0] * q * k, v + e[1] * q * k), z)
+                for (k0, z0), (k1, z1) in (((.8, 0), (1.1, .3)), ((1.1, .3), (.6, .55 + q * .3)), ((.6, .55 + q * .3), (.02, .65 + q * .3))): h.quad([m(e1, k0, z0), m(e0, k0, z0), m(e0, k1, z1), m(e1, k1, z1)], g)
+    h.foot = Polygon([V(k, 6.34, 0)[:2] for k in range(8)][::-1]); h.door = on(164, 0, 0, 1.2)[:2]; h.pois = [('Nykøbing F. Vandtårn', 'kultur', 'water_tower', h.door)]; return h
+
+BUILD = {284605085: vandtaarn, 615808193: huaxin, 615808230: smoerrebroed, 615808233: asia, 553474300: folketidende, 615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
 OFFGROUND = {372211979, 372211980, 372211981, 372211983, 405146700, 497282110}   # Kvickly's roof car park, its ramp and a footbridge: not at street level, so they are not drawn as roads through the shop
 _L = math.dist(S0, SW); _P = frame(S0, ((SW[0] - S0[0]) / _L, (SW[1] - S0[1]) / _L))
 FORECOURT = [Polygon([KV_RAMP(-9, -4), KV_RAMP(4, -3.4), KV_RAMP(4, 3.4), KV_RAMP(-9, 4)]), Polygon([(383, -349), (388, -372), (400, -362), (408, -343), (416, -349), (436, -318), (441, -321), (444, -316), (436, -300), (424, -306), (405, -330)]),
