@@ -16,6 +16,7 @@ class House:
     def slope(s, pts, c):                              # roof surface: always wound so that it faces up
         (ax, ay, _), (bx, by, _), (cx, cy, _) = pts[0], pts[1], pts[2]
         if (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) < 0: pts = pts[::-1]
+        if len(pts) == 4 and tuple(pts[0]) == tuple(pts[1]): pts = pts[2:] + pts[:2]          # a triangle with its first corner doubled has no light on it
         s.quad(pts, c, True)
     def face(s, a, b): return Face(s, a, b)            # outside is to the right when walking a -> b
     def block(s, ring, z0, z1, c, top=None):           # solid with vertical sides; convex 4-point ring gives a lid
