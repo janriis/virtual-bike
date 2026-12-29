@@ -308,7 +308,7 @@ gmat.onBeforeCompile = sh => {
       #include <tonemapping_fragment>`);
 };
 ground.material = gmat; scene.add(ground);
-{ const mirror = ground.onBeforeRender; ground.onBeforeRender = function (...a) { if (WX.wet.value > 0.01 || WX.rain.value > 0) mirror.apply(this, a); }; }
+{ const mirror = ground.onBeforeRender; let odd = 0; ground.onBeforeRender = function (...a) { if ((WX.wet.value > 0.01 || WX.rain.value > 0) && (TEST || (odd ^= 1))) mirror.apply(this, a); }; }   // the mirror image is drawn every other frame: it costs as much as the picture itself
 
 // ---------------------------------------------------------------- the rest of Nykøbing F. (everything outside the detailed centre): built here from OpenStreetMap footprints
 const TOWN = (() => {
@@ -590,7 +590,8 @@ const pmrem = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene(); 
 function skyLight(w) { const g = SKY.sunGlow.value; SKY.sunGlow.value = g * .25; const z = SKY.zen.value.clone(), l = z.r * .3 + z.g * .5 + z.b * .2; SKY.zen.value.lerp(new THREE.Color().setRGB(l, l, l), .5); const n = pmrem.fromScene(envScene, .01, .1, 100); SKY.sunGlow.value = g; SKY.zen.value.copy(z); if (envRT) envRT.dispose(); envRT = n; scene.environment = n.texture; scene.environmentIntensity = w.env || 1; }
 let weather = 'sol';
 function setWeather(k) {
-  const w = WEATHER[k]; if (!w) return; weather = k;
+  const w = WEATHER[k]; if (!w) return; if (!TEST && weather !== k) { pixMax = 2; pixR = sharp(); renderer.setPixelRatio(pixR); }   // rain is slower to draw; let pace() judge each weather afresh
+  weather = k;
   const el = w.el * Math.PI / 180, az = w.az * Math.PI / 180; sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
   sun.intensity = w.sunI; sun.color.setRGB(...w.sunC); hemi.intensity = w.hemi * .45; hemi.color.setRGB(...w.hemiSky);
   SKY.zen.value.setRGB(...w.zen); HORIZON.setRGB(...w.hor); SKY.cloudT.value = w.cloudT; SKY.cloudDark.value.setRGB(...w.cDark); SKY.cloudLit.value.setRGB(...w.cLit); SKY.sunGlow.value = w.glow;
