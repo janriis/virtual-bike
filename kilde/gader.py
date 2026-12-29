@@ -10,36 +10,7 @@ DEPTH = 17.0        # how far the houses reach back, measured from the middle of
 P = dict                                             # shorthand
 WHITE, GREYW, CREAM = (0.86, 0.86, 0.84), (0.74, 0.76, 0.78), (0.86, 0.78, 0.60)
 STREETS = {
-  'Langgade': dict(way=25340863, sides={
-    -1: [  # west side (even numbers), north to south
-      P(s=(20, 28),   style=0, tint=WHITE, floors=2, note='nr. 4: lavt hvidt pudset hus, rødt tegltag'),
-      P(s=(28, 34),   style=0, tint=WHITE, floors=3, note='nr. 6: højere hvidt pudset hus'),
-      P(s=(34, 46),   style=3, tint=(0.50, 0.51, 0.52), floors=2, flat=True, shop='toj', note='nr. 8 House of Fashion & Art: moderne grå facade med store ruder'),
-      P(s=(46, 67),   style=0, tint=(0.66, 0.73, 0.82), floors=2, shop='bank', note='nr. 10 Nykredit: lyseblå pudset, hvide gesimser'),
-      P(s=(67, 78),   style=0, tint=CREAM, floors=3, shop='neutral', note='nr. 12: cremefarvet pudset'),
-      P(s=(78, 90),   style=0, tint=(0.36, 0.22, 0.15), floors=2, shop='neutral', note='nr. 14: mørkebrun facade med balkon'),
-      P(s=(90, 108),  style=2, tint=(0.50, 0.20, 0.13), floors=2, note='nr. 16-20: langt bindingsværkshus, røde tavl, rødt tegltag'),
-      P(s=(108, 117), style=0, tint=(0.80, 0.74, 0.62), floors=3, shop='neutral', note='beige pudset hus i tre etager'),
-      P(s=(117, 131), style=2, tint=(0.50, 0.20, 0.13), floors=2, shop='neutral', note='nr. 22 Papirlageret: bindingsværk over muret butik'),
-      P(s=(131, 139), style=0, tint=WHITE, floors=2, shop='restaurant', note='lavt hvidt hus'),
-      P(s=(139, 147), style=0, tint=(0.86, 0.70, 0.36), floors=2, shop='restaurant', note='lavt gult hus'),
-      P(s=(147, 160), style=1, tint=(0.52, 0.22, 0.14), floors=2, shop='bar', note='nr. 28 Kontoret: røde mursten, sort butiksfacade'),
-      P(s=(160, 170), style=0, tint=(0.58, 0.58, 0.57), floors=3, note='gråt pudset hus med port'),
-      P(s=(170, 184), style=0, tint=WHITE, floors=3, shop='bank', note='hvidt klassisk hus i tre etager'),
-      P(s=(184, 194), style=1, tint=(0.62, 0.55, 0.38), floors=3, shop='neutral', note='nr. 36: gulgrå mursten på hjørnet')],
-    1: [   # east side (odd numbers), north to south
-      P(s=(40, 52),   style=0, tint=GREYW, floors=3, shop='neutral', note='lysegråt pudset hus i tre etager'),
-      P(s=(52, 66),   style=0, tint=(0.70, 0.72, 0.74), floors=3, shop='apotek', note='nr. 5 Løve Apotek: grå puds med hvide pilastre'),
-      P(s=(66, 74),   style=0, tint=WHITE, floors=3, note='nr. 7: hvidgråt hus med altan'),
-      P(s=(74, 88),   style=0, tint=(0.84, 0.62, 0.28), floors=3, shop='kultur', note='nr. 9: okkergul puds med hvide hjørnekvadre'),
-      P(s=(88, 100),  style=0, tint=(0.26, 0.24, 0.23), floors=2, shop='neutral', note='lav mørk butiksbygning bag træerne'),
-      P(s=(100, 108), style=0, tint=WHITE, floors=3, shop='bank', note='hvidt pudset hus'),
-      P(s=(108, 122), style=0, tint=(0.90, 0.68, 0.20), floors=3, shop='neutral', note='klart gult hus med hvide vinduesrammer (nettoline)'),
-      P(s=(122, 133), style=1, tint=(0.50, 0.20, 0.13), floors=3, note='røde mursten i tre etager'),
-      P(s=(141, 162), style=1, tint=(0.52, 0.21, 0.14), floors=3, shop='bank', note='røde mursten med buede vinduer i stuen'),
-      P(s=(162, 174), style=0, tint=GREYW, floors=3, shop='neutral', note='lyst pudset hus med karnap'),
-      P(s=(174, 184), style=1, tint=(0.66, 0.56, 0.36), floors=3, shop='neutral', note='gule mursten'),
-      P(s=(184, 200), style=1, tint=(0.50, 0.20, 0.13), floors=3, dark=True, shop='neutral', note='røde mursten på hjørnet, mørkt tag med smedejernsgitter')]}),
+  # Langgade, Jernbanegade, Oestergaagade and Hollands Gaard are built house by house in gadehuse.py
   # Brogade runs from Langgade's south end west to Havnepladsen (metres counted from the east end); Street View Sep/Oct 2025
   'Brogade': dict(way=41498327, pts=[(1.4, -247.0), (-2.4, -248.0), (-39.4, -257.3), (-50.5, -260.0), (-55.3, -261.2), (-63.3, -263.3), (-79.3, -267.3), (-127.7, -279.4), (-134.0, -281.0)], sides={
     -1: [  # north side (odd numbers), east to west
