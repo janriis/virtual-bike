@@ -352,13 +352,22 @@ const TOWN = (() => {
     const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 1; mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh); }
 
   // ---- raised roads: embankments and bridges. surf() gives the height of the ground/embankment and of a bridge deck at a point
-  const UP3 = T.elev.map(a => { const w = { hw: a[0], cls: a[1], P: [] }; for (let i = 2; i < a.length; i += 4) w.P.push([a[i] / 10, a[i + 1] / 10, a[i + 2] / 100, a[i + 3]]); return w; });
-  const UB = [1e9, 1e9, -1e9, -1e9]; UP3.forEach(w => w.P.forEach(p => { UB[0] = Math.min(UB[0], p[0] - 16); UB[1] = Math.min(UB[1], p[1] - 16); UB[2] = Math.max(UB[2], p[0] + 16); UB[3] = Math.max(UB[3], p[1] + 16); }));
-  const LEVEL = { surf(x, y) { let fill = 0, top = -1; if (x < UB[0] || y < UB[1] || x > UB[2] || y > UB[3]) return [0, -1];
-      for (const w of UP3) { let bd = 1e9, bz = 0, bb = 0; const P = w.P; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); if (d < bd) { bd = d; bz = a[2] + (b[2] - a[2]) * t; bb = a[3]; } }
-        if (bd > w.hw + 10) continue; if (bb) { if (bd <= w.hw + 1) top = Math.max(top, bz); } else fill = Math.max(fill, bd <= w.hw + 1 ? bz : bz - (bd - w.hw - 1) / 1.6); } return [fill, top]; },
-    step(x, y, z) { const [f, t] = this.surf(x, y); let b = Math.abs(f - z) < .9 ? f : null; if (t >= 0 && Math.abs(t - z) < .9 && (b === null || Math.abs(t - z) < Math.abs(b - z))) b = t; return b; },
-    start(x, y, up) { const [f, t] = this.surf(x, y); return up ? Math.max(f, t) : 0; } };
+  // LEVEL.decks are extra cycling surfaces (Kvickly's ramp and roof car park): polygon + tilted plane; LEVEL.walls only stop a rider who is at their height
+  const UP3 = T.elev.map(a => { const w = { hw: a[0], cls: a[1] % 100, side: a[1] >= 100, P: [], b: [1e9, 1e9, -1e9, -1e9], top: 0 }; for (let i = 2; i < a.length; i += 4) { const p = [a[i] / 10, a[i + 1] / 10, a[i + 2] / 100, a[i + 3]]; w.P.push(p); w.top = Math.max(w.top, p[2]); w.b = [Math.min(w.b[0], p[0]), Math.min(w.b[1], p[1]), Math.max(w.b[2], p[0]), Math.max(w.b[3], p[1])]; } w.r = w.hw + 1 + w.top * 1.6; return w; });
+  const flat = l => l.map(d => ({ ...d, b: [Math.min(...d.p.map(q => q[0])), Math.min(...d.p.map(q => q[1])), Math.max(...d.p.map(q => q[0])), Math.max(...d.p.map(q => q[1]))] })), decks = flat(T.deck), walls = flat(T.dwall);
+  const has = (d, x, y) => { if (x < d.b[0] || y < d.b[1] || x > d.b[2] || y > d.b[3]) return false; let c = false; const r = d.p; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+  const plane = (d, x, y) => Math.min(d.z[7], Math.max(d.z[6], d.z[4] + d.z[5] * ((x - d.z[0]) * d.z[2] + (y - d.z[1]) * d.z[3])));
+  const LEVEL = { surf(x, y) { let fill = 0, top = -1;
+      for (const w of UP3) { if (x < w.b[0] - w.r || y < w.b[1] - w.r || x > w.b[2] + w.r || y > w.b[3] + w.r) continue; let bd = 1e9, bz = 0, bb = 0; const P = w.P; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); if (d < bd) { bd = d; bz = a[2] + (b[2] - a[2]) * t; bb = a[3]; } }
+        if (bd > w.r) continue; if (bb) { if (bd <= w.hw + 1) top = Math.max(top, bz); } else fill = Math.max(fill, bd <= w.hw + 1 ? bz : bz - (bd - w.hw - 1) / 1.6); } return [fill, top]; },
+    near(x, y, z) { const [f, t] = this.surf(x, y); let b = f; if (t >= 0 && Math.abs(t - z) < Math.abs(b - z)) b = t; for (const d of decks) if (has(d, x, y)) { const h = plane(d, x, y); if (Math.abs(h - z) < Math.abs(b - z)) b = h; } return b; },
+    step(x, y, z) { const [f, t] = this.surf(x, y); let b = null; const c = h => { if (Math.abs(h - z) < .9 && (b === null || h > b)) b = h; }; c(f); if (t >= 0) c(t); for (const d of decks) if (has(d, x, y)) c(plane(d, x, y)); return b; },      // the highest surface within reach, so a ramp lifts the wheels off the ground
+    start(x, y, up) { return up ? this.near(x, y, 99) : 0; },
+    deck(x, y, z) { for (const d of decks) if (has(d, x, y) && Math.abs(plane(d, x, y) - z) < 1) return true; return false; },
+    tall(x, y) { return walls.some(d => d.tall && has(d, x, y)); },
+    // is the way barred at (x, y) for someone at height z? undefined = nothing special here, ask the ordinary map of the ground
+    bar(x, y, z, on) { for (const d of walls) if (has(d, x, y) && Math.abs(plane(d, x, y) - z) < 1.6) return true; if (this.deck(x, y, z)) return false; if (on && z > 1) { const [f, t] = this.surf(x, y); if (Math.abs(f - z) > .9 && Math.abs(t - z) > .9) return true; } return undefined; },
+    place(x, y, z) { if (z > 3 && this.deck(x, y, z)) return 'roof'; if (z > 3) { const w = UP3.find(w => w.side && x > w.b[0] - 6 && y > w.b[1] - 6 && x < w.b[2] + 6 && y < w.b[3] + 6); if (w && Math.abs(this.surf(x, y)[1] - z) < .5) return 'bridge'; } return ''; } };
   { const A = { pos: [], nor: [], uv: [], col: [], idx: [] }, C = { pos: [], nor: [], uv: [], col: [], idx: [] }, G = [.075, .115, .045], CO = [.36, .355, .34], RA = [.20, .21, .22], up = (Q, a, b, c, d, col) => { quad(Q, a, b, c, d, null, col, 1); };
     for (const w of UP3) { const P = w.P, W2 = w.hw + 1, nrm = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; }), pt = (i, o, z) => [P[i][0] + nrm[i][0] * o, P[i][1] + nrm[i][1] * o, z];
       for (let i = 0; i + 1 < P.length; i++) { const za = P[i][2], zb = P[i + 1][2], j = i + 1;
@@ -384,7 +393,7 @@ const TOWN = (() => {
         let nx = -(d1y + d2y), ny = d1x + d2x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; const m = Math.min(1.8, 1 / Math.max(0.3, nx * -d1y + ny * d1x)), h = w / 2 * m; len += k ? l1 : 0;
         const z = (p[2] || 0) + 0.02; pos.push(p[0] + nx * h, z, -(p[1] + ny * h), p[0] - nx * h, z, -(p[1] - ny * h)); col.push(c[0], c[1], c[2], c[0], c[1], c[2]); rd.push(w / 2, len, kind, -w / 2, len, kind);
         if (k) idx.push(b + 2 * k - 2, b + 2 * k - 1, b + 2 * k + 1, b + 2 * k - 2, b + 2 * k + 1, b + 2 * k); } };
-    for (const o of ORDER) for (const r of roads.filter(r => !r.up).concat(UP3.map(w => ({ cls: w.cls, pts: w.P.map(p => [p[0], p[1], p[2] + .02]) })))) { if (o < 0) { if (r.cls <= 2 && !(r.pts[0].length > 2)) ribbon(r.pts, WID[r.cls] + 3.6, [0.17, 0.165, 0.16], 2); } else if (r.cls === o) ribbon(r.pts, WID[o], RCOL[o], RKIND[o]); }
+    for (const o of ORDER) for (const r of roads.filter(r => !r.up).concat(UP3.map(w => ({ cls: w.cls, side: w.side ? 2 * w.hw + 1.8 : 0, pts: w.P.map(p => [p[0], p[1], p[2] + .02]) })))) { if (o < 0) { if (r.side) ribbon(r.pts, r.side, [0.24, 0.225, 0.20], 2); else if (r.cls <= 2 && !(r.pts[0].length > 2)) ribbon(r.pts, WID[r.cls] + 3.6, [0.17, 0.165, 0.16], 2); } else if (r.cls === o) ribbon(r.pts, WID[o], RCOL[o], RKIND[o]); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('rd', new THREE.Float32BufferAttribute(rd, 3)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uWet: WX.wet, uSnow: WX.snow });
@@ -396,7 +405,7 @@ const TOWN = (() => {
           if(kd>0.5&&kd<1.5){ float ln=smoothstep(0.085,0.055,abs(vRd.x))*step(fract(vRd.y/15.),0.34); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62),ln*smoothstep(260.,120.,dst)); }
           if(kd>4.5){ float sl=step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.05,.04),sl*smoothstep(90.,40.,dst)); float rl=smoothstep(0.06,0.03,abs(abs(vRd.x)-0.72)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.28),rl*smoothstep(200.,80.,dst)); }
           float damp=fbm(g2*0.6+3.); diffuseColor.rgb*=mix(1.35,0.7+0.4*damp,uWet);
-          float sn=uSnow*smoothstep(0.30,0.55,fbm(g2*0.3+5.)+(kd<1.5?-0.10:0.24)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88),sn);`)
+          float sn=uSnow*smoothstep(0.30,0.55,fbm(g2*0.3+5.)+(kd<1.5?-0.10:0.24)); if(kd>4.5) sn*=1.-0.9*smoothstep(0.10,0.05,abs(abs(vRd.x)-0.72))-0.35*step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88),sn);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(0.92,0.32+0.4*damp,uWet),0.95,sn);'); };
     const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 2; mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
     // bridges: roads win over water in the collision grid; named roads go in a lookup grid for the street-name display
@@ -431,9 +440,9 @@ const TOWN = (() => {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), NB = 5;
     for (const t of tiles.values()) { const n = t.trees.length; if (!n) continue;
       const crown = new THREE.InstancedMesh(cg, TREEM.crownMat, n), trunk = new THREE.InstancedMesh(tg, TREEM.trunkMat, n), br = new THREE.InstancedMesh(bg, TREEM.trunkMat, n * NB);
-      t.trees.forEach(([x, y, s], i) => { m.compose(new THREE.Vector3(x, 0, -y), q.identity(), new THREE.Vector3(s, s, s)); trunk.setMatrixAt(i, m);
-        q.setFromEuler(e.set(0, i * 2.4, 0)); m.compose(new THREE.Vector3(x, 5.6 * s, -y), q, new THREE.Vector3(s, s, s)); crown.setMatrixAt(i, m);
-        for (let k = 0; k < NB; k++) { e.set(0.3 + rnd(i * 5 + k) * 0.7, k * 1.26 + rnd(i + k * 3), 0, 'YXZ'); q.setFromEuler(e); const sc = s * (0.8 + 0.5 * rnd(i * 3 + k)); m.compose(new THREE.Vector3(x, (3.4 + rnd(i * 7 + k) * 1.6) * s, -y), q, new THREE.Vector3(sc, sc, sc)); br.setMatrixAt(i * NB + k, m); } });
+      t.trees.forEach(([x, y, s], i) => { const tz = LEVEL.surf(x, y)[0]; m.compose(new THREE.Vector3(x, tz, -y), q.identity(), new THREE.Vector3(s, s, s)); trunk.setMatrixAt(i, m);
+        q.setFromEuler(e.set(0, i * 2.4, 0)); m.compose(new THREE.Vector3(x, tz + 5.6 * s, -y), q, new THREE.Vector3(s, s, s)); crown.setMatrixAt(i, m);
+        for (let k = 0; k < NB; k++) { e.set(0.3 + rnd(i * 5 + k) * 0.7, k * 1.26 + rnd(i + k * 3), 0, 'YXZ'); q.setFromEuler(e); const sc = s * (0.8 + 0.5 * rnd(i * 3 + k)); m.compose(new THREE.Vector3(x, tz + (3.4 + rnd(i * 7 + k) * 1.6) * s, -y), q, new THREE.Vector3(sc, sc, sc)); br.setMatrixAt(i * NB + k, m); } });
       crown.castShadow = trunk.castShadow = true; crown.receiveShadow = true; br.visible = false; [crown, trunk, br].forEach(o => { o.computeBoundingSphere(); scene.add(o); }); t.objs.push(trunk); t.crown = crown; t.br = br; } }
 
   let bare = false;
@@ -468,7 +477,7 @@ const rainFx = precip(7000, true), snowFx = precip(5000, false);
 // ---------------------------------------------------------------- language (Danish / English) for menus, help and messages; street and shop names stay as they are
 const I18N = {
   da: { html: 'da', wx: 'Vejr', regn: 'Regn', sol: 'Solskin', sommer: 'Sommer', vinter: 'Vinter', sndOn: '🔊 Lyd til', sndOff: '🔇 Lyd fra', sndTitle: 'Slå lyd til eller fra (L)', tOn: 'Lyd til', tOff: 'Lyd fra',
-    langBtn: 'English', langTitle: 'Change language to English', langCode: 'en', unit: 'km/t', near: 'Lige her: ', copyBtn: 'Kopiér', copied: 'Kopieret – sæt det ind i din besked', posT: 'Position', aimT: 'Udpeget', coHelp: 'Shift+klik: udpeg et sted · K: skjul/vis', edge: 'Her slutter kortet – vend om.', mapTitle: 'M: stort/lille kort',
+    langBtn: 'English', langTitle: 'Change language to English', langCode: 'en', unit: 'km/t', near: 'Lige her: ', copyBtn: 'Kopiér', copied: 'Kopieret – sæt det ind i din besked', posT: 'Position', aimT: 'Udpeget', coHelp: 'Shift+klik: udpeg et sted · K: skjul/vis', roof: 'Kvickly, parkering på taget', bridge: 'Højbroen', edge: 'Her slutter kortet – vend om.', mapTitle: 'M: stort/lille kort',
     pad: ['Træd', 'Venstre', 'Brems', 'Højre'],
     keys: '<kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · musehjul zoom · træk med musen for at se dig omkring',
     h: 'Rundt i Nykøbing F. på ladcykel',
@@ -477,7 +486,7 @@ const I18N = {
       ['<kbd>C</kbd>', 'skift mellem at se cyklen udefra og fra sadlen'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'vejr: regn, solskin, sommer, vinter'], ['<kbd>M</kbd>', 'stort eller lille kort'], ['<kbd>K</kbd>', 'vis eller skjul koordinater til fejlmelding (Shift+klik udpeger et sted)'], ['<kbd>mellemrum</kbd>', 'fodgængerne går til side']],
     go: 'Tryk på en piletast for at køre.' },
   en: { html: 'en', wx: 'Weather', regn: 'Rain', sol: 'Sunshine', sommer: 'Summer', vinter: 'Winter', sndOn: '🔊 Sound on', sndOff: '🔇 Sound off', sndTitle: 'Turn sound on or off (L)', tOn: 'Sound on', tOff: 'Sound off',
-    langBtn: 'Dansk', langTitle: 'Skift sprog til dansk', langCode: 'da', unit: 'km/h', near: 'Right here: ', copyBtn: 'Copy', copied: 'Copied – paste it into your message', posT: 'Position', aimT: 'Marked', coHelp: 'Shift+click: mark a spot · K: hide/show', edge: 'The map ends here – turn around.', mapTitle: 'M: large/small map',
+    langBtn: 'Dansk', langTitle: 'Skift sprog til dansk', langCode: 'da', unit: 'km/h', near: 'Right here: ', copyBtn: 'Copy', copied: 'Copied – paste it into your message', posT: 'Position', aimT: 'Marked', coHelp: 'Shift+click: mark a spot · K: hide/show', roof: 'Kvickly rooftop car park', bridge: 'Højbroen', edge: 'The map ends here – turn around.', mapTitle: 'M: large/small map',
     pad: ['Pedal', 'Left', 'Brake', 'Right'],
     keys: '<kbd>↑</kbd> pedal · <kbd>↓</kbd> brake/reverse · <kbd>←</kbd><kbd>→</kbd> steer · <kbd>C</kbd> camera · <kbd>M</kbd> map · mouse wheel zoom · drag with the mouse to look around',
     h: 'Around Nykøbing F. on a cargo bike',
@@ -753,7 +762,8 @@ $('snd').addEventListener('click', e => { SND.toggle(); e.currentTarget.blur(); 
 document.addEventListener('visibilitychange', () => { if (SND.ready) SND.master.gain.setTargetAtTime(document.hidden || !SND.on ? 0 : SND.VOL, actx.currentTime, 0.05); });
 
 const hitPts = [[0, 1.45], [0.38, 1.3], [-0.38, 1.3], [0, 0.4], [0, -0.9]];   // [lateral, forward] in metres
-function collides(x, y, th) { const s = Math.sin(th), c = Math.cos(th); for (const [l, f] of hitPts) { if (blocked(x + s * f + c * l, y + c * f - s * l)) return true; } return !TOWN.inside(x, y); }
+const barred = (x, y, z, on) => { const b = TOWN.LEVEL.bar(x, y, z, on); return b === undefined ? blocked(x, y) : b; };
+function collides(x, y, th, z = st.z) { const s = Math.sin(th), c = Math.cos(th), on = TOWN.LEVEL.deck(x, y, z); for (const [l, f] of hitPts) { if (barred(x + s * f + c * l, y + c * f - s * l, z, on)) return true; } return !TOWN.inside(x, y); }
 let toastT = 0; function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); toastT = 2.5; }
 
 function step(dt) {
@@ -786,7 +796,7 @@ function step(dt) {
     const a = st.camTh + orb.yaw, s = Math.sin(a), c = Math.cos(a);
     const pmin = 0.03 + 0.85 * Math.min(1, Math.max(0, (orb.dist - 7) / 40)), p = Math.max(orb.pitch, pmin);
     let d = orb.dist; const h0 = 1.1;
-    let pp = p; if (d * Math.sin(p) + h0 < 9) { for (; d > 2.4; d -= 0.3) if (!blocked(st.x - s * d * Math.cos(p), st.y - c * d * Math.cos(p))) break;   // keep the camera out of walls
+    let pp = p; if (d * Math.sin(p) + h0 < 9) { for (; d > 2.4; d -= 0.3) if (!(st.z > 2.5 ? TOWN.LEVEL.tall(st.x - s * d * Math.cos(p), st.y - c * d * Math.cos(p)) : blocked(st.x - s * d * Math.cos(p), st.y - c * d * Math.cos(p)))) break;   // keep the camera out of walls
       if (d < Math.min(orb.dist, 3.3)) { d = Math.min(orb.dist, 3.6); pp = Math.max(p, 0.95); } }
     const la = Math.min(1.5, 6 / orb.dist), fs = Math.sin(st.camTh), fc = Math.cos(st.camTh), tx = st.x + fs * la, ty = st.y + fc * la;
     camera.position.set(tx - s * d * Math.cos(pp), st.z + h0 + d * Math.sin(pp), -(ty - c * d * Math.cos(pp))); camera.lookAt(tx, st.z + h0, -ty); rider.visible = true;
@@ -1112,11 +1122,11 @@ const TRAFFIC = (() => {
   const pickType = h => h % 100 < 42 ? 0 : h % 100 < 68 ? 1 : h % 100 < 92 ? 2 : 3;
 
   // ---- parked cars: the nearest ones are drawn; all of them can be bumped into
-  const PK = [], pcell = new Map(), pk = (x, y) => Math.floor(x / 40) * 8192 + Math.floor(y / 40); { const a = D.net.parked; for (let i = 0; i < a.length; i += 4) { const h = a[i + 3], c = { x: a[i] / 10, y: a[i + 1] / 10, th: a[i + 2] / 100, mt: pickType(h), col: PAINT[(h >> 7) % PAINT.length] }; PK.push(c); const k = pk(c.x, c.y); (pcell.get(k) || pcell.set(k, []).get(k)).push(c); } }
+  const PK = [], pcell = new Map(), pk = (x, y) => Math.floor(x / 40) * 8192 + Math.floor(y / 40); { const a = D.net.parked; for (let i = 0; i < a.length; i += 4) { const h = a[i + 3], c = { x: a[i] / 10, y: a[i + 1] / 10, th: a[i + 2] / 100, mt: pickType(h), col: PAINT[(h >> 7) % PAINT.length] }; c.z = TOWN.LEVEL.near(c.x, c.y, 99); PK.push(c); const k = pk(c.x, c.y); (pcell.get(k) || pcell.set(k, []).get(k)).push(c); } }
   const nearParked = (x, y, R) => { const o = []; for (let i = Math.floor((x - R) / 40); i <= Math.floor((x + R) / 40); i++) for (let j = Math.floor((y - R) / 40); j <= Math.floor((y + R) / 40); j++) { const l = pcell.get(i * 8192 + j); if (l) for (const c of l) { const d = Math.hypot(c.x - x, c.y - y); if (d < R) o.push([d, c]); } } return o; };
   let shown = [], px = 1e9, py = 1e9;
   const inBox = (c, x, y, m = 0) => { const dx = x - c.x, dy = y - c.y, s = Math.sin(c.th), k = Math.cos(c.th), t = TYPES[c.mt]; return Math.abs(dx * s + dy * k) < t.L / 2 + m && Math.abs(dx * k - dy * s) < t.W + m; };
-  const hit = (x, y, th) => { const s = Math.sin(th), c = Math.cos(th), l = nearParked(x, y, 7).map(o => o[1]).concat(CARS.filter(q => q.on && Math.abs(q.z - st.z) < 2 && Math.hypot(q.x - x, q.y - y) < 7)); return l.length > 0 && hitPts.some(([a, f]) => l.some(q => inBox(q, x + s * f + c * a, y + c * f - s * a, .05))); };
+  const hit = (x, y, th) => { const s = Math.sin(th), c = Math.cos(th), l = nearParked(x, y, 7).map(o => o[1]).filter(q => Math.abs(q.z - st.z) < 2).concat(CARS.filter(q => q.on && Math.abs(q.z - st.z) < 2 && Math.hypot(q.x - x, q.y - y) < 7)); return l.length > 0 && hitPts.some(([a, f]) => l.some(q => inBox(q, x + s * f + c * a, y + c * f - s * a, .05))); };
 
   // ---- road users
   const CARS = Array.from({ length: NC }, (_, i) => { const mt = pickType((i * 37 + 11) % 100); return { kind: 'car', on: false, z: 0, mt, col: PAINT[(i * 7 + 3) % PAINT.length], pace: .82 + rnd() * .2, roll: rnd() * 9, v: 0, x: 1e6, y: 1e6 }; });
@@ -1189,6 +1199,7 @@ const segs = []; S.roads.forEach(r => { for (let i = 0; i < r.pts.length - 1; i+
 S.squares.forEach(q => { q.poly = q.ring; });
 function inPoly(x, y, r) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; } return c; }
 function whereAmI() {
+  const up = TOWN.LEVEL.place(st.x, st.y, st.z); if (up) return tr(up);
   for (const q of S.squares) if (inPoly(st.x, st.y, q.ring)) return q.name;
   let best = 14, name = '';
   for (const [a, b, n] of segs) { const dx = b[0] - a[0], dy = b[1] - a[1]; let t = ((st.x - a[0]) * dx + (st.y - a[1]) * dy) / (dx * dx + dy * dy || 1); t = Math.max(0, Math.min(1, t)); const d = Math.hypot(st.x - a[0] - t * dx, st.y - a[1] - t * dy); if (d < best) { best = d; name = n; } }
@@ -1248,13 +1259,13 @@ let last = performance.now();
 function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt); hud(dt); renderer.render(scene, camera); if (!TEST) requestAnimationFrame(frame); }
 // where to start: a reload carries on where the rider was (kept per browser tab); otherwise a link with coordinates, otherwise Torvet
 const PLACE = { key: 'rundtur-sted',
-  free(x, y, th) { if (!collides(x, y, th)) return [x, y]; for (let r = .5; r < 12; r += .5) for (let a = 0; a < 16; a++) { const u = x + r * Math.cos(a * Math.PI / 8), v = y + r * Math.sin(a * Math.PI / 8); if (!collides(u, v, th)) return [u, v]; } return null; },   // houses may have changed since
-  put(x, y, th, up) { const p = this.free(x, y, th); if (!p) return false; [st.x, st.y] = p; st.th = th; st.z = TOWN.LEVEL.start(p[0], p[1], up); return true; },
+  free(x, y, th, z) { const at = (u, v) => { const h = TOWN.LEVEL.near(u, v, z); return collides(u, v, th, h) ? null : [u, v, h]; }; let p = at(x, y); if (p) return p; for (let r = .5; r < 12; r += .5) for (let a = 0; a < 16; a++) if (p = at(x + r * Math.cos(a * Math.PI / 8), y + r * Math.sin(a * Math.PI / 8))) return p; return null; },   // houses may have changed since
+  put(x, y, th, z) { const p = this.free(x, y, th, z); if (!p) return false; [st.x, st.y, st.z] = p; st.th = th; return true; },
   read() { try { const o = JSON.parse(sessionStorage.getItem(this.key)); return o && [o.x, o.y, o.th, o.dist, o.yaw, o.pitch].every(Number.isFinite) ? o : null; } catch (e) { return null; } },
-  save() { try { sessionStorage.setItem(this.key, JSON.stringify({ x: +st.x.toFixed(2), y: +st.y.toFixed(2), th: +st.th.toFixed(4), up: st.z > .5, w: weather, dist: orb.dist, yaw: orb.yaw, pitch: orb.pitch })); } catch (e) { } },
+  save() { try { sessionStorage.setItem(this.key, JSON.stringify({ x: +st.x.toFixed(2), y: +st.y.toFixed(2), th: +st.th.toFixed(4), z: +st.z.toFixed(2), w: weather, dist: orb.dist, yaw: orb.yaw, pitch: orb.pitch })); } catch (e) { } },
   start() { const g = k => { const r = location.hash.match(new RegExp('[#&]' + k + '=(-?[\\d.]+)')); return r ? +r[1] : null; }, o = this.read(), nav = performance.getEntriesByType('navigation')[0], link = g('x') !== null && g('y') !== null;
-    if (o && (!link || nav && nav.type === 'reload') && this.put(o.x, o.y, o.th, !!o.up)) { orb.dist = o.dist; orb.yaw = o.yaw; orb.pitch = o.pitch; hideIntro(); return WEATHER[o.w] ? o.w : 'sol'; }
-    if (link) this.put(g('x'), g('y'), g('r') !== null ? g('r') * Math.PI / 180 : st.th, false); return 'sol'; } };
+    if (o && (!link || nav && nav.type === 'reload') && this.put(o.x, o.y, o.th, Number.isFinite(o.z) ? o.z : o.up ? 99 : 0)) { orb.dist = o.dist; orb.yaw = o.yaw; orb.pitch = o.pitch; hideIntro(); return WEATHER[o.w] ? o.w : 'sol'; }
+    if (link) this.put(g('x'), g('y'), g('r') !== null ? g('r') * Math.PI / 180 : st.th, g('z') || (TOWN.LEVEL.deck(g('x'), g('y'), TOWN.LEVEL.near(g('x'), g('y'), 99)) ? 99 : 0)); return 'sol'; } };
 setWeather(PLACE.start()); step(0); st.camTh = st.th; step(0);
 window.TOUR = { COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: () => renderer.render(scene, camera), blocked, renderer };
 addEventListener('pagehide', () => PLACE.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) PLACE.save(); }); setInterval(() => PLACE.save(), 1000);

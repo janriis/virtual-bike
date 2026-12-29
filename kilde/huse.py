@@ -2,7 +2,7 @@
 # Each house gives a footprint (map + collision) and a list of flat coloured quads for web/main.js. Heights are judged by eye from the pictures.
 import math, random
 import shapely
-from shapely.geometry import Polygon, LineString
+from shapely.geometry import Polygon, LineString, Point
 from shapely.ops import unary_union
 
 class House:
@@ -171,15 +171,22 @@ def pakhus(foot):
     h.foot = hull(foot, Polygon([P(0, 0), P(L, 0), P(L, D), P(0, D)]), *[Polygon([P(L - a_, 0), P(L - b_, 0), P(L - b_, -.9), P(L - a_, -.9)]) for a_, b_ in tow]); h.extra = hedge
     h.trees = [(*P(s_, -1.35), .5) for s_ in (4, 9, 26, 31.5, 49, 54)]; return h
 
+KV_H = 7.0; HOEJBRO_Z = 6.6                            # roof car park and the road bridge beside it are almost level (Street View Oct 2025)
+KV_RAMP = frame((370.5, -340.0), (25.5 / 39.375, -30 / 39.375))
+KV = lambda u, v: (422.9 + .5547 * u - .832 * v, -407.1 + .832 * u + .5547 * v)       # roof: u along Brovejen, v away from it
+KV_ROWS = [(21.6, 10, 37), (38, 10, 37), (54.5, 10, 28), (71, 10, 28)]               # double rows between the aisles in the map data
+def roof_cars():
+    r = random.Random(12); return [(*KV(c + sd * 2.5, v0 + 1.25 + 2.5 * j), math.atan2(.5547, .832) + math.pi * r.randrange(2)) for c, v0, v1 in KV_ROWS for sd in (-1, 1) for j in range(int((v1 - v0) / 2.5)) if r.random() < .42]
+
 def kvickly(foot):
     """Kvickly, Hoejbrogade: low brick supermarket with roof parking, chequered grey panels towards the car park, a round glass entrance next to a brick tower and a concrete ramp to the roof.
     Street View Oct 2025 from Hoejbrogade and Oesterbrogade. Guessed: the side facing the railway, the ramp's exact slope (Oesterbrogade is higher than the car park in reality) and the panel pattern."""
-    h = House(429567297, 'Kvickly'); BR, DARK, CON, GL2, MUL = (.25, .135, .085), (.055, .072, .088), (.30, .29, .27), (.085, .125, .155), (.016, .02, .024); H = 8.2
+    h = House(429567297, 'Kvickly'); BR, DARK, CON, GL2, MUL = (.25, .135, .085), (.055, .072, .088), (.30, .29, .27), (.085, .125, .155), (.016, .02, .024); H = KV_H; PAVE = (.235, .225, .205)
     PAN = [(.07, .092, .112), (.15, .185, .22), (.29, .335, .39), (.43, .48, .54), (.22, .26, .31)]; rnd = random.Random(5)
     ring = [(422.9, -407.1), (429.1, -397.8), (468.1, -339.1), (465.5, -330.4), (443.6, -316.1), (440.3, -321.0), (436.2, -318.5), (415.6, -349.0), (411.2, -346.2), (406.7, -343.3), (390.5, -368.0)]
     F = {}
-    for i in range(len(ring)): f = F[i] = h.face(ring[i], ring[(i + 1) % len(ring)]); f.rect(0, f.L, 0, H, BR); f.box(0, f.L, H - .02, H + .28, DARK, .08, -.2)
-    h.lid(ring, H, (.10, .10, .105), True)
+    for i in range(len(ring)): f = F[i] = h.face(ring[i], ring[(i + 1) % len(ring)]); f.rect(0, f.L, 0, H, BR); (i in (9, 10)) or f.box(0, f.L, H - .02, H + .28, DARK, .08, -.2)
+    h.lid(ring, H, PAVE, True); level = lambda z: [0, 0, 0, 0, z, 0, z, z]; h.deck = [dict(p=ring, z=level(H))]; h.dwall = []; tall = lambda q: h.dwall.append(dict(p=q, z=level(H), tall=1))
     f = F[6]; f.rect(0, f.L, 0, H, DARK, .05)          # chequered panels, dark goods gate at the far end
     y = .9
     while y < H - .3:
@@ -190,7 +197,7 @@ def kvickly(foot):
     f.rect(2.2, 7.6, 0, 5.2, (.03, .036, .042), .07); f.rect(8.0, 8.95, .05, 2.2, (.10, .12, .14), .1)
     for i in (7, 8): F[i].rect(0, F[i].L, 0, H, PAN[1], .05)
     f = F[9]; back = lambda s, o: f.p(s, 0, o)[:2]      # entrance wall: brick, glass drum, brick tower, ramp
-    h.block([back(0, .1), back(0, -9), back(23.6, -9), back(23.6, .1)][::-1], 0, 9.4, BR, DARK)
+    h.block([back(0, .1), back(0, -9), back(23.6, -9), back(23.6, .1)][::-1], 0, 9.4, BR, DARK); tall([back(0, .1), back(0, -9.2), back(23.7, -9.2), back(23.7, .1)])
     h.block([back(17, -.6), back(17, -7), back(22.6, -7), back(22.6, -.6)][::-1], 9.4, 11.6, CON, DARK)
     n, s0, s1, bul = 12, 9.6, 19.4, 2.7; arc = [back(s0 + (s1 - s0) * (1 - math.cos(math.pi * i / n)) / 2, .1 + bul * math.sin(math.pi * i / n)) for i in range(n + 1)]
     for i in range(n):
@@ -200,22 +207,41 @@ def kvickly(foot):
     h.lid(arc, 10.3, DARK, True); f.box(12, 17, 2.75, 3.4, MUL, bul + .35, 1.5)
     f.label(14.5, 8.55, 6.6, 1.6, bul + .5, 'Kvickly', '#f4f4f2'); f.label(14.5, 3.08, 2.0, .55, bul + .4, '7-20', '#f4f4f2')
     f.box(19.5, 23.6, 0, 9.8, BR, .35); f.label(21.55, 8.7, 3.5, .95, .42, 'Kvickly', '#f4f4f2')
-    f = F[10]; f.label(7.0, 5.6, 7.0, 1.7, .1, 'Kvickly', '#f4f4f2')                                            # south-west wall, towards Oesterbrogade (ring[10] -> ring[0])
-    for k in (10, 0, 1):                               # railing round the roof car park
-        g = F[k]; g.box(0, g.L, 9.2, 9.25, (.4, .42, .44), -.1, -.14); m = max(1, round(g.L / 2.5)); [g.box(j * g.L / m - (.04 if j else 0), j * g.L / m + (.04 if j < m else 0), H, 9.2, (.4, .42, .44), -.1, -.14) for j in range(m + 1)]
-    # ramp: solid at the bottom, then an open concrete deck on two piers
-    A, B = (370.5, -340.0), (396.0, -370.0); L = math.dist(A, B); P = frame(A, ((B[0] - A[0]) / L, (B[1] - A[1]) / L)); w = 3.2; top = lambda t: H * min(1, t / (L - 2)); cut = 22.0
-    seg = [0, 4, 8, 12, 17, cut, 28, 34, L - 2, L]
+    F[0].label(5.2, 5.7, 4.4, 1.05, .1, 'Kvickly', '#f4f4f2')              # towards Brovejen, next to the bridge
+    for k in (0, 1, 2, 3, 4, 5):                               # railing round the roof car park
+        g = F[k]; g.box(0, g.L, H + 1, H + 1.05, (.4, .42, .44), -.1, -.14); m = max(1, round(g.L / 2.5)); [g.box(j * g.L / m - (.04 if j else 0), j * g.L / m + (.04 if j < m else 0), H, H + 1, (.4, .42, .44), -.1, -.14) for j in range(m + 1)]
+    # on the roof: closed grey plant rooms behind the panels, stair houses, painted bays; a low brick parapet towards Oesterbrogade with an opening
+    q6 = lambda s_, o: F[6].p(s_, 0, o)[:2]; L6 = F[6].L
+    for q, z1, c in (([q6(0, -.3), q6(0, -8.5), q6(L6, -8.5), q6(L6, -.3)], H + 1.9, PAN[4]), ([KV(76, 27), KV(80.5, 27), KV(80.5, 33), KV(76, 33)], H + 2.8, DARK), ([KV(.6, .4), KV(13, .4), KV(13, 4.3), KV(1.6, 4.3)], H + 2.6, PAN[4])): h.block(q, H, z1, c, DARK); tall(q)
+    for c, v0, v1 in KV_ROWS:
+        n = int((v1 - v0) / 2.5); line = lambda u0, u1, a_, b_: h.slope([(*KV(u0, a_), H + .02), (*KV(u1, a_), H + .02), (*KV(u1, b_), H + .02), (*KV(u0, b_), H + .02)], (.62, .62, .60))
+        for j in range(n + 1): line(c - 5, c + 5, v0 + j * 2.5 - .06, v0 + j * 2.5 + .06)
+        line(c - .06, c + .06, v0, v0 + n * 2.5)
+    g = F[10]; g0, g1 = 41.0, 44.8
+    for a, b in ((.3, g0), (g1, g.L)): g.box(a, b, H - .02, H + .7, BR, .02, -.28); g.rect(b, a, H, H + .7, BR, -.28)
+    # level crossing from the roof to Oesterbrogade, which has climbed to the bridge by now
+    out = 4.9; zr = HOEJBRO_Z + .05; q = [(*g.p(g0, 0, -.2)[:2], H + .02), (*g.p(g1, 0, -.2)[:2], H + .02), (*g.p(g1, 0, out)[:2], zr), (*g.p(g0, 0, out)[:2], zr)]; h.slope(q, PAVE)
+    h.deck.append(dict(p=[g.p(g0, 0, -.6)[:2], g.p(g1, 0, -.6)[:2], g.p(g1, 0, out)[:2], g.p(g0, 0, out)[:2]], z=[*g.p(g0, 0, 0)[:2], *g.n, H, (zr - H) / out, min(zr, H), max(zr, H)]))
+    for s_, o0, o1 in ((g0, 0, out), (g1, 0, out)):
+        for r_ in (((g.p(s_, 0, o0)[:2]), (g.p(s_, 0, o1)[:2])), ((g.p(s_, 0, o1)[:2]), (g.p(s_, 0, o0)[:2]))): w_ = h.face(*r_); w_.rect(0, w_.L, 1.5, min(zr, H), CON); [w_.rect(0, w_.L, min(zr, H) + z_, min(zr, H) + z_ + .05, (.4, .42, .44)) for z_ in (.55, 1.0)]
+        h.dwall.append(dict(p=[g.p(s_ - .12, 0, .2)[:2], g.p(s_ + .12, 0, .2)[:2], g.p(s_ + .12, 0, o1 - 1.2)[:2], g.p(s_ - .12, 0, o1 - 1.2)[:2]], z=level(H)))
+    # ramp: solid at the bottom, then an open concrete deck on two piers; it ends flush with the roof
+    P, w = KV_RAMP, 2.9; tr = 31.0; top = lambda t: H * min(1, t / tr); cut = 20.0; end = lambda v: (32.1 + .283 * v) / .96
+    seg = [0, 4, 8, 12, 16, cut, 26, tr, None]
     for a, b in zip(seg, seg[1:]):
-        za, zb = top(a), top(b); h.slope([(*P(a, -w), za), (*P(b, -w), zb), (*P(b, w), zb), (*P(a, w), za)], (.16, .16, .16))
+        bb = lambda v: end(v) if b is None else b; za, zb = top(a), top(b or 99); h.slope([(*P(a, -w), za), (*P(bb(-w), -w), zb), (*P(bb(w), w), zb), (*P(a, w), za)], (.16, .16, .16))
         for sd in (-1, 1):
+            e_ = bb(sd * w)
             for o, zl in ((w, 0), (w - .25, 1)):       # outer side, inner side of the parapet
-                lo = lambda z: z if zl else (0 if b <= cut else z - .9); q = [(*P(a, sd * o), lo(za)), (*P(b, sd * o), lo(zb)), (*P(b, sd * o), zb + .95), (*P(a, sd * o), za + .95)]; out = (sd > 0) != bool(zl); h.quad([q[1], q[0], q[3], q[2]] if not out else q, CON)
-            h.slope([(*P(a, sd * w), za + .95), (*P(b, sd * w), zb + .95), (*P(b, sd * (w - .25)), zb + .95), (*P(a, sd * (w - .25)), za + .95)], CON)
-        if a >= cut: h.slope([(*P(a, -w), za - .9), (*P(b, -w), zb - .9), (*P(b, w), zb - .9), (*P(a, w), za - .9)], (.2, .2, .19))
+                lo = lambda z: z if zl else (0 if a < cut else z - .9); q = [(*P(a, sd * o), lo(za)), (*P(e_, sd * o), lo(zb)), (*P(e_, sd * o), zb + .95), (*P(a, sd * o), za + .95)]; out_ = (sd > 0) != bool(zl); h.quad([q[1], q[0], q[3], q[2]] if not out_ else q, CON)
+            h.slope([(*P(a, sd * w), za + .95), (*P(e_, sd * w), zb + .95), (*P(e_, sd * (w - .25)), zb + .95), (*P(a, sd * (w - .25)), za + .95)], CON)
+        if a >= cut: h.slope([(*P(a, -w), za - .9), (*P(bb(-w), -w), zb - .9), (*P(bb(w), w), zb - .9), (*P(a, w), za - .9)], (.2, .2, .19))
     h.face(P(cut, -w), P(cut, w)).rect(0, 1, 0, top(cut), CON, rel=True); h.face(P(cut, w), P(cut, -w)).rect(0, 1, 0, top(cut), CON, rel=True)
+    o_, e_ = P(0, 0), P(1, 0); plane = [*o_, e_[0] - o_[0], e_[1] - o_[1], 0, H / tr, 0, H]
+    h.deck.append(dict(p=[P(-.5, -w), P(end(-w) + .8, -w), P(end(w) + .8, w), P(-.5, w)], z=plane))
+    for sd in (-1, 1): h.dwall.append(dict(p=[P(.1, sd * (w + .1)), P(end(sd * w), sd * (w + .1)), P(end(sd * w), sd * (w - .3)), P(.1, sd * (w - .3))], z=plane))
     ramp = [P(2.5, -w), P(cut, -w), P(cut, w), P(2.5, w)]; h.extra = [Polygon(ramp)]
-    for v in (-2.4, 2.4): c = P(33, v); q = [(c[0] - .3, c[1] - .3), (c[0] + .3, c[1] - .3), (c[0] + .3, c[1] + .3), (c[0] - .3, c[1] + .3)]; h.block(q, 0, top(33) - .5, CON); h.extra.append(Polygon(q))
+    for v in (-2.2, 2.2): c = P(29, v); q = [(c[0] - .3, c[1] - .3), (c[0] + .3, c[1] - .3), (c[0] + .3, c[1] + .3), (c[0] - .3, c[1] + .3)]; h.block(q, 0, top(29) - .5, CON); h.extra.append(Polygon(q))
     hq = [P(5, -w - .9), P(cut, -w - .9), P(cut, -w - .05), P(5, -w - .05)]; h.block(hq, 0, 2.2, (.055, .085, .025))
     # red totem at the car park entrance
     c = (399.0, -308.0); t = frame(c, (.8, .6)); q = [t(-.7, -.2), t(.7, -.2), t(.7, .2), t(-.7, .2)]; h.block(q, 0, 6.6, (.62, .03, .05)); h.extra.append(Polygon(q))
@@ -240,7 +266,40 @@ def shelter(wid):
 BUILD = {615805772: duomo, 454207218: pakhus, 429567297: kvickly, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
 OFFGROUND = {372211979, 372211980, 372211981, 372211983, 405146700, 497282110}   # Kvickly's roof car park, its ramp and a footbridge: not at street level, so they are not drawn as roads through the shop
 _L = math.dist(S0, SW); _P = frame(S0, ((SW[0] - S0[0]) / _L, (SW[1] - S0[1]) / _L))
-FORECOURT = [Polygon([(383, -349), (388, -372), (400, -362), (408, -343), (416, -349), (436, -318), (441, -321), (444, -316), (436, -300), (424, -306), (405, -330)]),
+FORECOURT = [Polygon([KV_RAMP(-9, -4), KV_RAMP(4, -3.4), KV_RAMP(4, 3.4), KV_RAMP(-9, 4)]), Polygon([(383, -349), (388, -372), (400, -362), (408, -343), (416, -349), (436, -318), (441, -321), (444, -316), (436, -300), (424, -306), (405, -330)]),
              Polygon([_P(-24, 6), _P(-24, -13), _P(62, -13), _P(62, 2)])]          # asphalt in front of both houses (the map data has none, so it was drawn as lawn)
 CARS = [(*_P(s, -7.9), s) for s in [2 + 2.75 * i for i in range(20)]]               # marked bays along the block
 CAR_DIR = math.atan2(_P(0, 1)[0] - _P(0, 0)[0], _P(0, 1)[1] - _P(0, 0)[1])
+
+# ---- the railway between the sugar factory and Soevej (Street View + aerial photo 2025): bare gravel, a grey steel screen beside the cycle path along Brovejen, brown masts, and hedges behind the gardens on Soevej
+YARD = Polygon([(431, -452), (447, -414), (498.8, -335), (530.9, -286), (551.6, -247), (566, -220), (590, -190), (687, -155), (660, -195), (624, -248), (593, -282), (567, -315), (527, -359), (491, -413), (470, -455), (408, -545), (372, -607), (350, -660), (344, -655), (368, -560), (405, -500)])
+SOEVEJ_HEDGE = [(495, -408), (527, -361), (567, -317), (593, -284), (624, -250), (654, -205)]
+def side(line, d):                                     # parallel line, d metres to the right
+    l = LineString(line).offset_curve(-d); return list(l.coords)
+def railway(ways, keepout):
+    """ways(id) -> points. Returns loose objects: a House per stretch, with walls that only count at ground level"""
+    res = []; zero = [0, 0, 0, 0, 0, 0, 0, 0]
+    def piece(name, a): h = House(0, name); h.foot = Polygon([(a[0], a[1]), (a[0] + 1, a[1]), (a[0], a[1] + 1)]); h.dwall = []; res.append(h); return h
+    def strip(name, line, th, z1, bands):
+        for a, b in zip(line, line[1:]):
+            L = math.dist(a, b)
+            if L < .3: continue
+            n = max(1, round(L / 30))
+            for k in range(n):
+                p = lambda f: (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); c, d = p(k / n), p((k + 1) / n); f = frame(c, ((b[0] - a[0]) / L, (b[1] - a[1]) / L)); l = L / n; q = [f(0, -th / 2), f(l, -th / 2), f(l, th / 2), f(0, th / 2)]
+                h = piece(name, c); m = len(bands)
+                for j, col in enumerate(bands): h.block(q, z1 * j / m, z1 * (j + 1) / m, col)
+                h.dwall.append(dict(p=[f(-.1, -max(th, .5) / 2), f(l + .1, -max(th, .5) / 2), f(l + .1, max(th, .5) / 2), f(-.1, max(th, .5) / 2)], z=zero))
+    cyc = [p for p in ways(39463989) if p[1] > -442 and p[0] > 429]; cyc = cyc + [p for p in ways(465426211)[1:] if p[1] < -221]
+    strip('stoejskaerm', side(cyc, 2.4), .16, 1.5, [(.30, .325, .34), (.20, .22, .235), (.33, .355, .37), (.21, .23, .245), (.34, .365, .38)])
+    strip('haek', SOEVEJ_HEDGE, 1.3, 2.3, [(.05, .08, .028), (.06, .095, .032)])
+    RUST = (.15, .08, .05)
+    for wid, d in ((205770095, 2.9), (941495895, 2.9)):
+        ln = LineString(ways(wid)); s = 12
+        while s < ln.length - 5:
+            p, q = ln.interpolate(s), ln.interpolate(s + 1); u = (q.x - p.x, q.y - p.y); f = frame((p.x, p.y), u); c = Point(f(0, d))
+            if -600 < c.y < -225 and not keepout.contains(c):
+                h = piece('koereledningsmast', (c.x, c.y)); h.block([f(-.15, d - .15), f(.15, d - .15), f(.15, d + .15), f(-.15, d + .15)], 0, 7.6, RUST); h.block([f(-.05, 0), f(.05, 0), f(.05, d - .15), f(-.05, d - .15)], 6.1, 6.2, RUST)
+                h.dwall.append(dict(p=[f(-.25, d - .25), f(.25, d - .25), f(.25, d + .25), f(-.25, d + .25)], z=zero))
+            s += 42
+    return res

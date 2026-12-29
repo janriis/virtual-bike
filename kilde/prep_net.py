@@ -10,11 +10,11 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 random.seed(11)
 UPID = {216634945, 46188212, 46188214, 46181419, 46188215, 46188206, 39435146, 30610102, 46045264, 46046133, 37974099, 39435147}
-el = json.load(open('by_osm.json'))['elements']; T = json.load(open('town.json')); S = json.load(open('scene.json')); RC = T['rc']
+el = json.load(open('by_osm.json'))['elements']; T = json.load(open('town.json')); S = json.load(open('scene.json')); RC = T['rc']; UPID |= set(T['upid'])
 X0, Y0, X1, Y1 = T['rect']; RECT = box(X0 + 20, Y0 + 20, X1 - 20, Y1 - 20)
 CLS = {'primary': 0, 'secondary': 0, 'primary_link': 0, 'trunk': 0, 'tertiary': 1, 'tertiary_link': 1, 'residential': 2, 'unclassified': 2, 'living_street': 2, 'service': 3, 'track': 4, 'cycleway': 5, 'footway': 6, 'path': 6, 'pedestrian': 7}
 WID = [9, 7.5, 6, 3.4, 3, 2.6, 1.8, 6]
-ways = [e for e in el if e['type'] == 'way' and e.get('tags', {}).get('highway') in CLS and e['tags'].get('area') != 'yes' and e['tags'].get('tunnel') != 'yes' and len(e['geometry']) > 1]
+ways = [e for e in el if e['type'] == 'way' and e.get('tags', {}).get('highway') in CLS and e['tags'].get('area') != 'yes' and e['tags'].get('tunnel') != 'yes' and len(e['geometry']) > 1 and e['id'] not in huse.OFFGROUND]
 use = collections.Counter()
 for e in ways:
     for n in set(e['nodes']): use[n] += 1
@@ -103,6 +103,7 @@ for e in el:
             x += 2.65
 for x, y, s_ in huse.CARS:                          # marked bays read off Street View
     if random.random() < .7: put(x, y, huse.CAR_DIR, clear=.75)
+for x, y, th in huse.roof_cars(): cars.append((x, y, th, random.randrange(1 << 16)))      # the roof of Kvickly
 print('parked: street', ns, 'lots', len(cars) - ns, 'in centre', sum(math.hypot(c[0], c[1]) < RC for c in cars))
 dm = lambda v: int(round(v * 10)); out = []
 for i, e in enumerate(E):
