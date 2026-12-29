@@ -1900,7 +1900,152 @@ def storekirkestraede():
     return H
 h_z = lambda r, D, e, t: e + r / (D / 2) * t
 
-HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede()
+def klosterstraede():
+    """Klosterstraede from Frisoerhuset to the side street by no. 24. Street View by Google October 2025; the grey house nearest Frisoerhuset and the front of the timbered one: pictures from August 2018, their shapes checked against the view from the
+    south October 2025 and the aerial picture on Google Maps in December 2026. Guessed: backs, yards, the side street wing of no. 24 and the far side of the old water tower"""
+    H = []; add = lambda h, *p: (h.pois.extend(p), H.append(h), h)[2]; W = (.70, .70, .68); LG = (.60, .61, .61)
+    WL = LineString([(69.7, -211.7), (71.4, -231.3), (71.7, -232.7), (77.3, -256.7), (79.4, -265.2), (80.9, -274.4)]); at = lambda s: WL.interpolate(s).coords[0]
+    def w_(s0, s1, name, seg, **kw): a, b = at(s1), at(s0); h = house(name, [a, b], [seg], **kw); return h, h.face(a, b), (lambda s: (s1 - s) / (s1 - s0))
+    # ---- three storeys of grey plaster, medallions beside the top windows, a low arched gate with a grille
+    GP, GP2 = (.40, .41, .42), (.33, .34, .35); s0, s1 = 0, 12.4; g = P(f=W, c=(.46, .47, .48)); v = lambda s: (s1 - s) / (s1 - s0)
+    h, f, _ = w_(s0, s1, 'Klosterstræde 4', P(base=(.45, (.24, .245, .25)), win=[([v(8.0), v(4.5)], 2.15, 6.0, 7.35, 4, 2, g), ([v(11.2), v(2.5)], .95, 3.75, 5.25, 2, 2, g), ([v(8.55), v(5.7)], 1.6, 3.75, 5.25, 3, 2, g), ([v(11.6), v(10.8)], .5, 1.5, 2.4, 1, 2, g), ([v(5.4), v(3.4)], 1.3, 1.15, 2.6, 3, 2, g)], band=[(5.55, .1, GP2, .06), (7.75, .25, W, .28)]), D=9.5, e=8.0, r=3.8, wall=GP, roof=TILE, side=(.36, .33, .29))
+    m, r_ = f.L * v(8.7), 1.35; f.poly([(m - r_, 0), (m + r_, 0), (m + r_, 2.1)] + [(m + r_ * math.cos(t), 2.1 + .75 * math.sin(t)) for t in [math.pi * i / 10 for i in range(1, 10)]] + [(m - r_, 2.1)], (.018, .018, .02), .03)
+    for i in range(17): x = m - r_ + .08 + i * (2 * r_ - .16) / 16; f.rect(x - .014, x + .014, 0, 2.1 + .75 * math.sqrt(max(0, 1 - ((x - m) / r_) ** 2)), (.10, .10, .105), .05)
+    [f.rect(m - r_, m + r_, z, z + .05, (.10, .10, .105), .055) for z in (.25, 1.15, 2.05)]
+    x = f.L * v(1.6); f.box(x - .75, x + .75, 0, .2, (.42, .41, .39), .5); f.rect(x - .62, x + .62, .2, 2.75, W, .05); f.rect(x - .47, x + .47, .28, 2.15, (.52, .53, .53), .07); [f.rect(x + d - .17, x + d + .17, a, b, (.60, .60, .59), .08) for d in (-.22, .22) for a, b in ((.4, .95), (1.1, 2.0))]; f.rect(x - .47, x + .47, 2.27, 2.65, GLASS, .07)
+    for s in (10.2, 2.35): _ring(f, f.L * v(s), 6.65, .42, (.22, .12, .08), .05); f.poly([(f.L * v(s) + .27 * math.cos(t), 6.65 + .27 * math.sin(t)) for t in [math.pi * i / 6 for i in range(12)]], (.30, .19, .13), .09)
+    [f.rect(f.L * v(s) - .1, f.L * v(s) + .1, 6.25, 7.1, W, .04) for s in (11.2, 9.5, 3.05, 1.5)]; add(h)
+    # ---- white ground floor under dark timber with pale brick panels
+    s0, s1 = 12.4, 21.5; v = lambda s: (s1 - s) / (s1 - s0); TB, PB, WP = (.045, .025, .02), B(.36, .30, .20), (.62, .62, .60)
+    h, f, _ = w_(s0, s1, 'Klosterstræde 6', P(gf=(3.25, WP), base=(.25, (.20, .20, .20)), dorm=[([v(17.0)], 1.5, 1.35, 'seg', W, P(nx=2, t=1.0, cheek=W, cap=W))]), D=9.5, e=6.2, r=3.9, wall=PB, roof=TILE, side=(.42, .38, .30)); X = lambda s: f.L * v(s)
+    timbered(f, 0, f.L, [(3.2, .22), (3.72, .13), (5.98, .22)], [.1, X(20.95), X(19.55), X(18.15), X(17.2), X(16.55), X(15.15), X(13.75), X(13.1), f.L - .1], [], TB, .04)
+    for a, b in ((20.9, 18.2), (16.5, 13.8)): w = (a - b) / 4; [f.window(X(a - w * (i + .5)), 4.15, 5.8, w - .1, 1, 1, W, .08, .06) for i in range(4)]
+    a, b = X(21.35), X(19.3); f.rect(a, b, 0, 2.7, (.05, .06, .07), .04); [f.rect(a + i * (b - a) / 12, a + i * (b - a) / 12 + .02, 0, 2.7, BLACK, .05) for i in range(13)]; f.window(X(18.4), 1.35, 2.5, .6, 1, 1, W, .08, .05); [f.window(X(16.25 - i * .66), 1.35, 2.55, .58, 1, 2, W, .06, .05) for i in range(4)]
+    zz = lambda t: 6.2 + 3.9 / 4.75 * t + .05
+    for s in (19.6, 14.4): h.quad([f.p(X(s) - .5, zz(1.0), -1.0), f.p(X(s) + .5, zz(1.0), -1.0), f.p(X(s) + .5, zz(1.9), -1.9), f.p(X(s) - .5, zz(1.9), -1.9)], (.09, .11, .13))
+    f.label(X(17.6), 2.2, .24, .24, .05, '6', '#ffffff', '#1d3f8e'); add(h)
+    # ---- yellow-grey brick, two storeys, gate at the south end
+    s0, s1 = 21.5, 31.3; v = lambda s: (s1 - s) / (s1 - s0); YG = B(.33, .27, .165); wn = P(s='seg', f=W, c=B(.28, .225, .135)); GT = (.045, .055, .065)
+    h, f, _ = w_(s0, s1, 'Klosterstræde 8', P(base=(.4, (.17, .165, .15)), win=[([v(29.0), v(27.0), v(24.9), v(22.8)], 1.0, 4.5, 5.95, 1, 2, wn), ([v(27.2), v(25.0), v(22.8)], 1.05, 1.25, 2.6, 2, 2, wn)], band=[(3.65, .3, (.085, .08, .07), .1), (6.55, .14, B(.30, .24, .145), .12), (6.75, .15, (.10, .10, .10), .26)], dorm=[([v(26.3)], 1.5, 1.35, 'seg', (.16, .175, .19), P(nx=3, t=.75, cheek=(.14, .15, .165), cap=(.14, .15, .165)))]), D=9.5, e=6.9, r=3.4, wall=YG, roof=TILE, side=(.42, .38, .30)); X = lambda s: f.L * v(s)
+    a, b = X(30.85), X(28.75); m = (a + b) / 2; f.poly([(a, 0), (b, 0), (b, 2.65)] + [(m + (b - a) / 2 * math.cos(t), 2.65 + .3 * math.sin(t)) for t in [math.pi * i / 8 for i in range(1, 8)]] + [(a, 2.65)], GT, .03); [f.rect(a + i * (b - a) / 14, a + i * (b - a) / 14 + .02, 0, 2.65, BLACK, .045) for i in range(1, 14)]; [f.box(i * f.L / 40, i * f.L / 40 + .12, 6.4, 6.55, YG, .11) for i in range(40)]
+    zz = lambda t: 6.9 + 3.4 / 4.75 * t + .05
+    for s in (29.3, 23.6): h.quad([f.p(X(s) - .6, zz(1.0), -1.0), f.p(X(s) + .6, zz(1.0), -1.0), f.p(X(s) + .6, zz(1.8), -1.8), f.p(X(s) - .6, zz(1.8), -1.8)], (.09, .11, .13))
+    f.label(X(28.35), 2.1, .24, .24, .05, '8', '#ffffff', '#1d3f8e'); add(h, ('Massør Ahle', 'butik', 'massage', f.p(m, 0, 2.5)[:2]))
+    # ---- red brick with grey stone: rustic ground floor, round arches below, flat arches above
+    s0, s1 = 31.3, 45.75; v = lambda s: (s1 - s) / (s1 - s0); RB, SG, SG2, GRN = B(.42, .13, .07), (.40, .405, .41), (.33, .335, .34), (.02, .035, .028)
+    h, f, _ = w_(s0, s1, 'Klosterstræde 10', P(base=(.55, (.27, .275, .28)), win=[([v(43.4), v(33.9)], 1.8, 5.05, 6.75, 3, 2, P(s='sur', f=W, c=SG)), ([v(40.1), v(37.1)], 1.15, 5.05, 6.75, 2, 2, P(s='sur', f=W, c=SG))], band=[(4.25, .28, SG, .16), (4.72, .1, SG, .06), (6.0, .2, SG, .045), (7.75, .16, SG, .1), (8.1, .2, SG2, .2), (8.3, .2, SG, .36)], dorm=[([v(44.0), v(32.9)], 1.45, 1.6, 'tri', W, P(nx=2, t=.45, cheek=SG2, cap=SG2, rc=SG2))]), D=10.5, e=8.5, r=2.9, wall=RB, roof=TILE, side=(.62, .62, .60)); X = lambda s: f.L * v(s)
+    arch = lambda m, r, z, k=1, n=12: [(m + r * math.cos(math.pi * i / n), z + r * k * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    def ringarch(m, r0, r1, z, c, o, k=1, n=12):
+        A, Q = arch(m, r0, z, k, n), arch(m, r1, z, k, n)
+        for i in range(n): h.quad([f.p(*A[i], o), f.p(*Q[i], o), f.p(*Q[i + 1], o), f.p(*A[i + 1], o)], c)
+    bays = [(43.3, 1.0), (40.1, .9), (37.1, .9), (33.95, .9)]
+    for i in range(6):                                 # courses of rough blocks between the openings
+        z = .55 + i * .32; xs = [0] + [q for s, r in bays for q in (X(s) - r - .02, X(s) + r + .02)] + [f.L]
+        for a, b in zip(xs[::2], xs[1::2]):
+            n = max(1, round((b - a) / .62))
+            for k in range(n): f.box(a + k * (b - a) / n + .02, a + (k + 1) * (b - a) / n - .02, z + .02, z + .30, (.36, .30, .285) if (i + k) % 2 else (.40, .40, .40), .07)
+    f.box(0, f.L, 2.47, 2.58, SG, .1)
+    for j, (s, r) in enumerate(bays):
+        m = X(s); ringarch(m, r, r + .33, 2.55, SG, .11); ringarch(m, r + .33, r + .43, 2.55, SG2, .15)
+        if j: f.poly([(m - r, .95), (m + r, .95)] + arch(m, r, 2.55), W, .05); [f.rect(m + u - r * .30, m + u + r * .30, 1.05, 2.05, GLASS, .065) for u in (-r * .64, 0, r * .64)]; f.poly([(m - r * .94, 2.15), (m + r * .94, 2.15), (m + r * .94, 2.5)] + arch(m, r * .92, 2.5)[1:-1] + [(m - r * .94, 2.5)], GLASS, .06); [f.rect(m + u - .03, m + u + .03, 2.1, 3.3, W, .075) for u in (-r * .33, r * .33)]; f.box(m - r - .1, m + r + .1, .82, .95, SG, .16)
+        else: f.poly([(m - r, 0), (m + r, 0)] + arch(m, r, 2.55), GRN, .05); f.rect(m - .025, m + .025, 0, 3.5, BLACK, .07); [f.rect(m + u - .33, m + u + .33, a, b, (.035, .055, .045), .065) for u in (-.48, .48) for a, b in ((.3, 1.1), (1.3, 2.4))]; f.poly([(m + .75 * math.cos(t), 2.62 + .75 * math.sin(t)) for t in [math.pi * i / 10 for i in range(11)]], GLASS, .065)
+    for s, w in ((43.4, 1.8), (40.1, 1.15), (37.1, 1.15), (33.9, 1.8)): m = X(s); f.poly([(m - w / 2 - .35, 6.2), (m - w / 2 - .02, 6.2), (m - w / 2 - .02, 6.85), (m - w / 2 - .35, 6.85)], SG, .08); f.poly([(m + w / 2 + .02, 6.2), (m + w / 2 + .35, 6.2), (m + w / 2 + .35, 6.85), (m + w / 2 + .02, 6.85)], SG, .08); f.poly([(m - w / 2 - .35, 6.82), (m + w / 2 + .35, 6.82)] + arch(m, w / 2 + .35, 6.82, .42)[1:-1], SG, .08); f.poly([(m - w / 2, 6.72), (m + w / 2, 6.72)] + arch(m, w / 2 - .02, 6.75, .16)[1:-1], GLASS, .095)
+    for s in (45.2, 41.75, 38.6, 35.55, 32.05): x = X(s); f.poly([(x - .26, 5.4), (x, 5.12), (x + .26, 5.4), (x, 5.68)], (.10, .06, .05), .05); f.poly([(x - .13, 5.4), (x, 5.26), (x + .13, 5.4), (x, 5.54)], SG2, .07)
+    [f.box(i * f.L / 60, i * f.L / 60 + .12, 7.95, 8.1, SG, .16) for i in range(60)]; [f.box(a, b, z, z + .3, SG, .06) for z in (2.7, 3.4, 4.0) for a, b in ((0, .5), (f.L - .5, f.L))]; f.label(X(41.95), 2.3, .24, .24, .12, '10', '#ffffff', '#1d3f8e'); add(h)
+    # ---- low yellow garage with two blue doors, and the plank gate beside it
+    s0, s1 = 45.75, 53.0; v = lambda s: (s1 - s) / (s1 - s0); YP, DB, CAP = (.66, .53, .31), (.022, .036, .081), (.30, .30, .31)
+    h, f, _ = w_(s0, s1, 'Lille Kirkestræde, garage', P(cap=CAP), D=6.5, e=3.4, kind='flat', wall=YP, side=YP); X = lambda s: f.L * v(s)
+    for a, b in ((52.75, 50.1), (49.3, 46.65)): f.rect(X(a), X(b), 0, 2.45, DB, .03); [f.rect(X(a), X(b), z, z + .03, BLACK, .04) for z in (.35, .7, 1.05, 1.4, 1.75, 2.1)]
+    q = h.face(at(54.5), at(53.0)); q.box(0, q.L, 0, 2.25, DB, 0, -.06); [q.rect(i * q.L / 10, i * q.L / 10 + .02, 0, 2.25, BLACK, .01) for i in range(11)]; h.parts = h.parts + [Polygon([q.p(0, 0, 0)[:2], q.p(q.L, 0, 0)[:2], q.p(q.L, 0, -.3)[:2], q.p(0, 0, -.3)[:2]])]; add(h)
+    # ---- the house on the corner of Lille Kirkestraede: yellow plaster, gable towards Klosterstraede, dark small-paned windows
+    a, b = (56.3, -278.45), (80.9, -274.4); L = math.dist(a, b); DW = (.024, .034, .081); u = P(f=DW, c=YP); gb = (.4, (.20, .21, .23))
+    h = house('Lille Kirkestræde, hjørnehuset', [a, b], [P(base=gb, win=[([.10, .22, .34, .58, .70, .82, .93], 1.05, 1.05, 2.35, 3, 3, u)], pil=[([.995], .5, .4, 3.0, W)], area=[(.435, .48, 0, 2.3, (.03, .04, .055))], dorm=[([.30], 1.4, 1.2, 'flat', DW, P(nx=3))])], D=9.33, e=3.15, r=4.75, wall=YP, roof=TILE, side=YP)
+    f = h.face(a, b); g = h.face((80.9, -274.4), (79.39, -265.2)); g.rect(0, g.L, 0, .4, gb[1], .03); [g.window(x, .95, 2.45, 1.25, 4, 4, DW, .06, .05) for x in (2.15, 7.0)]; [g.window(x, 4.3, 5.7, 1.15, 4, 3, DW, .06, .05) for x in (3.4, 6.15)]; [g.box(x - .6, x + .6, .84, .94, LG, .1) for x in (2.15, 7.0)]
+    for x in (2.2, 4.6, 7.0): g.rect(x - .025, x + .025, 2.95, 3.4, BLACK, .05); g.rect(x - .16, x + .16, 3.36, 3.4, BLACK, .05); g.rect(x - .16, x + .16, 2.95, 2.99, BLACK, .05)
+    for s in (.93, .55, .12): q = f.p(s * L, 0, -4.66)[:2]; h.block([(q[0] - .4, q[1] - .3), (q[0] + .4, q[1] - .3), (q[0] + .4, q[1] + .3), (q[0] - .4, q[1] + .3)], 7.3, 8.9, W); h.block([(q[0] - .48, q[1] - .38), (q[0] + .48, q[1] - .38), (q[0] + .48, q[1] + .38), (q[0] - .48, q[1] + .38)], 8.75, 8.9, W)
+    f.label(L - 1.2, 2.55, 1.35, .22, .05, 'Lille Kirkestræde', '#ffffff', '#1d3f8e'); f.box(L - .1, L - .06, 2.7, 2.75, BLACK, .8); add(h)
+    # ================================================================ south of Lille Kirkestraede
+    a, b = (82.1, -277.7), (62.4, -281.05); L = math.dist(a, b); GG, BRW = (.40, .41, .425), (.13, .045, .028); u = P(s='sur', f=BRW, c=W); RF = (.105, .09, .08)
+    h = house('Lille Kirkestræde 14', [a, b], [P(base=(.35, BLACK), win=[([.10, .24, .52, .66, .88], 1.2, 1.05, 2.3, 3, 2, u)], area=[(.36, .41, 0, 2.3, BRW)])], D=7.4, e=3.1, r=4.7, wall=GG, roof=RF, side=GG)
+    f = h.face(a, b); c_ = f.p(0, 0, -7.4)[:2]; g = h.face(c_, a); zz = lambda t: 3.1 + 4.7 / 3.7 * t + .05
+    for x, z0, z1, w in ((4.1, 1.15, 2.6, 1.0), (4.0, 4.6, 5.7, 1.15)): g.rect(x - w / 2 - .18, x + w / 2 + .18, z0 - .18, z1 + .18, W, .035); g.window(x, z0, z1, w, 3 if w > 1.1 else 2, 3, BRW, .08, .05)
+    g.rect(0, g.L, 0, .35, BLACK, .03); [g.poly(q, BLACK, .08) for q in ([(-.3, 2.6), (3.7, 7.7), (3.7, 7.98), (-.3, 2.9)], [(7.7, 2.6), (7.7, 2.9), (3.7, 7.98), (3.7, 7.7)])]; g.label(6.55, 3.05, 1.2, .2, .05, 'Klosterstræde', '#ffffff', '#1d3f8e')
+    for s in (.2, .34, .62): h.quad([f.p(s * L - .4, zz(1.0), -1.0), f.p(s * L + .4, zz(1.0), -1.0), f.p(s * L + .4, zz(1.8), -1.8), f.p(s * L - .4, zz(1.8), -1.8)], (.09, .11, .13))
+    PL = (.12, .065, .035); q0, q1 = c_, (87.0, -291.4); k = bar(h, q1, q0, .08, 1.9, PL); [k.rect(i * .17, i * .17 + .02, 0, 1.9, (.05, .028, .018), .05) for i in range(int(k.L / .17))]; k.rect(0, 1.05, 0, 2.0, (.30, .25, .17), .055); add(h)
+    # ---- no. 12: low whitewashed brick house, slate roof with a wooden dormer
+    a, b, c_ = (88.95, -299.6), (87.0, -291.5), (91.2, -308.45); WB, SL, OLD = (.50, .50, .50), (.10, .105, .11), (.42, .42, .39); L = math.dist(a, b); u = P(s='sur', f=OLD, c=(.55, .55, .55))
+    h = house('Klosterstræde 12', [a, b], [P(base=(.25, (.33, .33, .33)), win=[([.21, .475], 1.1, 1.05, 2.65, 2, 2, u), ([.80], 1.6, 1.05, 2.65, 3, 2, u)], band=[(3.7, .3, (.20, .17, .13), .1)], dorm=[([.42], 1.7, 1.6, 'tri', OLD, P(nx=3, t=.8, cheek=SL, cap=OLD, rc=SL))])], D=8.5, e=4.05, r=2.9, wall=WB, roof=SL, side=(.47, .47, .47)); add(h)
+    # ---- no. 14: white gable with a round window and a spike, and its low wing with a double door
+    LL = LineString([a, c_]); p_ = lambda s: LL.interpolate(s).coords[0]; WH, TR = (.64, .64, .625), (.70, .70, .69)
+    h = villa('Klosterstræde 14', p_(5.35), a, 9, P(base=(.3, (.36, .36, .36)), win=[([.27, .53], .92, 1.15, 2.7, 2, 2, P(f=W, c=WH)), ([.32, .69], 1.05, 4.55, 6.15, 2, 2, P(f=W, c=WH))], area=[(.76, .96, 0, 2.95, TR)]), e=7.1, r=2.55, wall=WH, roof=TILE, axis='t', hip=(0, 0), ov=.05); f = h.F[0]; m = f.L / 2
+    f.rect(f.L * .79, f.L * .93, .12, 2.2, (.30, .32, .32), .05); f.rect(f.L * .805, f.L * .915, .95, 2.1, GLASS, .06); f.label(f.L * .86, 2.62, .4, .3, .06, '14', '#26262a'); _ring(f, m, 8.15, .36, TR); [f.poly(q, TR, .1) for q in ([(-.02, 6.85), (.55, 6.85), (.55, 7.05), (m, 9.45), (m, 9.75), (.35, 7.3), (-.02, 7.3)], [(f.L + .02, 7.3), (f.L - .35, 7.3), (m, 9.75), (m, 9.45), (f.L - .55, 7.05), (f.L - .55, 6.85), (f.L + .02, 6.85)])]; f.box(m - .05, m + .05, 9.7, 10.4, (.12, .13, .14), .08, -.02); f.box(m - .13, m + .13, 9.95, 10.2, (.12, .13, .14), .14, -.1); add(h)
+    q0, q1 = c_, p_(5.35); h = house('Klosterstræde 14, sidehus', [q0, q1], [P(win=[([.47], 1.5, 4.55, 6.15, 3, 2, P(f=W, c=WH))], band=[(6.75, .16, (.16, .16, .16), .25)])], D=7, e=6.9, r=1.1, wall=WH, roof=SL); f = h.face(q0, q1); f.rect(.35, f.L - .35, 0, 2.75, TR, .04); [f.rect(.35 + i * (f.L - .7) / 14, .37 + i * (f.L - .7) / 14, 0, 2.75, (.40, .40, .39), .05) for i in range(15)]; add(h)
+    # ---- no. 16: the old factory building in three storeys, clinic at the north end, gateway to the yard at the south end
+    a, b = (102.9, -324.0), (93.4, -307.9); L = math.dist(a, b); v = lambda s: (L - s) / L; OB = B(.40, .165, .085); ws = [v(s) for s in (13.1, 10.8, 8.5, 6.2, 3.9)]; wn = P(f=(.62, .62, .60), c=B(.34, .13, .065)); rows = ((1.15, 3.2), (4.7, 6.75), (8.2, 10.2))
+    h = house('Klosterstræde 16', [a, b], [P(port=[(v(18.35), v(14.85), 3.25)], portc=OB, base=(.5, (.33, .325, .31)), win=[(ws, 1.4, z0, z1, 4, 5, wn) for z0, z1 in rows] + [([v(16.6), v(1.5)], 2.1, z0, z1, 6, 5, wn) for z0, z1 in rows[1:]], band=[(10.75, .25, B(.32, .12, .06), .2)])], D=11, e=11, r=4.6, wall=OB, roof=TILE, side=(.56, .56, .54)); f = h.face(a, b); X = lambda s: L - s
+    [f.box(0, X(s0), .0, .5, (.33, .325, .31), .04) if 0 else f.box(X(14.5), X(2.65), 0, .5, (.33, .325, .31), .04) for s0 in (1,)]; [f.box(X(s) - .055, X(s) + .055, .05, 10.75, (.20, .23, .27), .2, .08) for s in (14.55, 2.6)]
+    for s in (13.1, 10.8, 8.5, 6.2, 3.9): f.box(X(s) - .8, X(s) + .8, 1.0, 1.13, (.36, .35, .33), .12)
+    x = X(1.5); f.rect(x - 1.0, x + 1.0, 0, 3.3, W, .05); f.rect(x - .92, x + .92, 2.55, 3.2, (.16, .19, .23), .065); f.label(x, 2.88, 1.6, .36, .09, 'Sahva', '#e8ecf2', ''); f.rect(x - .42, x + .42, .7, 2.2, GLASS, .065); [f.rect(x + d - .2, x + d + .2, .75, 2.35, GLASS, .065) for d in (-.72, .72)]; f.rect(x - .42, x + .42, .1, .55, GLASS, .065)
+    for g in (h.face(f.p(X(4.75), 0, .1)[:2], f.p(X(4.75), 0, 1.35)[:2]), h.face(f.p(X(4.7), 0, 1.35)[:2], f.p(X(4.7), 0, .1)[:2])): g.poly([(.62 + .62 * math.cos(t), 3.75 + .32 * math.sin(t)) for t in [math.pi * i / 8 for i in range(16)]], W, .01); g.label(.62, 3.75, .85, .26, .03, 'Sahva', '#20407c')
+    f.label(X(14.2), 2.2, .3, .24, .05, '16', '#ffffff', '#1d3f8e'); add(h, ('Sahva A/S - Nykøbing F klinikken', 'butik', 'medical_supply', f.p(x, 0, 3)[:2]), ('Tandlæge Damgaard v/Pernille Damgaard', 'kultur', 'dentist', f.p(X(16.6), 0, -13)[:2]))
+    # ---- nos. 18-24: flats in red, yellow and salmon brick, eaves far out over the cut corner
+    a, b, c_ = (97.7, -367.5), (119.2, -355.6), (105.3, -328.5); d1, d2 = math.dist(a, b), math.dist(b, c_); k = 2.7; m1, m2 = (b[0] - (b[0] - a[0]) * k / d1, b[1] - (b[1] - a[1]) * k / d1), (b[0] + (c_[0] - b[0]) * k / d2, b[1] + (c_[1] - b[1]) * k / d2); L = d2 - k; v = lambda s: (L - s) / L
+    R1, YL, SA, ST, AL = B(.44, .125, .065), B(.55, .42, .20), B(.55, .25, .15), (.40, .40, .39), (.62, .63, .63); w = P(f=AL, c=(.24, .25, .26)); fl = ((1.0, 2.5), (3.8, 5.3), (6.6, 7.95))
+    h = house('Klosterstræde 18-24', [a, m1, m2, c_], [P(wall=SA, base=(.45, ST), win=[([.12, .30, .48, .66, .84], 1.2, z0, z1, 2, 1, w) for z0, z1 in fl]), P(wall=SA, cham=True, base=(.45, ST), win=[([.5], 2.4, z0, z1, 2, 2, w) for z0, z1 in fl]),
+        P(wall=R1, base=(.45, ST), area=[(v(20.9), v(13.5), 0, 8.6, YL), (0, v(20.9), 0, 8.6, SA), (0, 1, 0, .45, ST), (v(8.35), v(5.9), 0, 8.5, (.55, .56, .55))], win=[([v(1.35), v(2.8), v(10.8), v(12.3)], 1.1, z0, z1, 1, 2, w) for z0, z1 in fl] + [([v(4.9), v(8.95), v(22.7)], .6, z0 + .35, z0 + 1.0, 1, 1, w) for z0, z1 in fl] + [([v(17.95)], 1.15, z0, z1, 1, 2, w) for z0, z1 in fl] + [([v(15.3)], 1.8, z0 + .3, z0 + 1.1, 2, 1, w) for z0, z1 in fl] + [([v(20.45)], .75, z0, z1, 1, 2, w) for z0, z1 in fl], band=[(8.35, .3, AL, .55)])], D=9.4, e=8.6, r=3.2, wall=R1, roof=(.085, .08, .075), side=R1)
+    f = h.face(m2, c_); X = lambda s: f.L * v(s); [f.box(X(s) - .05, X(s) + .05, 0, 8.4, (.22, .24, .27), .16, .03) for s in (20.0, 8.4, 5.85, .15)]
+    for z in (3.6, 6.2): [f.window(X(7.12) + d, z + .25, z + 1.5, .74, 1, 1, AL, .06, .05) for d in (-.76, 0, .76)]
+    f.window(X(7.12), .25, 2.6, 1.9, 2, 1, AL, .1, .05); f.rect(X(8.0), X(6.25), 2.7, 2.95, AL, .06); f.box(X(8.3), X(5.95), 0, .22, (.40, .40, .39), .6)
+    f.label(X(25.2), 1.75, 1.0, .9, .06, 'KLOSTERSTRÆDE\n18 - 24', '#f0f0ee', '#274f4c'); n = 10; C = [(b[0] - 1.0 * (b[0] - (m1[0] + m2[0]) / 2) / math.dist(b, ((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2)) + .2 * math.cos(math.pi * 2 * i / n), b[1] - 1.0 * (b[1] - (m1[1] + m2[1]) / 2) / math.dist(b, ((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2)) + .2 * math.sin(math.pi * 2 * i / n)) for i in range(n)]
+    [h.quad([(*C[i], 0), (*C[(i + 1) % n], 0), (*C[(i + 1) % n], 8.4), (*C[i], 8.4)], (.50, .49, .46)) for i in range(n)]; [h.quad([(*p, zz_) for p in q], cc) for q in ([m1, b, m2, m2], [m2, b, m1, m1]) for zz_, cc in ((8.64, (.10, .095, .09)), (8.38, (.55, .55, .54)))]; [h.quad([(*p, 8.35), (*q, 8.35), (*q, 8.65), (*p, 8.65)], AL) for p, q in ((m1, b), (b, m2))]; h.parts = h.parts + [Polygon(C)]; add(h)
+    # ================================================================ the church side
+    # ---- the old water tower: tapering round shaft of red brick on a wider foot, eight-sided top under a pointed roof. Heights measured from the picture (about 27 m; the 43 m in the map data belongs to the tower in Hollands Gaard)
+    T = Hus('Det gamle vandtårn'); c = (100.0, -290.8); BR, BR2, ZN = B(.46, .155, .075), B(.38, .125, .065), (.13, .14, .15)
+    def V(k, r, z, n=32, a0=0): t = math.tau * k / n + a0; return (c[0] + r * math.sin(t), c[1] + r * math.cos(t), z)
+    def rng(r0, z0, r1, z1, col, roof=False, n=32, a0=0): [T.quad([V(k + 1, r0, z0, n, a0), V(k, r0, z0, n, a0), V(k, r1, z1, n, a0), V(k + 1, r1, z1, n, a0)], col, roof) for k in range(n)]
+    rng(4.0, 0, 3.95, .3, (.36, .355, .34)); rng(3.85, .3, 3.8, 3.3, BR); rng(3.88, 3.3, 3.88, 3.45, BR2); rng(3.88, 3.45, 3.5, 3.75, (.40, .385, .35)); rng(3.5, 3.75, 3.1, 14.0, BR)
+    A8 = math.pi / 8 + math.radians(28); O8 = 3.75
+    for i in range(24):                                # corbels with small arches between them
+        t = math.tau * i / 24; q = lambda s, r: (c[0] + r * math.sin(t) + s * math.cos(t), c[1] + r * math.cos(t) - s * math.sin(t)); T.block([q(-.17, 3.05), q(.17, 3.05), q(.17, 3.5), q(-.17, 3.5)], 13.7, 14.5, BR2)
+    rng(3.1, 14.0, 3.15, 14.5, (.10, .05, .035)); rng(3.15, 14.5, O8, 14.5, BR2, n=8, a0=A8); rng(O8, 14.5, O8, 15.0, BR, n=8, a0=A8); rng(O8 + .1, 15.0, O8 + .1, 15.15, ZN, n=8, a0=A8); rng(O8 + .1, 15.15, O8 - .05, 15.25, ZN, n=8, a0=A8); rng(O8 - .05, 15.2, O8 - .05, 18.2, BR, n=8, a0=A8)
+    for k in range(8):
+        p, q = V(k + 1, O8 - .05, 0, 8, A8)[:2], V(k, O8 - .05, 0, 8, A8)[:2]; g = T.face(p, q); g.rect(g.L / 2 - .33, g.L / 2 + .33, 16.7, 17.5, (.05, .05, .05), .03); g.box(g.L / 2 - .42, g.L / 2 + .42, 16.6, 16.7, BR2, .08); g.box(0, g.L, 17.9, 18.15, ZN, .06)
+    rng(O8 - .2, 18.1, 4.9, 17.75, (.12, .11, .10), n=8, a0=A8); rng(4.9, 17.75, 3.0, 20.1, ZN, True, n=8, a0=A8); rng(3.0, 20.1, .12, 26.5, ZN, True, n=8, a0=A8); rng(.07, 26.4, .03, 27.6, ZN, n=6)
+    def on(az, zc, r): t = math.radians(az); m = (c[0] + r * math.sin(t), c[1] + r * math.cos(t)); d = (-math.cos(t), math.sin(t)); return T.face((m[0] - d[0] * 1.5, m[1] - d[1] * 1.5), (m[0] + d[0] * 1.5, m[1] + d[1] * 1.5))
+    ar = lambda m, w, z0, z1: [(m - w / 2, z0), (m + w / 2, z0)] + [(m + w / 2 * math.cos(math.pi * i / 8), z1 - w / 2 + w / 2 * math.sin(math.pi * i / 8)) for i in range(9)]
+    for az, z, r in ((262, 5.8, 3.42), (255, 10.0, 3.26), (82, 7.2, 3.37), (172, 8.6, 3.31), (352, 11.0, 3.22)): g = on(az, z, r); g.poly(ar(1.5, 1.5, z - .15, z + 2.4), BR2, .06); g.window(1.5, z, z + 1.45, .85, 3, 4, (.55, .55, .54), .06, .09); g.box(.7, 2.3, z - .2, z - .08, (.08, .07, .07), .2)
+    g = on(255, 0, 3.86); g.poly(ar(1.5, 2.1, 0, 2.85), BR2, .06); g.poly(ar(1.5, 1.6, 0, 2.6), (.03, .022, .018), .09); g.box(.5, 2.5, 0, .12, (.36, .355, .34), .8)
+    T.foot = Polygon([V(k, 4.0, 0)[:2] for k in range(32)]); T.parts = [T.foot]; SN = (.20, .197, .188)
+    # lawns behind a low granite wall, hedge round the car park, flagpole and parking sign
+    for a, b in (((90.0, -251.2), (95.9, -276.6)), ((95.9, -276.6), (104.5, -275.6)), ((90.0, -251.2), (97, -250.7))): bar(T, a, b, .35, .34, SN)
+    for i, (a, b) in enumerate((((114.5, -266.4), (132, -265.3)), ((132, -265.3), (151, -264.2)), ((113.3, -251), (113.6, -265.9)))): haek(T, a, b, .8, 1.1, 40 + i)
+    T.block([(100.45, -259.05), (100.55, -259.05), (100.55, -258.95), (100.45, -258.95)], 0, 9.5, W); q = T.face((98.4, -284.6), (98.95, -284.85)); T.block([(98.65, -284.75), (98.71, -284.75), (98.71, -284.69), (98.65, -284.69)], 0, 2.3, (.35, .36, .37)); q.label(.3, 1.85, .6, .65, .05, 'P', '#ffffff', '#1d4fa8'); q.label(.3, 1.35, .6, .28, .05, '2 timer', '#ffffff', '#1d4fa8')
+    # the garden of the monastery: fieldstone wall, iron fence and hedge along the pavement
+    FA, FB = (101.9, -300.0), (113.8, -320.1); f = bar(T, FA, FB, .45, .42, (.17, .165, .16)); [f.poly([(x + .05, z), (x + .42, z + .02), (x + .38, z + .17), (x + .08, z + .16)], cc, .24) for i in range(int(f.L / .5)) for x, z, cc in ((i * .5, .03, (.23, .21, .19)), (i * .5 + .02, .22, (.14, .145, .15)))]
+    o_ = f.p(0, 0, -.55)[:2], f.p(f.L, 0, -.55)[:2]; haek(T, *o_, .8, 1.55, 51, (.05, .07, .022)); railing(T, FA, FB, .42, 1.95, (.07, .04, .03), .2); T.trees = [(105.8, -297.0, .55), (109.2, -302.5, .6), (113.0, -309.5, .5)]
+    T.pois = [('Det gamle vandtårn', 'kultur', 'water_tower', on(255, 0, 3.86).p(1.5, 0, 1.5)[:2])]; H.append(T)
+    # ---- the monastery wings: long low yellow house with red-brown windows, gate to the garden at its corner
+    YM, RBR, BB = (.70, .54, .27), (.16, .03, .02), (.4, (.02, .02, .022)); a, b = (118.2, -291.1), (118.2, -327.6); L = b[1] and math.dist(a, b); u = P(f=RBR, c=YM)
+    h = house('Klosterstræde 1', [a, b], [P(base=BB, win=[([(i + .5) / 12 for i in range(12)], 1.15, 1.15, 2.4, 3, 2, u)], area=[(.925, .955, 0, 2.3, RBR)], band=[(2.95, .12, W, .2)])], D=8.6, e=3.05, r=3.9, wall=YM, roof=TILE, side=YM); f = h.face(a, b)
+    k = h.face(f.p(L, 0, -8.6)[:2], f.p(0, 0, -8.6)[:2]); k.rect(0, k.L, 0, .4, BB[1], .03); [k.window((i + .5) * L / 12, 1.15, 2.4, 1.15, 3, 2, RBR, .08, .05) for i in range(12) if i not in (3, 8)]; [k.rect((i + .5) * L / 12 - .5, (i + .5) * L / 12 + .5, .1, 2.35, RBR, .05) for i in (3, 8)]          # court side guessed
+    for s in (.06, .19, .33, .47, .60, .73, .90): q = f.p(s * L, 0, -4.3)[:2]; h.block([(q[0] - .35, q[1] - .35), (q[0] + .35, q[1] - .35), (q[0] + .35, q[1] + .35), (q[0] - .35, q[1] + .35)], 6.5, 7.9 if s < .85 else 8.2, (.55, .55, .53))
+    g = h.face(b, f.p(L, 0, -8.6)[:2]); g.rect(0, g.L, 0, .4, BB[1], .03); [g.window(x, 1.05, 2.45, 1.45, 4, 3, RBR, .08, .05) for x in (1.75, 6.4)]; [g.poly(q, (.33, .35, .38), .06) for q in ([(-.15, 2.95), (4.3, 6.95), (4.3, 7.15), (-.15, 3.2)], [(8.75, 2.95), (8.75, 3.2), (4.3, 7.15), (4.3, 6.95)])]
+    def pier(h, q, w, z): h.block([(q[0] - w / 2, q[1] - w / 2), (q[0] + w / 2, q[1] - w / 2), (q[0] + w / 2, q[1] + w / 2), (q[0] - w / 2, q[1] + w / 2)], 0, z, YM); h.block([(q[0] - w / 2 - .08, q[1] - w / 2 - .08), (q[0] + w / 2 + .08, q[1] - w / 2 - .08), (q[0] + w / 2 + .08, q[1] + w / 2 + .08), (q[0] - w / 2 - .08, q[1] + w / 2 + .08)], z, z + .14, (.30, .17, .10)); h.parts = h.parts + [Polygon([(q[0] - w / 2, q[1] - w / 2), (q[0] + w / 2, q[1] - w / 2), (q[0] + w / 2, q[1] + w / 2), (q[0] - w / 2, q[1] + w / 2)])]
+    pier(h, (114.2, -320.8), .75, 2.6); pier(h, (115.6, -323.2), .75, 2.55); bar(h, (115.9, -323.6), (118.3, -327.4), .35, 1.95, YM, (.36, .10, .055)); k = bar(h, (115.3, -322.7), (114.5, -321.3), .07, 2.0, RBR); [k.rect(.1 + i * .19, .16 + i * .19, 1.1, 1.8, (.05, .04, .03), .05) for i in range(8)]
+    pier(h, (125.2, -334.3), .8, 2.7); bar(h, f.p(L, 0, -8.5)[:2], (125.2, -334.0), .35, 2.2, YM, (.36, .10, .055)); h.trees = [(121.5, -331.6, .5)] if 0 else []; add(h)
+    # ---- no. 3-5: yellow house with a half-hipped gable, and a low building along the pavement
+    a, b = (126.9, -349.65), (152.8, -349.7); L = math.dist(a, b); u = P(f=W, c=YM); FA_, RZ, KN = 3.35, 4.7, 6.15
+    h = house('Klosterstræde 3', [a, b], [P(win=[([.08, .2, .32, .44, .56, .68, .80, .92], 1.0, 1.1, 2.6, 2, 3, u)], dorm=[([.16], 1.5, 1.2, 'flat', (.16, .17, .18), P(nx=2))])], D=10.1, e=FA_, r=RZ, wall=YM, roof=TILE, side=YM, ends=(0, 1)); g = h.face((126.9, -339.5), a); w2 = g.L / 2; q = w2 * (KN - FA_) / RZ
+    g.rect(0, g.L, 0, FA_, YM); g.poly([(0, FA_), (g.L, FA_), (g.L - q, KN), (q, KN)], YM); h.slope([g.p(q - .3, KN - .1, .35), g.p(g.L - q + .3, KN - .1, .35), g.p(w2, FA_ + RZ + .02, -.02), g.p(w2, FA_ + RZ + .02, -.02)], TILE); g.poly([(q, KN), (g.L - q, KN), (w2, FA_ + RZ)], YM, -.03); g.box(q - .3, g.L - q + .3, KN - .28, KN - .1, W, .35)
+    [g.window(x, 1.05, 2.75, 1.15, 2, 3, W, .09, .05) for x in (2.9, 7.2)]; [g.box(x - .72, x + .72, .9, 1.05, W, .14) for x in (2.9, 7.2)]; g.window(w2 - .1, 4.55, 5.55, .95, 2, 2, W, .08, .05); f = h.face(a, b)
+    for s in (.05, .4, .8): p = f.p(s * L, 0, -5.05)[:2]; h.block([(p[0] - .4, p[1] - .4), (p[0] + .4, p[1] - .4), (p[0] + .4, p[1] + .4), (p[0] - .4, p[1] + .4)], 7.6, 9.1, (.52, .52, .50))
+    pier(h, (126.8, -338.7), .8, 2.7); add(h)
+    a, b = (128.6, -353.0), (132.4, -360.5); h = house('Klosterstræde 5, sidebygning', [b[::1], a][::-1], [P(band=[(2.35, .1, (.24, .26, .29), .16)])], D=4.6, e=2.45, r=1.5, wall=YM, roof=TILE, side=YM); f = h.face(a, b); f.window(3.6, 1.25, 1.85, .5, 1, 1, (.20, .17, .13), .07, .05); p = f.p(5.2, 0, -2.3)[:2]; h.block([(p[0] - .6, p[1] - .4), (p[0] + .6, p[1] - .4), (p[0] + .6, p[1] + .4), (p[0] - .6, p[1] + .4)], 3.6, 5.0, (.55, .55, .54))
+    bar(h, (127.0, -349.8), a, .35, 2.45, YM, (.24, .26, .29)); add(h); return H
+TREES = {2321033292: 2.0}         # the big chestnut on Kirkepladsen
+LAWNS = [Polygon([(90.2, -251.2), (96.1, -276.4), (110.6, -274.8), (110, -249.6)]), Polygon([(113.6, -249.6), (151, -247.6), (151, -264), (114, -266.2)]), Polygon([(97.6, -284.4), (107.5, -281.6), (112, -283.4), (116.5, -290.8), (117.6, -326), (102.2, -300.2)])]
+
+HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede() + klosterstraede()
 # ways through to the car parks and yards behind the houses: kept open through the old block, and drawn as paths
 LANES = [([(185.7, -145.2), (186.9, -134.2), (186.4, -132.0), (191.0, -98.6)], 2.0), ([(320.9, -186.2), (325.2, -175.2), (324.2, -171.3), (322.3, -168.5)], 1.7), ([(438.9, -244.2), (434.4, -254.2), (424.5, -265.5), (419.6, -272.0), (414.2, -287.7)], 1.6)] + [([(51.2, -49.2), (55.2, -48.0), (74.6, -41.9), (79.0, -37.0), (80.5, -33.0)], 2.0)]
 LANES += [([(-12.5, -162.6), (-10.4, -162.35), (-.45, -161.0), (3.5, -162.0)], 2.0)]
@@ -1913,10 +2058,14 @@ _y = lambda s, d: (nyg(s, 1)[0] + .638 * d, nyg(s, 1)[1] + .770 * d); YARDS += [
 # Raadhusstraede: gateway into the courtyard of the brick building, and the drive to the car park behind the concrete wing
 LANES += [([(91.3, -203.4), (93.6, -196.6), (95.6, -190.2), (99.5, -184.5)], 1.9), ([(113.5, -198.6), (121.5, -201.6), (131, -205.2), (143, -209.8)], 1.9)]
 YARDS += [([(95.6, -190), (99.3, -183.5)], 4, (118, 116, 113)), ([(131, -204.5), (148, -212)], 5, (112, 111, 110))]
+# Klosterstraede: the gateway in no. 16 and the way in beside it, both to the car park behind; the entrance to the monastery court
+LANES += [([(104.4, -320.6), (101.75, -322.15), (91.4, -328.25), (88.5, -330)], 1.9), ([(108.4, -324.8), (103.7, -326.4), (95.4, -330.8), (88, -333)], 1.9), ([(121, -336.6), (126, -336.4), (134, -336)], 1.9)]
+YARDS += [([(107, -325.6), (95, -331), (72, -330)], 5, (112, 111, 110)), ([(70, -326), (74, -338)], 6, (112, 111, 110)), ([(121, -336.6), (150, -335.5)], 3, (121, 117, 111)), ([(139.5, -334), (139.5, -296)], 9, (121, 117, 111)), ([(92, -279.8), (116, -278.8)], 2.6, (112, 110, 106)), ([(123, -361.5), (98, -374), (76, -388)], 6.5, (121, 112, 108)), ([(86, -275.4), (20, -286)], 2.6, (112, 110, 106))]
 # parts of the mapped blocks that are open yards or lower than the block: nothing is put up there
 CLEAR = [Polygon([(-18, -125), (14.5, -123), (14.5, -113.2), (26, -95), (26, -78.5), (-18, -78.5)]), Polygon([(41, -69.5), (63, -80), (72, -97), (72, -108), (58, -105), (45, -92)]), Polygon([(-15, -131), (18, -130), (18, -146), (22, -153), (22, -168), (12, -168), (12, -157), (1, -153), (-14, -154)]), Polygon([(-34, 4.2), (-24.4, 4.2), (-26.4, .7), (-25.8, -11.9), (-23.9, -29.2), (-24, -31.8), (-29, -31.8)])]
 CLEAR += [Polygon(_way(i)).buffer(.1) for i in (615808345, 615805372, 615807738, 615804877, 615806341, 615806957, 615804867, 615804500, 615807249, 615808412, 615807326, 615806922, 615807095, 553338645, 553338646, 553338647, 553338648, 553338656, 553338655, 553338654, 553338653, 553338652, 553338651, 553338650, 553338649)]      # Kongensgade: detached houses, replaced whole
 _o1 = lambda s, d: (nyg(s, 1)[0] + .638 * d, nyg(s, 1)[1] + .770 * d); CLEAR += [Polygon([_o1(22, 0), _o1(113, 0), _o1(113, 34), _o1(60, 26), _o1(22, 14)])]        # Nygade: low back yards, not a tall block behind the low houses
+CLEAR += [Polygon([(80, -286), (88, -292), (92, -308), (103.5, -324), (90, -331), (80, -322), (80, -309), (78, -298)])]        # Klosterstraede: yards behind nos. 12-16
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}

@@ -99,6 +99,7 @@ for e in tagged('highway', None, ('way',)):         # paved from wall to wall: p
     ln = LineString([xy(p) for p in e['geometry']]); hw_ = e['tags']['highway']
     if hw_ == 'pedestrian' or (hw_ in ('residential', 'tertiary', 'unclassified', 'living_street') and ln.interpolate(.5, normalized=True).distance(Point(0, 0)) < 480): fill(ln.buffer(9), (124, 119, 113))
 for p_, w_, y_ in gadehuse.YARDS: fill(LineString(p_).buffer(w_), y_)      # yards behind the rebuilt houses
+for p in gadehuse.LAWNS: fill(p, (88, 122, 62))
 for e in SHOPB:                                    # paved forecourt round the supermarkets, with the car park on top
     for p in polys_of(e): fill(p.buffer(17 if e['id'] == 159540344 else 9, join_style=2), (126, 118, 112))
 BP = [p for e in tagged('building') for p in polys_of(e) if math.hypot(p.centroid.x, p.centroid.y) > RC - 30]; BPT = STRtree(BP); nf = set()
@@ -455,7 +456,7 @@ for e in el:
         x, y = xy(e)
         if not RECT.contains(Point(x, y)) or any(abs(x - a) < 1 and abs(y - b) < 1 for a, b in ct): continue
         if math.hypot(x, y) < RC: continue
-        trees.append((x, y, 0.75 + 0.55 * h(e['id'])))
+        trees.append((x, y, gadehuse.TREES.get(e['id'], 0.75 + 0.55 * h(e['id']))))
 for e in tagged('natural', ('tree_row',), ('way',)):
     ln = LineString([xy(p) for p in e['geometry']]); d = 0
     while d < ln.length: q = ln.interpolate(d); trees.append((q.x, q.y, 0.8 + 0.3 * random.random())); d += 9
