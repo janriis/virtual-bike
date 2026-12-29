@@ -248,6 +248,96 @@ def kvickly(foot):
     for a, b in ((t(-.7, .2), t(.7, .2)), (t(.7, -.2), t(-.7, -.2))): g = h.face(a, b); g.label(.7, 4.1, 1.15, 4.2, .02, 'Kvickly', '#ffffff', '', 1)
     h.foot = hull(Polygon(ring), Polygon(arc)); h.door = F[9].p(14.5, 0, 5)[:2]; h.pois = [('Kvickly', 'mad', 'supermarket')]; return h
 
+def station(foot):
+    """Nykoebing F Station (1960s, yellow brick): three-storey wing along the tracks with a white concrete grid towards the square, a two-storey wing along Vesterskovvej with slate-grey posts and white panels, flat roofs with a deep
+    dark eave, a glazed gangway on red posts at the south gable and the long canopy with red posts by the buses. Street View Oct 2025 + aerial photo + Jan's own older photo of the front.
+    Guessed: the side facing the tracks, bay counts within one or two, heights, and the exact places of the fountain, flagpole and bus shelters. Posters and logos are left out."""
+    h = House(102471665, 'Station'); r = random.Random(3); lv = lambda z: [0, 0, 0, 0, z, 0, z, z]; h.dwall = []; h.extra = []
+    YB, CONC, PEB, EAVE, SLATE, BLK_, PANEL = (.40, .29, .14), (.52, .51, .47), (.17, .155, .13), (.045, .045, .05), (.065, .09, .105), (.02, .022, .026), (.62, .62, .60)
+    SKY, SKY2, NAVY, RED = (.30, .36, .41), (.20, .255, .30), (.03, .055, .12), (.60, .03, .025)
+    A, B, C, D = (661.2, -41.0), (629.7, -92.8), (643.3, -101.0), (674.7, -49.3); H = 10.6          # three-storey wing: square side A -> B, south gable B -> C, tracks C -> D
+    f, g, e, n = h.face(A, B), h.face(B, C), h.face(C, D), h.face(D, A)
+    def roof(ring, z, o, eave=.9):                      # flat roof with a deep overhang, dark edge and underside
+        q = list(Polygon(ring).buffer(eave, join_style=2).exterior.coords)[:-1]; h.block(q, z, z + .38, EAVE, (.075, .078, .085)); q = q if Polygon(q).exterior.is_ccw else q[::-1]; h.quad([(*p_, z) for p_ in q[::-1]], EAVE)
+    for k in (f, g, e, n): k.rect(0, k.L, 0, H, YB)
+    roof([A, B, C, D], H, 0)
+    g0, nb = 20.4, 26; bw = (f.L - 1.0 - g0) / nb; LEV = [(.12, 3.15), (3.85, 6.55), (7.25, 9.95)]
+    f.rect(g0, f.L - 1.0, 0, H, BLK_, .03)
+    for i in range(nb):
+        s0 = g0 + i * bw + .16; s1 = g0 + (i + 1) * bw - .04
+        for j, (z0, z1) in enumerate(LEV):
+            m = z0 + (.0 if j == 0 else .36 * (z1 - z0)); c_ = (SKY if r.random() < .6 else SKY2) if j else (.07, .085, .095)
+            if j: f.rect(s0, s1, z0 + .08, m - .03, NAVY, .07)
+            f.rect(s0, s1, m + (.35 if j == 0 else .03), z1 - .3, c_, .07)
+    for z0, z1 in ((3.15, 3.85), (6.55, 7.25)):
+        f.rect(g0, f.L - 1.0, z0, z1, PEB, .09); [f.box(g0, f.L - 1.0, q_, q_ + .12, CONC, .17) for q_ in (z0 - .04, z1 - .08)]
+    f.box(g0, f.L - 1.0, 9.95, 10.1, CONC, .17); [f.box(g0 + i * bw - .02, g0 + i * bw + .14, 0, 10.1, CONC, .22) for i in range(nb + 1)]
+    f.window(18.3, 7.9, 9.3, 1.5, 1, 1, BLK_)
+    ds = g0 + 7.6 * bw; f.box(ds - 2.8, ds + 3.4, 2.95, 3.15, (.30, .29, .27), 2.6); f.rect(ds - 1.4, ds + 1.6, 0, 2.75, (.10, .085, .07), .1); [f.rect(ds - 1.3 + k * .74, ds - .66 + k * .74, .1, 2.6, (.09, .11, .12), .13) for k in range(4)]
+    for k in (1, 3): f.label(g0 + (k + .55) * bw, 2.1, 1.25, .42, .12, '7-Eleven', '#ffffff', '#0b6b3a')
+    # south gable: two windows, DSB and the clock over a glazed gangway that carries on along the platform
+    for s_ in (3.4, 6.3): g.window(s_, 7.75, 9.6, 1.55, 1, 1, BLK_)
+    g.label(10.3, 8.75, 1.5, .62, .06, 'DSB', '#25231f')
+    for a_ in range(12):
+        t_ = a_ * math.pi / 6; x_, z_ = 13.0 + .62 * math.sin(t_), 8.75 + .62 * math.cos(t_); g.rect(x_ - .06, x_ + .06, z_ - .06, z_ + .06, BLK_, .05)
+    g.rect(12.96, 13.04, 8.7, 9.15, BLK_, .06); g.rect(12.7, 13.0, 8.7, 8.78, BLK_, .06)
+    for s_, w_ in ((2.6, 1.0), (6.2, 1.0), (10.6, 1.8)): g.rect(s_ - w_ / 2, s_ + w_ / 2, 0, 2.3, BLK_, .04)
+    q = [g.p(s_, 0, o_)[:2] for s_, o_ in ((.1, .02), (g.L, .02), (g.L, 4.6), (.1, 4.6))]; h.block(q, 3.35, 3.75, CONC); h.block(q, 3.75, 6.75, BLK_); h.block(list(Polygon(q).buffer(.35, join_style=2).exterior.coords)[:-1], 6.75, 7.0, EAVE)
+    Q = Polygon(q).exterior; q = list(Q.coords)[:-1]; q = q if Q.is_ccw else q[::-1]; h.quad([(*p_, 3.35) for p_ in q[::-1]], CONC)
+    for i in range(4):
+        k = h.face(q[i], q[(i + 1) % 4]); m = max(1, round(k.L / 1.1)); u = k.L / m; [(k.rect(j * u + .07, (j + 1) * u - .07, 4.75, 6.5, SKY2, .03), k.rect(j * u + .07, (j + 1) * u - .07, 3.95, 4.6, (.10, .17, .34), .03)) for j in range(m)]
+    def post(c, z1, w=.13, col=RED): q_ = [(c[0] - w, c[1] - w), (c[0] + w, c[1] - w), (c[0] + w, c[1] + w), (c[0] - w, c[1] + w)]; h.block(q_, 0, z1, col); h.dwall.append(dict(p=[(c[0] - .25, c[1] - .25), (c[0] + .25, c[1] - .25), (c[0] + .25, c[1] + .25), (c[0] - .25, c[1] + .25)], z=lv(0)))
+    for s_ in (.5, 5.2, 10, 15): post(g.p(s_, 0, 4.2)[:2], 3.35, .06)
+    # tracks and north end (guessed)
+    for k, c0 in ((e, 1.6), (n, 1.6)):
+        m = int((k.L - 1.5) / 2.4); [k.window(c0 + (j + .5) * 2.4 - .4, z0 + .7, z1 - .3, 1.7, 1, 1, BLK_) for j in range(m) for z0, z1 in LEV]
+    # two-storey wing
+    E_, F_, G_, I_ = (607.0, -27.3), (652.8, -54.8), (660.9, -41.1), (615.2, -13.7); h2 = 6.85; w1, w2, w3 = h.face(E_, F_), h.face(G_, I_), h.face(I_, E_); w1 = h.face(E_, F_)
+    for k in (w1, w2, w3): k.rect(0, k.L, 0, h2, YB)
+    roof([E_, F_, G_, I_], h2, 0)
+    def bays(k, s0, s1, front):
+        m = round((s1 - s0) / 1.95); u = (s1 - s0) / m; k.rect(s0, s1, 0, h2, SLATE, .03)
+        for j in range(m):
+            a_, b_ = s0 + j * u + .13, s0 + (j + 1) * u - .13; bal = front and j % 4 == 2; door = front and j in (12, 13)
+            if not door: k.rect(a_, b_, .12, .85, PANEL, .06); k.rect(a_, b_, .93, 2.65, (.06, .07, .07) if front and 4 <= j <= 10 else (.36, .38, .38), .06)
+            if bal:
+                k.rect(a_ + .1, b_ - .1, 3.85, 6.15, (.10, .125, .145), .06); [k.rect(a_ + q_ * (b_ - a_) / 7 - .015, a_ + q_ * (b_ - a_) / 7 + .015, 3.85, 4.8, BLK_, .14) for q_ in range(8)]; k.rect(a_, b_, 4.78, 4.84, BLK_, .14)
+            else: k.rect(a_, b_, 3.85, 4.8, PANEL, .06); k.rect(a_, b_, 4.88, 6.15, SKY if r.random() < .5 else SKY2, .06)
+        k.rect(s0, s1, 3.05, 3.7, PEB, .08); [k.box(s0 + j * u - .09, s0 + j * u + .09, 0, h2, SLATE, .2) for j in range(m + 1)]; return u
+    u = bays(w1, 0, 45.8, True); bays(w2, 7.5, w2.L, False)
+    a_, b_ = 12 * u, 14 * u; w1.box(a_ - 2.6, b_ + 2.6, 2.75, 2.95, (.30, .29, .27), 2.4); w1.rect(a_ + .2, b_ - .2, 0, 2.6, (.09, .10, .10), .1); [w1.rect(a_ + .35 + j * .85, a_ + 1.1 + j * .85, .1, 2.35, (.17, .20, .21), .13) for j in range(4)]
+    for j in (7, 8, 9): w1.label((j + .5) * u, 1.85, 1.35, .42, .1, 'CASA ITALIA', '#f3efe2', '#2a1712')
+    w1.rect(47.2, 53.3, 0, 3.0, (.018, .018, .02), .05); w1.rect(47.2, 53.3, 3.0, 3.6, BLK_, .06); w1.rect(49.9, 53.3, 3.7, 6.2, PANEL, .06); w1.rect(47.5, 49.7, 3.9, 6.1, (.10, .125, .145), .06)       # link over the passage to Vesterskovvej
+    for s_ in (4.0, 8.2, 11.6): w3.window(s_, 4.4, 5.9, 1.2, 1, 1, BLK_)
+    pq = lambda s_, o_: w1.p(s_, 0, o_)[:2]; h.block([pq(13, -5), pq(36, -5), pq(36, -10), pq(13, -10)], h2 + .38, h2 + 2.0, (.16, .175, .19), EAVE)
+    # canopy by the buses: brick wall, grey roof edge, red posts and beams
+    a, b = (641.2, -105.2), (580.6, -202.6); k = h.face(a, b); L = k.L
+    for o_, rev in ((.0, 0), (-.25, 1)):
+        k_ = k if not rev else h.face(b, a); k_.rect(0, L, 0, 2.75, YB, o_ if not rev else .25)
+    for j in range(int(L / 13)): k.rect(4 + j * 13, 5.5 + j * 13, 0, 2.5, (.05, .03, .025), .03)
+    n_ = 8
+    for j in range(n_):
+        s0, s1 = j * L / n_, (j + 1) * L / n_; q = [k.p(s0, 0, 4.4)[:2], k.p(s1, 0, 4.4)[:2], k.p(s1, 0, -1.2)[:2], k.p(s0, 0, -1.2)[:2]]; h.block(q, 3.0, 3.75, (.27, .295, .31), (.17, .18, .19)); Q = Polygon(q).exterior; q = q if Q.is_ccw else q[::-1]; h.quad([(*p_, 3.0) for p_ in q[::-1]], (.12, .12, .125))
+        q = [k.p(s0, 0, .15)[:2], k.p(s1, 0, .15)[:2], k.p(s1, 0, -.4)[:2], k.p(s0, 0, -.4)[:2]]; h.dwall.append(dict(p=q, z=lv(0)))
+    for j in range(int(L / 7.3) + 1): s_ = .8 + j * 7.3; post(k.p(s_, 0, 3.4)[:2], 3.0, .15); q = [k.p(s_ - .12, 0, 3.4)[:2], k.p(s_ + .12, 0, 3.4)[:2], k.p(s_ + .12, 0, 0)[:2], k.p(s_ - .12, 0, 0)[:2]]; h.block(q, 2.72, 3.0, RED)
+    # the square: fountain with the sugar beet, flagpole, two red bus shelters
+    c = (624.5, -61.2); R = [(c[0] + 2.9 * math.cos(math.pi * i / 4 + .39), c[1] + 2.9 * math.sin(math.pi * i / 4 + .39)) for i in range(8)]; R2 = [(c[0] + .87 * (x - c[0]), c[1] + .87 * (y - c[1])) for x, y in R]
+    for i in range(8): j = (i + 1) % 8; h.block([R[i], R[j], R2[j], R2[i]], 0, .42, (.36, .29, .25))
+    h.lid(R2, .28, (.13, .16, .12)); h.block([(c[0] - .8, c[1] - .8), (c[0] + .8, c[1] - .8), (c[0] + .8, c[1] + .8), (c[0] - .8, c[1] + .8)], 0, .62, (.30, .22, .18))
+    pr = [(.42, .62), (.66, 1.1), (.80, 1.7), (.82, 2.1), (.62, 2.4), (0, 2.5)]; BEET = [(.40, .31, .20), (.33, .25, .155)]
+    for (r0, z0), (r1, z1) in zip(pr, pr[1:]):
+        for i in range(12): a0, a1 = i * math.pi / 6, (i + 1) * math.pi / 6; pt = lambda r_, t_, z_: (c[0] + r_ * math.cos(t_), c[1] + r_ * math.sin(t_), z_); h.quad([pt(r0, a0, z0), pt(r0, a1, z0), pt(r1, a1, z1), pt(r1, a0, z1)], BEET[i % 3 == 0])
+    h.dwall.append(dict(p=R, z=lv(0))); post((620.4, -83), 13.5, .08, (.75, .75, .74)); post((620.4, -83), 1.4, .17, BLK_)
+    for x, y in ((601.9, -78), (608.4, -79)):
+        h.block([(x - .75, y - 2), (x + .75, y - 2), (x + .75, y - 1.75), (x - .75, y - 1.75)], 0, 2.7, RED); h.block([(x - .75, y - 1.75), (x - .69, y - 1.75), (x - .69, y + 2), (x - .75, y + 2)], .3, 2.2, SKY2); h.block([(x - .9, y - 1.75), (x + .9, y - 1.75), (x + .9, y + 2.2), (x - .9, y + 2.2)], 2.3, 2.42, (.30, .32, .33)); h.block([(x + .6, y + 1.9), (x + .68, y + 1.9), (x + .68, y + 1.98), (x + .6, y + 1.98)], 0, 2.3, (.3, .3, .3))
+        h.dwall += [dict(p=[(x - .85, y - 2.1), (x + .85, y - 2.1), (x + .85, y - 1.6), (x - .85, y - 1.6)], z=lv(0)), dict(p=[(x - .9, y - 1.75), (x - .55, y - 1.75), (x - .55, y + 2), (x - .9, y + 2)], z=lv(0))]
+    h.trees = [(622.6, -70.5, .62), (625.3, -68.6, .62), (621.4, -76.5, .62)]; h.foot = foot; h.door = f.p(ds, 0, 3)[:2]; h.pois = [('Nykøbing F Station', 'transport', 'station')]; return h
+
+STATION_SQ = [(Polygon([(590.5, -101), (590, -50), (596, -34), (606, -27), (653, -54.5), (629.5, -93), (643, -102), (580, -203), (575, -200), (600, -146), (590.5, -120)]), (70, 70, 73)),        # asphalt all over, then paving and the cobbled island
+              (Polygon([(605, -28.5), (601.5, -34), (646, -60.5), (624.5, -95), (577, -205), (581, -203), (643, -102), (629.7, -92.8), (652.8, -54.8), (607, -27.3)]), (128, 121, 113)),
+              (Polygon([(617.6, -54), (624, -55), (631, -60), (631, -63), (622.8, -78), (620.4, -88), (617.6, -87)]), (112, 106, 98)),
+              (Polygon([(607, -87), (609.6, -87), (609.6, -55), (607, -57)]), (128, 121, 113)), (Polygon([(601, -87), (603.1, -87), (602.8, -53), (600.4, -55.5)]), (128, 121, 113))]
+
 def shelter(wid):
     """small footprint in a supermarket car park = arched shelter for the trolleys. Seen in Street View at Kvickly; assumed at the two Netto shops."""
     def make(foot):
@@ -263,7 +353,7 @@ def shelter(wid):
         h.foot = foot; h.door = P(-1, W / 2); return h
     return make
 
-BUILD = {615805772: duomo, 454207218: pakhus, 429567297: kvickly, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
+BUILD = {615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
 OFFGROUND = {372211979, 372211980, 372211981, 372211983, 405146700, 497282110}   # Kvickly's roof car park, its ramp and a footbridge: not at street level, so they are not drawn as roads through the shop
 _L = math.dist(S0, SW); _P = frame(S0, ((SW[0] - S0[0]) / _L, (SW[1] - S0[1]) / _L))
 FORECOURT = [Polygon([KV_RAMP(-9, -4), KV_RAMP(4, -3.4), KV_RAMP(4, 3.4), KV_RAMP(-9, 4)]), Polygon([(383, -349), (388, -372), (400, -362), (408, -343), (416, -349), (436, -318), (441, -321), (444, -316), (436, -300), (424, -306), (405, -330)]),

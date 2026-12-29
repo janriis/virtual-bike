@@ -109,7 +109,7 @@ for p in PARK: fill(p, (70, 70, 73))
 RAILS = [LineString([xy(p) for p in e['geometry']]) for e in tagged('railway', ('rail',), ('way',)) if len(e['geometry']) > 1 and e['tags'].get('tunnel') != 'yes']
 yard = unary_union([r.buffer(3.6) for r in RAILS] + [huse.YARD]).buffer(4).buffer(-4)       # gravel under and between the tracks, in the whole town
 RD_ = unary_union([LineString([xy(p) for p in e['geometry']]).buffer(5.5 if e['tags']['highway'] in ('primary', 'secondary', 'tertiary') else 2.2) for e in tagged('highway', None, ('way',)) if len(e['geometry']) > 1 and e['tags'].get('bridge') is None and e['tags'].get('tunnel') is None])
-yard = yard.difference(RD_); fill(yard, (122, 111, 97)); print('railway gravel, ha', round(yard.area / 1e4, 1))
+yard = yard.difference(RD_); fill(yard, (122, 111, 97)); [fill(*q) for q in huse.STATION_SQ]; print('railway gravel, ha', round(yard.area / 1e4, 1))
 for g in water: fill(g, (48, 75, 85))
 surf.write_to_png('tex_land_raw.png')
 from PIL import Image

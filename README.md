@@ -54,3 +54,5 @@ Det laver en ny `index.html`. Browserkoden ligger i `kilde/web/main.js`; huse, d
 - Kortdata © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database License (ODbL).
 - [three.js](https://threejs.org) (MIT). Gang-animationen er udtrukket af three.js' eksempelfigur "Xbot" (Mixamo).
 - Personer og butiksvinduer er AI-genererede med Higgsfield.
+
+**Højder og broer:** Veje, der skal hæves på en bro, står i `BRIDGES` i `kilde/prep_by.py`. Tagparkeringen ved Kvickly er en cykelflade (`deck`) med vægge (`dwall`), der kun spærrer i deres egen højde; de beskrives i `kilde/huse.py` sammen med Kvickly, banegården og banelegemet.
