@@ -11,7 +11,9 @@ const $ = id => document.getElementById(id);
 
 // ---------------------------------------------------------------- renderer / scene
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: TEST });
-let pixR = Math.min(devicePixelRatio || 1, 2); renderer.setPixelRatio(pixR);
+// draw up to twice as finely as the window and let the browser smooth it down (about 8 million points at most); pace() turns it down on a slow computer
+const TOUCH = matchMedia('(pointer:coarse)').matches, sharp = () => TOUCH ? Math.min(devicePixelRatio || 1, 1.5) : Math.max(1, Math.min(2, Math.sqrt(8e6 / (innerWidth * innerHeight))));
+let pixMax = 2, pixR = sharp(); renderer.setPixelRatio(TEST ? devicePixelRatio : pixR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1367,11 +1369,11 @@ function hud(dt) {
 }
 
 // ---------------------------------------------------------------- loop
-function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 62; camera.updateProjectionMatrix(); const [w, h] = RT(); rt.setSize(w, h); }
+function resize() { if (!TEST) { pixR = Math.min(pixMax, sharp()); renderer.setPixelRatio(pixR); } renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 78 : 62; camera.updateProjectionMatrix(); const [w, h] = RT(); rt.setSize(w, h); }
 addEventListener('resize', resize); resize();
 let last = performance.now();
 // full screen sharpness if the computer can keep up, otherwise a little less
-let fT = 0, fN = 0; function pace(ms) { if (ms > 250 || document.hidden) { fT = fN = 0; return; } fT += ms; if (++fN < 45) return; const a = fT / fN; fT = fN = 0; if (a > 24 && pixR > 1) { pixR = Math.max(1, pixR - (a > 40 ? .5 : .25)); renderer.setPixelRatio(pixR); } }
+let fT = 0, fN = 0; function pace(ms) { if (ms > 250 || document.hidden) { fT = fN = 0; return; } fT += ms; if (++fN < 45) return; const a = fT / fN; fT = fN = 0; if (a > 24 && pixR > 1) { pixMax = pixR = Math.max(1, pixR - (a > 40 ? .5 : .25)); renderer.setPixelRatio(pixR); } }
 function frame(now) { pace(now - last);  const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt); hud(dt); renderer.render(scene, camera); if (!TEST) requestAnimationFrame(frame); }
 // where to start: a reload carries on where the rider was (kept per browser tab); otherwise a link with coordinates, otherwise Torvet
 const PLACE = { key: 'rundtur-sted',
