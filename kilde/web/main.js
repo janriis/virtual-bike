@@ -789,11 +789,11 @@ function step(dt) {
   const want = ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * 0.55 / (1 + Math.abs(st.v) * 0.22);
   st.steer += (want - st.steer) * Math.min(1, dt * 7);
   let dth = st.v * Math.tan(st.steer) / 1.45 * dt;
-  if (Math.abs(st.v) < 0.4 && want) dth += Math.sign(want) * 0.9 * dt;          // let the rider shuffle round when standing still
+  if (Math.abs(st.v) < 0.4 && want) dth += (st.v < -0.02 || keys.b && !keys.f ? -1 : 1) * Math.sign(want) * 0.9 * dt;          // let the rider shuffle round when standing still, the same way as when rolling (mirrored in reverse)
   const nth = st.th + dth, nx = st.x + Math.sin(nth) * st.v * dt, ny = st.y + Math.cos(nth) * st.v * dt;
   const nz = TOWN.LEVEL.step(nx, ny, st.z);
   const bump = nz === null || TRAFFIC.hit(nx, ny, nth) && !TRAFFIC.hit(st.x, st.y, st.th);
-  if (!bump && !collides(nx, ny, nth)) { const go = st.v * dt; if (Math.abs(go) > .004) st.pit += (Math.atan2(nz - st.z, go) - st.pit) * Math.min(1, dt * 6); st.z = nz; st.x = nx; st.y = ny; st.th = nth; st.dist += go; }
+  if (!bump && !collides(nx, ny, nth)) { const go = st.v * dt; if (Math.abs(go) > .004) st.pit += (Math.atan((nz - st.z) / go) - st.pit) * Math.min(1, dt * 6); st.z = nz; st.x = nx; st.y = ny; st.th = nth; st.dist += go; }
   else if (!bump && !collides(st.x, st.y, nth) && Math.abs(st.v) < 1.5) { st.th = nth; st.v *= 0.5; }
   else { if (!TOWN.inside(nx, ny)) toast(tr('edge')); st.v = -st.v * 0.25; }
   // place bike
