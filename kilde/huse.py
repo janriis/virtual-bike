@@ -434,14 +434,56 @@ def folketidende(foot):
     for s in (6.4, 7.2): post(P(s, 1.0), .14, 0, .6, (.33, .33, .32))
     h.foot = Polygon([N, P(8.6, 0)] + [P(*q_) for q_ in dr[1:]] + [P(18.6, 2.1), P(18.6, 0), S, W1, W2, T, V, X, A]); h.door = P(12.5, 3.2)
     h.pois = [('Folketidende', 'kontor', 'newspaper'), ('Radio Sydhavsøerne', 'kontor', 'radio')]; return h
-CLAIMED = {'Lolland-Falsters Folketidende A/S'}         # address point lies in the block next door: the name belongs to a house modelled here
+CLAIMED = {('Lolland-Falsters Folketidende A/S', 405, -162), ('Restaurant Asia', 338, -102), ('H&M', 352, -102)}         # address point lies in the block next door: the name belongs to a house modelled here
 _st = lambda s, o: (425.1 - .4742 * s - .8804 * o, -123.4 - .8804 * s + .4742 * o)
 FOLKE_SQ = [(Polygon([(433.6, -128), (425.1, -123.4), (421.5, -118.5), (426, -110.5), (436.5, -109), (446, -121), (451, -130), (456.5, -139), (460, -150), (450, -166), (443, -171), (434, -166), (442.7, -151.9), (425.7, -142.8)]), (88, 86, 84)),   # paved yard, soil in the beds, cobbles by the porch
             (Polygon([_st(.4, 0), _st(5.6, 0), _st(5.6, 2.3), _st(.4, 2.3)]), (72, 58, 46)), (Polygon([_st(19, 0), _st(27, 0), _st(27, 2.2), _st(19, 2.2)]), (72, 58, 46)), (Polygon([_st(5.8, 0), _st(19, 0), _st(19, 2.9), _st(5.8, 2.9)]), (118, 113, 106))]
 def yard_cars():
     f = Face(None, (425.7, -142.8), (433.6, -128.0)); th = math.atan2(f.n[0], f.n[1]); return [(*f.p(s, 0, 3.1)[:2], th) for s in (3.4, 6.0, 8.6, 11.2)]
 
-BUILD = {553474300: folketidende, 615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
+def asia(foot):
+    """Restaurant Asia and H&M between Nykoebing's car park and the alley: one tall storey of pale grey panels, flat roof, black glazed fronts. The restaurant has the north-west corner, H&M the rest of the front.
+    Street View Oct 2025, seen from the car park and from Tvaergade; Jan (2026-12-29): the restaurant runs all the way round the corner. Guessed: how far its glass reaches down the alley, the east and south walls."""
+    h = House(615808233, 'Restaurant Asia'); r = random.Random(11); H = 7.4
+    WH, JOINT, DK, FR, BLIND, GOLD, DARK = (.56, .575, .59), (.42, .435, .45), (.035, .038, .045), (.022, .028, .032), (.50, .54, .54), (.68, .37, .02), (.028, .032, .034)
+    NE, NW, SW, SE = (371.2, -106.6), (337.4, -92.6), (315.5, -144.7), (349.3, -158.7); no, we, so, ea = h.face(NE, NW), h.face(NW, SW), h.face(SW, SE), h.face(SE, NE)
+    for f in (no, we, so, ea):
+        f.rect(0, f.L, 0, H, WH); f.rect(0, f.L, 0, .18, DK, .03); f.box(0, f.L, H - .12, H + .12, DK, .1)
+        for z in (1.45, 2.7, 3.95, 5.2, 6.4): f.rect(0, f.L, z, z + .025, JOINT, .012)
+        n = round(f.L / 2.6); [f.rect(i * f.L / n, i * f.L / n + .025, .18, H - .12, JOINT, .012) for i in range(1, n)]
+    h.lid([NE, NW, SW, SE], H, (.115, .12, .13), True)
+    def glazing(f, xs, kind, door=None):                # floor to 5.15 m, crossbar at 2.45 m
+        a, b = xs[0], xs[-1]; f.rect(a, b, .02, 5.2, FR, .04)
+        for i, (s0, s1) in enumerate(zip(xs, xs[1:])):
+            s0 += .06; s1 -= .06; k = kind[i]
+            if k == 'p': f.rect(s0, s1, .3, 2.4, BLIND, .06); f.rect(s0, s1, 2.52, 5.08, (.42, .455, .46), .06); continue          # window covered from inside
+            f.rect(s0, s1, 4.05 if k == 'a' else 3.75, 5.08, BLIND if k == 'a' else (.44, .42, .38), .06)
+            f.rect(s0, s1, 2.52, 4.05 if k == 'a' else 3.75, DARK if k == 'a' else (.13, .085, .055), .06); f.rect(s0, s1, .22, 2.4, (.05, .048, .042) if k == 'a' else (.17, .125, .09), .06)
+            if k == 'a':                                 # the restaurant: warm lamps, wooden lattice and chair backs
+                for q in (.25, .7): c = s0 + q * (s1 - s0); f.rect(c - .16, c + .16, 3.15, 3.4, (.95, .62, .25), .075)
+                if i != door: f.rect(s0, s1, .22, .5, BLIND, .07); m = 7; [f.rect(s0 + (j + .3) * (s1 - s0) / m, s0 + (j + .55) * (s1 - s0) / m, .5, 1.25, (.30, .17, .07), .075) for j in range(m)]
+            else:                                       # H&M: rails with clothes and spotlights
+                for q in (.2, .5, .8): c = s0 + q * (s1 - s0); f.rect(c - .06, c + .06, 3.55, 3.68, (1, .92, .75), .075)
+                if i != door:
+                    m = 9; w = (s1 - s0 - .1) / m; f.rect(s0, s1, 1.72, 1.75, (.5, .5, .5), .085)
+                    for j in range(m): f.rect(s0 + .05 + j * w, s0 + .05 + (j + .8) * w, .75 + .15 * r.random(), 1.72, r.choice([(.55, .50, .42), (.07, .08, .10), (.35, .10, .08), (.62, .60, .56), (.12, .17, .24), (.24, .20, .13)]), .075)
+            if i == door: m = (s0 + s1) / 2; f.rect(s0, s1, .05, 2.4, (.06, .07, .075), .08); [f.rect(q - .04, q + .04, .05, 2.4, FR, .1) for q in (s0 + .04, m, s1 - .04)]; f.rect(m + .1, m + .14, .8, 1.7, (.6, .6, .6), .12); f.rect(m - .14, m - .1, .8, 1.7, (.6, .6, .6), .12)
+        for x in xs: f.box(x - .06, x + .06, .02, 5.2, FR, .13)
+        for z in (.05, 2.4, 5.1): f.box(a, b, z, z + .1, FR, .12)
+    glazing(no, [.15, 2.2, 4.6, 7.0, 9.4, 11.8, 14.0, 16.2, 18.4, 20.5, 22.6], 'ppppphhhhh', 7)
+    glazing(no, [26.5, 28.7, 30.9, 33.0, 35.2, 36.5], 'aaaaa', 2)
+    glazing(we, [.1, 2.4, 4.7, 7.0, 9.3, 11.6], 'aaaaa')
+    no.rect(24.3, 25.4, .05, 2.45, DK, .05); [no.poly([(c + .17 * math.cos(t * math.pi / 4), 2.95 + .17 * math.sin(t * math.pi / 4)) for t in range(8)], (.16, .165, .17), .05) for c in (24.55, 25.15)]
+    no.label(17.3, 3.35, 1.7, .95, .2, 'H&M', '#ff2a20'); no.label(32.0, 6.05, 7.0, .72, .14, 'RESTAURANT ASIA', '#f0a81c'); we.label(5.8, 6.05, 7.0, .72, .14, 'RESTAURANT ASIA', '#f0a81c')
+    for f, c in ((no, 27.75), (we, 1.55)): f.poly([(c + .62 * math.cos(t * math.pi / 8), 6.05 + .62 * math.sin(t * math.pi / 8)) for t in range(16)], GOLD, .15); f.poly([(c + .36 * math.cos(t * math.pi / 8), 6.05 + .36 * math.sin(t * math.pi / 8)) for t in range(16)], (.42, .21, .01), .165)
+    ea.rect(ea.L - 9.5, ea.L - 5.5, 3.2, 5.6, (.27, .285, .30), .05); [ea.rect(ea.L - 9.5, ea.L - 5.5, 3.3 + k * .3, 3.36 + k * .3, (.18, .19, .20), .06) for k in range(8)]          # louvre
+    for f, s in ((ea, 12), (ea, 33), (we, 24), (we, 42)): f.rect(s, s + 1.1, .05, 2.3, DK, .05)
+    for x, y, w, z in ((349, -109, .6, 1.0), (355, -118, 1.3, .8), (343, -122, .5, .9), (338, -138, .5, .8)): h.block([(x - w, y - w), (x + w, y - w), (x + w, y + w), (x - w, y + w)], H, H + z, (.20, .21, .22))
+    b = no.p(35.6, 0, 1.4)[:2]; h.block([(b[0] - .3, b[1] - .3), (b[0] + .3, b[1] - .3), (b[0] + .3, b[1] + .3), (b[0] - .3, b[1] + .3)], 0, 1.05, (.20, .22, .22))          # litter bin
+    h.foot = foot; h.door = no.p(32, 0, 2)[:2]; h.pois = [('Restaurant Asia', 'mad', 'restaurant', h.door), ('Restaurant Asia', 'mad', 'restaurant', we.p(6, 0, 2)[:2]), ('H&M', 'butik', 'clothes', no.p(17.3, 0, 2)[:2])]; return h
+ASIA_SQ = [(Polygon([(371.2, -106.6), (337.4, -92.6), (315.5, -144.7), (308.5, -141.5), (323, -118), (334.4, -89), (337, -83), (374.5, -98.5)]), (126, 119, 110))]        # block paving in front and through the alley
+
+BUILD = {615808233: asia, 553474300: folketidende, 615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
 OFFGROUND = {372211979, 372211980, 372211981, 372211983, 405146700, 497282110}   # Kvickly's roof car park, its ramp and a footbridge: not at street level, so they are not drawn as roads through the shop
 _L = math.dist(S0, SW); _P = frame(S0, ((SW[0] - S0[0]) / _L, (SW[1] - S0[1]) / _L))
 FORECOURT = [Polygon([KV_RAMP(-9, -4), KV_RAMP(4, -3.4), KV_RAMP(4, 3.4), KV_RAMP(-9, 4)]), Polygon([(383, -349), (388, -372), (400, -362), (408, -343), (416, -349), (436, -318), (441, -321), (444, -316), (436, -300), (424, -306), (405, -330)]),
