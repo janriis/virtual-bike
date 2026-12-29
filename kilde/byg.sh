@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 python3 prep.py                 # midtbyen: huse, veje, træer
 python3 prep2.py                # facader, butikker, skilte
-python3 facade.py               # facade- og vinduesteksturer
+python3 facade.py atlas         # butiksvinduer (facader, overflader og træer ligger færdige i materialer/)
 python3 build.py                # 3D-model af midtbyen i Blender (bpy)
 python3 export_web.py
 python3 prep_by.py              # resten af byen

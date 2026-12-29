@@ -1,146 +1,133 @@
-# Facade tiles (cairo). RGBA: alpha = how much the drawn detail overrides the building's wall tint.
-# Styles: 0 pudset (plaster), 1 mursten (brick), 2 bindingsværk (half-timbered). Separate glass masks.
-import cairocffi as cairo, random
-random.seed(4)
-PXM=98.5   # ≈ pixels per metre (bay 2.6 m = 256 px)
-def mk(w,h,black=False):
-    s=cairo.ImageSurface(cairo.FORMAT_ARGB32,w,h); c=cairo.Context(s)
-    if black: c.set_source_rgb(0,0,0); c.paint()
-    return s,c
-def base(c,w,h,style):
-    if style in (1,2):   # brick courses: thin light mortar lines + faint per-brick variation
-        ch=6.6; row=0; y=0
-        while y<h:
-            x=-(row%2)*11
-            while x<w:
-                v=random.random(); c.set_source_rgba(0,0,0,0.10*v) if v>0.5 else c.set_source_rgba(1,0.9,0.8,0.10*(0.5-v)*2)
-                c.rectangle(x,y,22,ch); c.fill(); x+=22
-            c.set_source_rgba(0.80,0.78,0.72,0.42); c.rectangle(0,y+ch-1.1,w,1.1); c.fill()
-            x=-(row%2)*11
-            while x<w: c.rectangle(x,y,1.0,ch); x+=22
-            c.fill(); y+=ch; row+=1
-    elif style==0: # plaster: very faint mottling
-        for _ in range(int(w*h/900)):
-            c.set_source_rgba(0,0,0,random.uniform(0.004,0.018)); c.arc(random.uniform(0,w),random.uniform(0,h),random.uniform(6,26),0,7); c.fill()
-def timber(c,x,y,w,h):
-    c.set_source_rgba(0.045,0.04,0.035,1); c.rectangle(x,y,w,h); c.fill()
-def window(c,m,x,y,w,h,style,bars=(2,3)):
-    frame=(0.93,0.92,0.88) if style!=2 else (0.90,0.88,0.80)
-    if style==1:   # brick: flat arch / lintel band and sill in sandstone colour
-        c.set_source_rgba(0.80,0.74,0.62,1); c.rectangle(x-10,y-20,w+20,14); c.fill(); c.rectangle(x-12,y+h+5,w+24,9); c.fill()
-    elif style==0: # plaster: moulded surround
-        c.set_source_rgba(0.95,0.94,0.90,1); c.rectangle(x-13,y-15,w+26,h+30); c.fill()
-        c.set_source_rgba(0.70,0.68,0.64,1); c.rectangle(x-16,y+h+13,w+32,7); c.fill(); c.rectangle(x-16,y-21,w+32,7); c.fill()
-    c.set_source_rgba(*frame,1); c.rectangle(x-5,y-5,w+10,h+10); c.fill()
-    g=cairo.LinearGradient(0,y,0,y+h); g.add_color_stop_rgba(0,0.13,0.16,0.20,1); g.add_color_stop_rgba(1,0.05,0.06,0.08,1)
-    c.set_source(g); c.rectangle(x,y,w,h); c.fill()
-    # hint of curtains
-    c.set_source_rgba(0.85,0.83,0.78,0.35); c.rectangle(x,y,w*0.16,h); c.fill(); c.rectangle(x+w*0.84,y,w*0.16,h); c.fill()
-    m.set_source_rgb(1,1,1); m.rectangle(x,y,w,h); m.fill()
-    c.set_source_rgba(*frame,1); m.set_source_rgb(0,0,0)
-    for i in range(1,bars[0]):
-        for q in (c,m): q.rectangle(x+w*i/bars[0]-2.5,y,5,h); q.fill()
-    for j in range(1,bars[1]):
-        for q in (c,m): q.rectangle(x,y+h*j/bars[1]-1.8,w,3.6); q.fill()
-def frame2(c,w,h,bays,wy0,wy1):     # half-timbering for `bays` bays
-    bw=w/bays
-    timber(c,0,0,w,13); timber(c,0,h-13,w,13); timber(c,0,wy1+16,w,10)
-    for b in range(bays):
-        x0=b*bw
-        timber(c,x0-6,0,12,h); timber(c,x0+bw-6,0,12,h); timber(c,x0+bw*0.25-5,0,10,h); timber(c,x0+bw*0.75-5,0,10,h)
-        if b%2==0:
-            c.set_source_rgba(0.045,0.04,0.035,1); c.set_line_width(10); c.move_to(x0+6,h-13); c.line_to(x0+bw*0.25-5,wy1+26); c.stroke()
-# ---------- upper floor tiles (1 bay)
-W,H=256,288
-gs,gm=mk(W,H,True); gs3,gm3=mk(W,H,True)
-def modern(c,m,x,y,w,h):
-    c.set_source_rgba(0.16,0.17,0.19,1); c.rectangle(x-4,y-4,w+8,h+8); c.fill()
-    g=cairo.LinearGradient(0,y,0,y+h); g.add_color_stop_rgba(0,0.22,0.27,0.33,1); g.add_color_stop_rgba(1,0.09,0.11,0.14,1)
-    c.set_source(g); c.rectangle(x,y,w,h); c.fill(); m.set_source_rgb(1,1,1); m.rectangle(x,y,w,h); m.fill()
-    c.set_source_rgba(0.85,0.86,0.86,1); m.set_source_rgb(0,0,0)
-    for q in (c,m): q.rectangle(x+w/2-2,y,4,h); q.fill(); q.rectangle(x,y+h*0.3-1.5,w,3); q.fill()
-for st in (0,1,2,3):
-    s,c=mk(W,H); ms,m=(gs,gm) if st==0 else mk(W,H,True)
-    base(c,W,H,st)
-    if st==3:
-        modern(c,gm3,W*0.10,H*0.20,W*0.80,H*0.52); c.set_source_rgba(0,0,0,0.10); c.rectangle(0,0,W,3); c.fill(); c.rectangle(0,0,2,H); c.fill()
-    elif st==2: frame2(c,W,H,1,H*0.24,H*0.70); window(c,m,W*0.27+5,H*0.24,W*0.46-10,H*0.46,st,bars=(2,2))
-    else:
-        window(c,m,W*0.29,H*0.22,W*0.42,H*0.50,st)
-        if st==0: c.set_source_rgba(0.93,0.92,0.88,1); c.rectangle(0,0,W,9); c.fill(); c.set_source_rgba(0.6,0.58,0.55,1); c.rectangle(0,9,W,2); c.fill()
-        else: c.set_source_rgba(0.30,0.11,0.07,0.9); c.rectangle(0,0,W,6.6); c.fill()      # soldier course band
-    s.write_to_png(f'tex_upper_{st}.png')
-gs.write_to_png('tex_upper_glass.png'); gs3.write_to_png('tex_upper_glass_3.png')
-# ---------- ground floor, residential (4 bays: window, door, window, window)
-W,H=1024,336
-gs,gm=mk(W,H,True); gr3,gmr3=mk(W,H,True)
-for st in (0,1,2,3):
-    s,c=mk(W,H); ms,m=(gs,gm) if st==0 else mk(W,H,True)
-    base(c,W,H,st)
-    if st==2: frame2(c,W,H,4,80,210)
-    c.set_source_rgba(0.20,0.19,0.18,1) if st!=2 else c.set_source_rgba(0.10,0.09,0.08,1); c.rectangle(0,H-44,W,44); c.fill()     # plinth
-    for b in (0,2,3):
-        x0=b*256
-        if st==3: modern(c,gmr3,x0+256*0.10,70,256*0.80,170); continue
-        if st==2: window(c,m,x0+256*0.27+5,84,256*0.46-10,124,st,bars=(2,2))
-        else: window(c,m,x0+256*0.29,78,256*0.42,150,st)
-    x0=256; dw=104; dx=x0+128-dw/2                                   # door bay
-    if st==3: m=gmr3
-    if st in (0,1): c.set_source_rgba(0.93,0.92,0.88,1); c.rectangle(dx-12,54,dw+24,H-54-18); c.fill()
-    elif st==3: c.set_source_rgba(0.16,0.17,0.19,1); c.rectangle(dx-8,58,dw+16,H-58-18); c.fill()
-    else: timber(c,dx-11,60,dw+22,H-60-13)
-    col=[(0.10,0.22,0.17),(0.16,0.10,0.07),(0.30,0.16,0.08),(0.10,0.11,0.13)][st]
-    c.set_source_rgba(*col,1); c.rectangle(dx,66,dw,H-66-18); c.fill()
-    c.set_source_rgba(0,0,0,0.25); c.set_line_width(3)
-    for (px,py,pw,ph) in ((dx+12,150,dw-24,64),(dx+12,226,dw-24,70)): c.rectangle(px,py,pw,ph); c.stroke()
-    c.set_source_rgba(0.07,0.09,0.11,1); c.rectangle(dx+12,78,dw-24,56); c.fill(); m.set_source_rgb(1,1,1); m.rectangle(dx+12,78,dw-24,56); m.fill()
-    c.set_source_rgba(0.55,0.53,0.50,1); c.rectangle(dx-22,H-18,dw+44,18); c.fill()   # step
-    if st==0: c.set_source_rgba(0.93,0.92,0.88,1); c.rectangle(0,0,W,9); c.fill()
-    s.write_to_png(f'tex_ground_res_{st}.png')
-gs.write_to_png('tex_ground_res_glass.png'); gr3.write_to_png('tex_ground_res_glass_3.png')
-# ---------- ground floor, shop front (4 bays ≈ 10.4 m): two display windows + recessed glass door
-s,c=mk(W,H); ms,m=mk(W,H,True)
-c.set_source_rgba(0.13,0.14,0.15,1); c.rectangle(0,18,W,H-18); c.fill()                # dark shopfront surround
-c.set_source_rgba(0.20,0.21,0.22,1); c.rectangle(0,18,W,50); c.fill()                  # fascia (real name signs are mounted here)
-c.set_source_rgba(0.24,0.23,0.22,1); c.rectangle(0,H-30,W,30); c.fill()                # stall riser
-def display(x,w):
-    y,h=82,H-82-34
-    g=cairo.LinearGradient(0,y,0,y+h); g.add_color_stop_rgba(0,0.46,0.38,0.26,1); g.add_color_stop_rgba(0.55,0.30,0.25,0.18,1); g.add_color_stop_rgba(1,0.16,0.14,0.11,1)
-    c.set_source(g); c.rectangle(x,y,w,h); c.fill()
-    for k in range(3):                                                # ceiling spots
-        gx=x+w*(k+0.5)/3; rg=cairo.RadialGradient(gx,y+8,2,gx,y+8,46); rg.add_color_stop_rgba(0,1,0.92,0.75,0.9); rg.add_color_stop_rgba(1,1,0.9,0.7,0)
-        c.set_source(rg); c.rectangle(x,y,w,70); c.fill()
-    n=random.randint(4,7)                                             # display goods / mannequin-ish shapes
-    for k in range(n):
-        gx=x+14+k*(w-28)/n; gw=(w-40)/n; gh=random.uniform(40,120)
-        v=random.uniform(.25,.6); c.set_source_rgba(v+random.uniform(-.06,.12),v+random.uniform(-.06,.06),v+random.uniform(-.1,.04),1); c.rectangle(gx,y+h-gh,gw,gh); c.fill()
-    c.set_source_rgba(0.10,0.10,0.10,1); c.rectangle(x,y+h-12,w,12); c.fill()
-    m.set_source_rgb(1,1,1); m.rectangle(x,y,w,h); m.fill()
-    c.set_source_rgba(0.08,0.08,0.09,1); c.rectangle(x+w/2-3,y,6,h); c.fill(); m.set_source_rgb(0,0,0); m.rectangle(x+w/2-3,y,6,h); m.fill()
-display(34,372); display(618,372)
-c.set_source_rgba(0.07,0.07,0.08,1); c.rectangle(440,74,144,H-74); c.fill()
-g=cairo.LinearGradient(0,82,0,H); g.add_color_stop_rgba(0,0.36,0.30,0.21,1); g.add_color_stop_rgba(1,0.14,0.12,0.10,1)
-c.set_source(g); c.rectangle(462,88,100,H-88-14); c.fill(); m.set_source_rgb(1,1,1); m.rectangle(462,88,100,H-88-14); m.fill()
-c.set_source_rgba(0.75,0.75,0.72,1); c.rectangle(548,200,5,34); c.fill()
-c.set_source_rgba(0.80,0.78,0.74,1); c.rectangle(0,0,W,18); c.fill()                   # cornice above the shop
-s.write_to_png('tex_ground_shop.png'); ms.write_to_png('tex_ground_shop_glass.png')
-
-# ---------- shop fronts with photo displays (AI-generated interiors, one per shop type) -> one atlas, row k = kind k
+# Facader modelleret i Blender: vinduer med dybde, karme, sprosser, sålbænke, døre og butiksfronter.
+# Hver stil giver materialer/<felt>_<stil>.webp (farve; alfa = hvor detaljen dækker murens egen farve)
+# og _n.webp (R,G = normal, B = skygge i hjørner, A = 128 mur/karme, 255 glas).
+# Tager ca. 5 minutter og skal kun køres igen, når en facade ændres. byg.sh kører kun 'facade.py atlas' (butiksvinduernes fotos).
+# Stil: 0 pudset, 1 mursten, 2 bindingsværk, 3 moderne. Et felt er 2,6 m bredt.
+import os, sys, json, numpy as np
 from PIL import Image, ImageEnhance, ImageOps
-import os
-import json
-KINDS=json.load(open('scene.json'))['disp']
-base_im=Image.open('tex_ground_shop.png').convert('RGB')
-atlas=Image.new('RGB',(1024,336*len(KINDS)))
-for k,name in enumerate(KINDS):
-    im=base_im.copy(); p=f'shopphotos/{name}.jpg'
-    if k and os.path.exists(p):
-        ph=Image.open(p).convert('RGB')
-        for j,(x,w) in enumerate(((34,372),(618,372))):
-            y,h=82,336-82-34
-            t=ImageOps.fit(ph if j==0 else ImageOps.mirror(ph),(w,h),Image.LANCZOS,centering=(0.5,0.55))
-            t=ImageEnhance.Brightness(t).enhance(0.88); im.paste(t,(x,y))
-            im.paste((20,20,22),(x+w//2-3,y,x+w//2+3,y+h))                      # mullion
-        d=ImageOps.fit(ph,(100,336-88-14),Image.LANCZOS,centering=(0.5,0.5)); im.paste(ImageEnhance.Brightness(d).enhance(0.6),(462,88))
-    atlas.paste(im,(0,336*(len(KINDS)-1-k)))
-atlas.save('tex_shop_atlas.jpg',quality=88)
+from bl import *
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+WHITE, CREAM, SAND, WOOD, ZINC, DARK = (.72, .71, .67), (.66, .64, .58), (.52, .46, .36), (.018, .015, .012), (.30, .31, .32), (.022, .024, .028)
+GL = (1, 1); D = (1, 0); W0 = (0, 0)
+def wall(g, w, h, holes, z=0.0, col=(.5, .5, .5), mask=W0):
+    """Mur med huller: opdeles i felter efter hullernes kanter."""
+    xs = sorted({0, w, *[v for q in holes for v in (q[0], q[2])]}); ys = sorted({0, h, *[v for q in holes for v in (q[1], q[3])]}); xs[0], xs[-1] = -.5, w + .5; ys[0], ys[-1] = -.5, h + .5
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            if not any(q[0] < mx < q[2] and q[1] < my < q[3] for q in holes): g.quad(x0, y0, x1, y1, z, col, mask)
+def reveal(g, x0, y0, x1, y1, d, col=(.4, .39, .37)):
+    for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))): g.add([(*a, 0), (*b, 0), (*b, -d), (*a, -d)], [(0, 1, 2, 3)], col, D)
+def pane(g, x0, y0, x1, y1, z, curt=True):
+    n = 10                                                                    # mørkt rum med lidt lys nederst, gardiner i siderne
+    for k in range(n): t = k / n; c = .030 - .020 * t; g.quad(x0, y0 + (y1 - y0) * t, x1, y0 + (y1 - y0) * (t + 1 / n), z, (c, c * 1.02, c * 1.08), GL)
+    if curt:
+        for s in (0, 1):
+            w = (x1 - x0) * .17
+            for k in range(9): a = x0 + w * k / 9 if s == 0 else x1 - w * (k + 1) / 9; v = .20 + .09 * np.sin(k * 2.3 + s); g.quad(a, y0, a + w / 9, y1, z + .001, (v, v * .97, v * .9), GL)
+def sash(g, x0, y0, x1, y1, bars, z=-.09, col=WHITE, fr=.055, bar=.024, curt=True, cas=2):
+    """Karm + rammer (cas = antal fag) + sprosser foran ruden."""
+    pane(g, x0, y0, x1, y1, z - .035, curt)
+    B = lambda a, b, c, d, zz, bv=.006: g.box(a, b, z - .06, c, d, zz, col, D, bv)
+    B(x0, y0, x0 + fr, y1, z + .02); B(x1 - fr, y0, x1, y1, z + .02); B(x0, y0, x1, y0 + fr, z + .02); B(x0, y1 - fr, x1, y1, z + .02)
+    for k in range(1, cas): m = x0 + (x1 - x0) * k / cas; B(m - .038, y0 + fr, m + .038, y1 - fr, z + .025)
+    for c in range(cas):
+        a = x0 + (x1 - x0) * c / cas + (.038 if c else fr); b = x0 + (x1 - x0) * (c + 1) / cas - (.038 if c < cas - 1 else fr); q = .030
+        B(a + .006, y0 + fr + .006, a + q, y1 - fr - .006, z + .008); B(b - q, y0 + fr + .006, b - .006, y1 - fr - .006, z + .008); B(a, y0 + fr + .006, b, y0 + fr + q, z + .008); B(a, y1 - fr - q, b, y1 - fr - .006, z + .008)
+        for k in range(1, bars[1]): y = y0 + (y1 - y0) * k / bars[1]; B(a, y - bar / 2, b, y + bar / 2, z + .004, .008)
+        for k in range(1, bars[0] // cas): x = a + (b - a) * k / (bars[0] // cas); B(x - bar / 2, y0 + fr, x + bar / 2, y1 - fr, z + .004, .008)
+def window(g, H, x, ytop, w, h, st, bars=(2, 3)):
+    x0, x1, y1, y0 = x, x + w, H - ytop, H - ytop - h; H_ = (x0, y0, x1, y1)
+    reveal(g, x0, y0, x1, y1, .16, (.42, .41, .38) if st != 1 else (.30, .15, .10)); sash(g, x0, y0, x1, y1, bars, col=WHITE if st != 2 else CREAM)
+    if st == 1:                                                               # murstik og sålbænk
+        n = 15; tw = w + .20
+        for k in range(n): v = .9 + .25 * ((k * 7919) % 5) / 5; g.box(x0 - .10 + tw * k / n + .005, y1 + .012, -.02, x0 - .10 + tw * (k + 1) / n - .005, y1 + .235, .012, (.30 * v, .125 * v, .08 * v), D, .004)
+        g.box(x0 - .10, y1 + .008, -.02, x1 + .10, y1 + .239, .003, (.42, .39, .33), D); g.box(x0 - .09, y0 - .085, -.1, x1 + .09, y0, .055, SAND, D, .012)
+    elif st == 0:                                                             # profileret indfatning, gesims og sålbænk
+        for a, b, c, d in ((x0 - .13, y0, x0, y1 + .13), (x1, y0, x1 + .13, y1 + .13), (x0 - .13, y1, x1 + .13, y1 + .13)): g.box(a, b, -.01, c, d, .028, WHITE, D, .010); 
+        g.box(x0 - .16, y1 + .13, -.01, x1 + .16, y1 + .20, .075, WHITE, D, .02); g.box(x0 - .16, y0 - .08, -.10, x1 + .16, y0, .075, (.60, .59, .56), D, .016)
+    else: 
+        for a, b, c, d in ((x0 - .05, y0 - .04, x0, y1 + .05), (x1, y0 - .04, x1 + .05, y1 + .05), (x0 - .05, y1, x1 + .05, y1 + .05), (x0 - .07, y0 - .06, x1 + .07, y0)): g.box(a, b, -.05, c, d, .03, CREAM, D, .008)
+    return H_
+def modern(g, H, x, ytop, w, h):
+    x0, x1, y1, y0 = x, x + w, H - ytop, H - ytop - h; reveal(g, x0, y0, x1, y1, .2, (.10, .10, .11)); z = -.12; pane(g, x0, y0, x1, y1, z - .03, False)
+    B = lambda a, b, c, d: g.box(a, b, z - .05, c, d, z + .02, (.30, .31, .32), D, .005)
+    B(x0, y0, x0 + .05, y1); B(x1 - .05, y0, x1, y1); B(x0, y0, x1, y0 + .05); B(x0, y1 - .05, x1, y1); B((x0 + x1) / 2 - .03, y0, (x0 + x1) / 2 + .03, y1); B(x0, y1 - h * .3 - .02, x1, y1 - h * .3 + .02); g.box(x0 - .04, y0 - .04, -.1, x1 + .04, y0, .05, ZINC, D, .008); return x0, y0, x1, y1
+def beam(g, x0, y0, x1, y1): g.box(x0, y0, -.03, x1, y1, .014, tuple(np.array(WOOD) * 1.5), D, .008)
+def timber(g, w, H, bays, wt, wb):                                            # bindingsværk; wt/wb = vinduets top og bund fra oven
+    bw = w / bays; beam(g, -.2, H - .14, w + .2, H + .2); beam(g, -.2, -.2, w + .2, .13); beam(g, -.2, H - wb - .26, w + .2, H - wb - .16)
+    for b in range(bays + 1):
+        beam(g, b * bw - .065, .13, b * bw + .065, H - .14)
+        if b < bays:
+            for q in (.25, .75): beam(g, (b + q) * bw - .05, .13, (b + q) * bw + .05, H - .14)
+            if b % 2 == 0: a, c = np.array((b * bw + .07, .13)), np.array(((b + .25) * bw - .05, H - wb - .26)); t = c - a; t = t / np.hypot(*t); p = np.array((-t[1], t[0])) * .05; g.add([(*(a - p), .010), (*(a + p), .010), (*(c + p), .010), (*(c - p), .010)], [(3, 2, 1, 0)], tuple(np.array(WOOD) * 1.5), D)
+def door(g, H, st):
+    xc = 2.6 * 1.5; x0, x1, y0, y1 = xc - .53, xc + .53, .18, H - .66; z = -.10
+    col = [(.012, .042, .030), (.028, .013, .008), (.085, .030, .010), (.014, .016, .020)][st]; fr = [WHITE, WHITE, tuple(np.array(WOOD) * 1.5), DARK][st]
+    reveal(g, x0, y0, x1, y1, .16); 
+    for a, b, c, d in ((x0 - .12, 0.1, x0, y1 + .12), (x1, .1, x1 + .12, y1 + .12), (x0 - .12, y1, x1 + .12, y1 + .12)): g.box(a, b, -.01, c, d, .035, fr, D, .012)
+    if st == 0: g.box(x0 - .18, y1 + .12, -.01, x1 + .18, y1 + .20, .10, fr, D, .02)
+    g.box(x0, y0, z - .06, x1, y1, z, col, D); top = y1 - .52
+    pane(g, x0 + .07, top + .05, x1 - .07, y1 - .06, z + .001, False); g.box(x0, top - .04, z - .02, x1, top + .04, z + .05, fr, D, .01)             # overvindue og tværpost
+    for a, b in ((y0 + .12, y0 + .86), (y0 + .98, top - .14)):
+        for s in (0, 1):
+            p0 = x0 + .10 + s * .46; p1 = p0 + .40; g.box(p0, a, z - .02, p1, b, z + .012, tuple(np.array(col) * 1.25), D, .012); g.box(p0 + .05, a + .05, z - .02, p1 - .05, b - .05, z + .026, col, D, .014)
+    g.box(x1 - .13, y0 + .90, z, x1 - .09, y0 + 1.06, z + .05, (.55, .42, .16), D, .01); g.box(x0 - .22, 0, -.05, x1 + .22, y0, .12, (.34, .33, .31), D, .02); return x0, y0, x1, y1
+def save(r, name):
+    c, m = r['col'], r['msk'][..., :2]; a = np.clip(m[..., 0], 0, 1); rgb = c[..., :3] / np.maximum(a, .02)[..., None]
+    # murens grå skal ikke smitte af på kanterne
+    rgb = np.where(a[..., None] > .02, (c[..., :3] - .5 * (1 - a)[..., None]) / np.maximum(a, .02)[..., None], .3); rgb = np.clip(rgb, 0, 1)
+    s = np.where(rgb <= .0031308, rgb * 12.92, 1.055 * np.maximum(rgb, 1e-6) ** (1 / 2.4) - .055); u8 = lambda A: (np.clip(A[::-1], 0, 1) * 255 + .5).astype(np.uint8)
+    Image.fromarray(u8(np.concatenate([s, a[..., None]], -1))).save(f'materialer/{name}.webp', lossless=True, method=6, exact=True); n = r['nrm']; Image.fromarray(u8(np.concatenate([n[..., :2], r['ao'][..., :1], (.5 + .5 * np.clip(m[..., 1:2], 0, 1))], -1))).save(f'materialer/{name}_n.webp', quality=82, method=6, exact=True)
+    return s, m, n, r['ao'][..., 0]
+def render(g, w, h, px, py): reset(); return shoot([g.obj()], 0, 0, w, h, px, py, modes=('col', 'msk', 'nrm', 'ao'), spp=16, ao=.35, ao_spp=32)
+def upper(st):
+    w, h = 2.6, 2.92; g = Geo()
+    if st == 3: q = modern(g, h, .26, h * .2, 2.08, h * .52); g.box(-.1, h - .02, -.02, w + .1, h + .1, .001, (.25, .25, .25), D)
+    elif st == 2: q = window(g, h, 2.6 * .27 + .05, h * .24, 2.6 * .46 - .10, h * .46, 2, (2, 2)); timber(g, w, h, 1, h * .24, h * .70)
+    else:
+        q = window(g, h, 2.6 * .29, h * .22, 2.6 * .42, h * .5, st)
+        if st == 0: g.box(-.2, h - .09, -.02, w + .2, h + .2, .05, WHITE, D, .02); g.box(-.2, h - .13, -.02, w + .2, h - .09, .025, (.6, .59, .56), D, .01)
+        else: [g.box(k * .0867 + .005, h - .11, -.02, (k + 1) * .0867 - .005, h + .1, .014, (.27 * (1 + .1 * (k % 3)), .11, .07), D, .004) for k in range(30)]
+    wall(g, w, h, [q]); save(render(g, w, h, 512, 576), f'upper_{st}')
+def ground(st):
+    w, h = 10.4, 3.41; g = Geo(); Q = []
+    for b in (0, 2, 3):
+        x = b * 2.6
+        if st == 3: Q.append(modern(g, h, x + .26, .71, 2.08, 1.73))
+        elif st == 2: Q.append(window(g, h, x + 2.6 * .27 + .05, .85, 2.6 * .46 - .1, 1.26, 2, (2, 2)))
+        else: Q.append(window(g, h, x + 2.6 * .29, .79, 2.6 * .42, 1.52, st))
+    Q.append(door(g, h, st))
+    if st == 2: timber(g, w, h, 4, .81, 2.13)
+    for a, b in ((-.2, 3.9 - .77), (3.9 + .77, w + .2)): g.box(a, -.1, -.05, b, .44, .035, (.085, .08, .075) if st != 2 else (.03, .028, .025), D, .015)
+    if st == 0: g.box(-.2, h - .09, -.02, w + .2, h + .2, .05, WHITE, D, .02)
+    wall(g, w, h, Q); save(render(g, w, h, 2048, 672), f'ground_res_{st}')
+def shop():
+    """Butiksfront: pilastre, gesims, skiltebånd, brystning, to udstillingsvinduer og en tilbagetrukket glasdør. Ruderne får fotos bagefter."""
+    w, h = 10.4, 3.41; k = 98.46; g = Geo(); F, F2 = (.030, .034, .040), (.052, .056, .063); Q = [(34 / k, 34 / k, 406 / k, (336 - 82) / k), (618 / k, 34 / k, 990 / k, (336 - 82) / k), (440 / k, 0, 584 / k, (336 - 76) / k)]
+    for x0, y0, x1, y1 in Q[:2]:
+        reveal(g, x0, y0, x1, y1, .10, F); g.quad(x0, y0, x1, y1, -.09, (.3, .3, .3), GL); m = (x0 + x1) / 2
+        for a, b, c, d in ((x0, y0, x0 + .05, y1), (x1 - .05, y0, x1, y1), (x0, y0, x1, y0 + .06), (x0, y1 - .05, x1, y1), (m - .03, y0, m + .03, y1)): g.box(a, b, -.12, c, d, -.04, F2, D, .008)
+        g.box(x0 - .02, .0, -.02, x1 + .02, y0 - .04, .02, F2, D, .012); g.box(x0 - .04, y0 - .05, -.05, x1 + .04, y0, .06, F2, D, .012)
+    x0, y0, x1, y1 = Q[2]; reveal(g, x0, y0, x1, y1, .45, F); g.quad(x0, y0, x1, y1, -.45, F, D); a, b, c, d = 462 / k, 14 / k, 562 / k, (336 - 88) / k; g.quad(a, b, c, d, -.40, (.2, .2, .2), GL)
+    for p in ((a - .07, b - .1, a, d + .07), (c, b - .1, c + .07, d + .07), (a, d, c, d + .07), (a, b - .12, c, b + .04)): g.box(p[0], p[1], -.45, p[2], p[3], -.36, F2, D, .008)
+    g.box(548 / k, 1.0, -.36, 554 / k, 1.5, -.31, (.6, .6, .57), D, .01); g.box(x0, -.1, -.45, x1, .05, -.01, (.30, .29, .27), D)
+    for x in (.12, 422 / k, 602 / k, w - .12): g.box(x - .10, .02, -.02, x + .10, (336 - 72) / k, .045, F2, D, .014); g.box(x - .13, 0, -.02, x + .13, .22, .07, F2, D, .012)
+    g.box(-.2, (336 - 70) / k, -.02, w + .2, (336 - 18) / k, .06, F, D, .012); g.box(-.2, (336 - 18) / k, -.02, w + .2, h + .2, .16, CREAM, D, .03); g.box(-.2, (336 - 24) / k, -.02, w + .2, (336 - 18) / k, .11, CREAM, D, .02)
+    wall(g, w, h, Q, col=F, mask=D); return save(render(g, w, h, 1536, 504), 'ground_shop')
+def atlas():
+    KINDS = json.load(open('scene.json'))['disp']; base = Image.open('materialer/ground_shop.webp').convert('RGB'); n = Image.open('materialer/ground_shop_n.webp'); gl = n.split()[3].point(lambda v: max(0, min(255, (v - 128) * 2))); z = 1.25; base = base.resize((1280, 420), Image.LANCZOS); gl = gl.resize((1280, 420), Image.LANCZOS); out = Image.new('RGB', (1280, 420 * len(KINDS)))            # højst 8192 punkter høj
+    for k, name in enumerate(KINDS):
+        p = f'shopphotos/{name}.jpg'; ph = Image.open(p if k and os.path.exists(p) else 'shopphotos/neutral.jpg').convert('RGB'); lay = Image.new('RGB', base.size)
+        for j, x in enumerate((34, 618)): lay.paste(ImageEnhance.Brightness(ImageOps.fit(ph if j == 0 else ImageOps.mirror(ph), (465, 275), Image.LANCZOS, centering=(.5, .55))).enhance(.92), (int(x * z), int(82 * z)))
+        lay.paste(ImageEnhance.Brightness(ImageOps.fit(ph, (126, 294), Image.LANCZOS)).enhance(.6), (int(462 * z), int(88 * z)))
+        out.paste(Image.composite(lay, base, gl), (0, 420 * (len(KINDS) - 1 - k)))
+    out.save('tex_shop_atlas.webp', quality=82, method=6)
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a: {'upper': lambda: [upper(s) for s in range(4)], 'ground': lambda: ground(int(a[1])), 'shop': lambda: (shop(), atlas()), 'atlas': atlas}[a[0]]()
+    else:
+        import subprocess; jobs = [['upper'], *[['ground', str(s)] for s in range(4)], ['shop']]                 # to ad gangen
+        for i in range(0, len(jobs), 2):
+            for p in [subprocess.Popen([sys.executable, __file__, *j], stdout=subprocess.DEVNULL) for j in jobs[i:i + 2]]:
+                if p.wait(): sys.exit('facade.py fejlede')
