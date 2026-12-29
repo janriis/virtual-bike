@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+.DS_Store
+/kilde/out/*
+!/kilde/out/.gitkeep
+/kilde/scene.json
+/kilde/town.json
+/kilde/net.json
+/kilde/web_mesh.json
+/kilde/torvet.blend
+/kilde/tex_*
+/kilde/web/bundle.js

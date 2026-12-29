@@ -1,0 +1,3131 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-29T07:38:07Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  ,
+    "note": "Served by backend: Overpass8"},
+  "elements": [
+
+{
+  "type": "node",
+  "id": 29813309,
+  "lat": 54.7820627,
+  "lon": 11.8667184,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "F24",
+    "brand:wikidata": "Q12310853",
+    "name": "F24"
+  }
+},
+{
+  "type": "node",
+  "id": 247135642,
+  "lat": 54.7811200,
+  "lon": 11.8671500,
+  "tags": {
+    "amenity": "fuel",
+    "branch": "Nykøbing Falster",
+    "brand": "Ingo",
+    "brand:wikidata": "Q17048617",
+    "name": "Ingo",
+    "source": "ingo.se"
+  }
+},
+{
+  "type": "node",
+  "id": 249492665,
+  "lat": 54.7616436,
+  "lon": 11.8696702,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Uno-X",
+    "brand:wikidata": "Q3362746",
+    "name": "Uno-X"
+  }
+},
+{
+  "type": "node",
+  "id": 611353589,
+  "lat": 54.7681704,
+  "lon": 11.8545538,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Ingo",
+    "brand:wikidata": "Q17048617",
+    "name": "Ingo Sundby",
+    "operator": "Circle K",
+    "self_service": "yes",
+    "source": "www.statoil.dk, with permission"
+  }
+},
+{
+  "type": "node",
+  "id": 686686126,
+  "lat": 54.7716900,
+  "lon": 11.8665261,
+  "tags": {
+    "alt_name": "Svane Apotek",
+    "amenity": "pharmacy",
+    "fvst:navnelbnr": "88272",
+    "healthcare": "pharmacy",
+    "name": "Svane Apoteket Nykøbing",
+    "ref:DK:cvr": "31194946",
+    "ref:DK:cvr:pnummer": "1014176086"
+  }
+},
+{
+  "type": "node",
+  "id": 686686531,
+  "lat": 54.7672918,
+  "lon": 11.8671739,
+  "tags": {
+    "alt_name": "Løve Apotek Nykøbing F.",
+    "amenity": "pharmacy",
+    "fvst:navnelbnr": "554993",
+    "healthcare": "pharmacy",
+    "name": "Nykøbing F Løve Apotek",
+    "opening_hours": "Mo-Fr 09:00-17:00; Sa 09:00-13:30",
+    "ref:DK:cvr": "34782091",
+    "ref:DK:cvr:pnummer": "1018357115"
+  }
+},
+{
+  "type": "node",
+  "id": 686687405,
+  "lat": 54.7548306,
+  "lon": 11.8901980,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "Østerbro Apotekudsalg"
+  }
+},
+{
+  "type": "node",
+  "id": 686702258,
+  "lat": 54.7671928,
+  "lon": 11.8681304,
+  "tags": {
+    "amenity": "theatre",
+    "check_date": "2026-08-04",
+    "name": "Nykøbing F Teater",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 686702451,
+  "lat": 54.7644701,
+  "lon": 11.8724011,
+  "tags": {
+    "alt_name": "Kulturforsyningen",
+    "amenity": "theatre",
+    "name": "Teatret Masken",
+    "phone": "+45 54732732",
+    "website": "https://www.masken.dk/",
+    "wikidata": "Q19562392",
+    "wikipedia": "da:Masken (teater)"
+  }
+},
+{
+  "type": "node",
+  "id": 686703473,
+  "lat": 54.7745290,
+  "lon": 11.8669080,
+  "tags": {
+    "alt_name": "Slap A Bodega",
+    "amenity": "bar",
+    "fvst:navnelbnr": "84160",
+    "name": "SLAP A",
+    "ref:DK:cvr": "13866775",
+    "ref:DK:cvr:pnummer": "1000638823",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 686703747,
+  "lat": 54.7717859,
+  "lon": 11.8652695,
+  "tags": {
+    "alt_name": "Nordisk Film Biografer Nykøbing",
+    "amenity": "cinema",
+    "branch": "Nykøbing Falster",
+    "fvst:navnelbnr": "539994",
+    "name": "Nordisk Film Biografer",
+    "opening_hours": "Mo-Fr 15:00-22:00; Sa-Su 13:00-22:00",
+    "ref:DK:cvr": "28344910",
+    "ref:DK:cvr:pnummer": "1018771205",
+    "website": "https://www.nfbio.dk/biografer/nykobing-falster",
+    "wheelchair": "yes",
+    "wikidata": "Q17341813",
+    "wikimedia_commons": "File:Nordisk Film Biografer Nykøbing.jpg",
+    "wikipedia": "da:Nordisk Film Biografer Nykøbing"
+  }
+},
+{
+  "type": "node",
+  "id": 1168448563,
+  "lat": 54.7657275,
+  "lon": 11.8710568,
+  "tags": {
+    "name": "Vulkan Cykler",
+    "phone": "+45 54851306",
+    "shop": "bicycle",
+    "source": "Danske Cykelhandlere"
+  }
+},
+{
+  "type": "node",
+  "id": 1186347650,
+  "lat": 54.7698916,
+  "lon": 11.8700597,
+  "tags": {
+    "amenity": "library",
+    "name": "Nykøbing Falster Bibliotek"
+  }
+},
+{
+  "type": "node",
+  "id": 1435369401,
+  "lat": 54.7782948,
+  "lon": 11.8666752,
+  "tags": {
+    "name": "Cyklebørsen",
+    "phone": "+45 54854835",
+    "shop": "bicycle",
+    "source": "Danske Cykelhandlere"
+  }
+},
+{
+  "type": "node",
+  "id": 1699941552,
+  "lat": 54.7666265,
+  "lon": 11.8824020,
+  "tags": {
+    "amenity": "fuel",
+    "branch": "Nykøbing Falster",
+    "brand": "Q8",
+    "brand:wikidata": "Q4119207",
+    "fvst:navnelbnr": "88372",
+    "name": "Q8",
+    "ref:DK:cvr": "61082913"
+  }
+},
+{
+  "type": "node",
+  "id": 1699941553,
+  "lat": 54.7667819,
+  "lon": 11.8818144,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "OK",
+    "brand:wikidata": "Q12329785",
+    "name": "OK"
+  }
+},
+{
+  "type": "node",
+  "id": 1709319477,
+  "lat": 54.7597150,
+  "lon": 11.8513422,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Harald Nyborg",
+    "brand:wikidata": "Q12315668",
+    "fvst:navnelbnr": "555653",
+    "name": "Harald Nyborg",
+    "opening_hours": "09:00-19:00; Sa,Su,PH 09:00-17:00; Dec 24 off; Dec 25 off; Jan 1 off; Dec 31 09:00-15:00",
+    "operator": "Harald Nyborg",
+    "ref:DK:cvr": "37783315",
+    "shop": "doityourself"
+  }
+},
+{
+  "type": "node",
+  "id": 1711750925,
+  "lat": 54.7599639,
+  "lon": 11.8551536,
+  "tags": {
+    "brand": "Elgiganten",
+    "brand:wikidata": "Q17050121",
+    "fvst:navnelbnr": "88539",
+    "name": "Elgiganten",
+    "operator": "Elgiganten",
+    "ref:DK:cvr": "17237977",
+    "ref:DK:cvr:pnummer": "1010026055",
+    "shop": "electronics"
+  }
+},
+{
+  "type": "node",
+  "id": 1718551066,
+  "lat": 54.7823698,
+  "lon": 11.8830556,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Stark",
+    "brand:wikidata": "Q16324560",
+    "name": "Stark",
+    "operator": "Stark",
+    "shop": "doityourself"
+  }
+},
+{
+  "type": "node",
+  "id": 2950843628,
+  "lat": 54.7750284,
+  "lon": 11.8412131,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "medieval",
+    "fvst:navnelbnr": "993276",
+    "name": "Gæstgiveriet Den Gyldne Svane",
+    "note": "Inside the Medieval Center",
+    "opening_hours": "May-Sep 11:00-16:00; week 42 Mo-Fr 11:00-16:00",
+    "phone": "+45 54861934",
+    "ref:DK:cvr": "15939133",
+    "ref:DK:cvr:pnummer": "1003305867",
+    "website": "https://www.dengyldnesvane.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 3025084742,
+  "lat": 54.7676378,
+  "lon": 11.8708213,
+  "tags": {
+    "name": "Jobcenter Guldborgsund",
+    "office": "employment_agency",
+    "operator": "Guldborgsund Kommune",
+    "website": "https://info.jobnet.dk/mit+jobcenter/sj%C3%A6lland+og+hovedstaden/sj%C3%A6lland/guldborgsund"
+  }
+},
+{
+  "type": "node",
+  "id": 3051509874,
+  "lat": 54.7678717,
+  "lon": 11.8665899,
+  "tags": {
+    "amenity": "bank",
+    "branch": "Nykøbing Falster",
+    "brand": "Nordea",
+    "brand:wikidata": "Q1123823",
+    "name": "Nordea"
+  }
+},
+{
+  "type": "node",
+  "id": 3051509875,
+  "lat": 54.7669387,
+  "lon": 11.8672149,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Danske Bank",
+    "brand:wikidata": "Q1636974",
+    "name": "Danske Bank"
+  }
+},
+{
+  "type": "node",
+  "id": 3051509876,
+  "lat": 54.7674819,
+  "lon": 11.8668635,
+  "tags": {
+    "amenity": "bank",
+    "name": "Sparekassen"
+  }
+},
+{
+  "type": "node",
+  "id": 3051509877,
+  "lat": 54.7662842,
+  "lon": 11.8670298,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "name": "Arbejdernes Landsbank"
+  }
+},
+{
+  "type": "node",
+  "id": 3051509878,
+  "lat": 54.7672621,
+  "lon": 11.8668930,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "name": "Nykredit"
+  }
+},
+{
+  "type": "node",
+  "id": 3051509879,
+  "lat": 54.7663868,
+  "lon": 11.8713291,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Jyske Bank",
+    "brand:wikidata": "Q136672",
+    "name": "Jyske Bank",
+    "opening_hours": "Mo-We,Fr 10:00-16:00; Th 10:00-18:00",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3051509880,
+  "lat": 54.7665488,
+  "lon": 11.8673222,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "name": "Lollands Bank"
+  }
+},
+{
+  "type": "node",
+  "id": 3064913134,
+  "lat": 54.7668298,
+  "lon": 11.8657517,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Jyske Bank",
+    "brand:wikidata": "Q136672",
+    "name": "Jyske Bank"
+  }
+},
+{
+  "type": "node",
+  "id": 3798532922,
+  "lat": 54.7549722,
+  "lon": 11.8908495,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:navnelbnr": "1400091",
+    "name": "Mini Konya",
+    "phone": "+45 54821312",
+    "ref:DK:cvr": "43611526",
+    "ref:DK:cvr:pnummer": "1028708358"
+  }
+},
+{
+  "type": "node",
+  "id": 3799049220,
+  "lat": 54.7746010,
+  "lon": 11.8672710,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:navnelbnr": "86645",
+    "name": "Fald Ind Grill- og Pizzeria",
+    "ref:DK:cvr": "21939234",
+    "ref:DK:cvr:pnummer": "1006343528"
+  }
+},
+{
+  "type": "node",
+  "id": 3799049225,
+  "lat": 54.7664260,
+  "lon": 11.8686356,
+  "tags": {
+    "amenity": "fast_food",
+    "fvst:navnelbnr": "1511664",
+    "name": "Konya Pizza & Cafe",
+    "ref:DK:cvr": "39476754",
+    "ref:DK:cvr:pnummer": "1028783031"
+  }
+},
+{
+  "type": "node",
+  "id": 3799049232,
+  "lat": 54.7785055,
+  "lon": 11.8661533,
+  "tags": {
+    "alt_name": "Solo Pizza",
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:navnelbnr": "1491000",
+    "name": "Solopizza og Kebaphause",
+    "phone": "+45 54861040",
+    "ref:DK:cvr": "38564196",
+    "ref:DK:cvr:pnummer": "1022356174"
+  }
+},
+{
+  "type": "node",
+  "id": 3827883465,
+  "lat": 54.7664810,
+  "lon": 11.8696190,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:name": "Lilletorv Café",
+    "fvst:navnelbnr": "502118",
+    "name": "Lilletorv Café & Pizzeria",
+    "ref:DK:cvr": "35054723",
+    "ref:DK:cvr:pnummer": "1018325019"
+  }
+},
+{
+  "type": "node",
+  "id": 3888982572,
+  "lat": 54.7834200,
+  "lon": 11.8541164,
+  "tags": {
+    "access": "customers",
+    "amenity": "cafe",
+    "fvst:navnelbnr": "85876",
+    "name": "Bakkehusets Cafeteria",
+    "ref:DK:cvr": "29188599",
+    "ref:DK:cvr:pnummer": "1015203931",
+    "website": "https://www.guldborgsund.dk/da/Borger/Tilbud_til_seniorer/Madservice/GBS_Madservice/Cafeteriaafdeling/Bakkehusets_cafeteria.aspx"
+  }
+},
+{
+  "type": "node",
+  "id": 3900733684,
+  "lat": 54.7650290,
+  "lon": 11.8770260,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:navnelbnr": "571480",
+    "name": "La Palma",
+    "ref:DK:cvr": "37049034",
+    "ref:DK:cvr:pnummer": "1020695125"
+  }
+},
+{
+  "type": "node",
+  "id": 3900733692,
+  "lat": 54.7778440,
+  "lon": 11.8708290,
+  "tags": {
+    "name": "DSV - Falster",
+    "office": "company",
+    "seasonal": "summer"
+  }
+},
+{
+  "type": "node",
+  "id": 3900760150,
+  "lat": 54.7590750,
+  "lon": 11.8333080,
+  "tags": {
+    "fvst:navnelbnr": "569203",
+    "name": "Raaco",
+    "office": "company",
+    "ref:DK:cvr": "22122819",
+    "ref:DK:cvr:pnummer": "1003007947"
+  }
+},
+{
+  "type": "node",
+  "id": 3900760152,
+  "lat": 54.7595749,
+  "lon": 11.8537568,
+  "tags": {
+    "amenity": "fast_food",
+    "check_date": "2024-09-03",
+    "cuisine": "italian;kurdish",
+    "fvst:navnelbnr": "89359",
+    "name": "Mama Mia",
+    "opening_hours": "11:00-20:55",
+    "ref:DK:cvr": "26114152",
+    "ref:DK:cvr:pnummer": "1015642269"
+  }
+},
+{
+  "type": "node",
+  "id": 3900767160,
+  "lat": 54.7659880,
+  "lon": 11.8722280,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "fvst:navnelbnr": "1478737",
+    "indoor_seating": "yes",
+    "name": "Panino",
+    "opening_hours": "Mo-Sa 10:00-21:00; Su 12:00-20:00",
+    "outdoor_seating": "yes",
+    "ref:DK:cvr": "40916261",
+    "ref:DK:cvr:pnummer": "1025209156",
+    "takeaway": "yes",
+    "website": "https://www.panino-nyk.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 3902440456,
+  "lat": 54.7727291,
+  "lon": 11.8630482,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "email": "kundeservice@cafe3kanten.dk",
+    "fvst:navnelbnr": "716026",
+    "name": "Café 3Kanten",
+    "opening_hours": "Mo-Th 11:00-22:00; Fr-Su 10:00-22:00",
+    "outdoor_seating": "yes",
+    "phone": "+45 54 86 40 40",
+    "ref:DK:cvr": "37212180",
+    "ref:DK:cvr:pnummer": "1020876308",
+    "reservation": "recommended",
+    "smoking": "no",
+    "toilets": "yes",
+    "toilets:access": "customers",
+    "toilets:wheelchair": "yes",
+    "website": "https://www.cafe3kanten.dk/",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3902441557,
+  "lat": 54.7677783,
+  "lon": 11.8681615,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:navnelbnr": "766143",
+    "name": "Pizza King",
+    "opening_hours": "Mo-Su 10:30-21:00",
+    "phone": "+45 54858682",
+    "ref:DK:cvr": "39931060",
+    "ref:DK:cvr:pnummer": "1024037092"
+  }
+},
+{
+  "type": "node",
+  "id": 3902441558,
+  "lat": 54.7666940,
+  "lon": 11.8697590,
+  "tags": {
+    "alt_name": "Bille Jean Bar & Smørrebrød",
+    "amenity": "bar",
+    "cuisine": "smørrebrød",
+    "fvst:navnelbnr": "1253107",
+    "name": "Billie Jean Bar",
+    "phone": "+45 26203025",
+    "ref:DK:cvr": "43487272",
+    "ref:DK:cvr:pnummer": "1028541380",
+    "shop": "deli"
+  }
+},
+{
+  "type": "node",
+  "id": 3902441560,
+  "lat": 54.7656276,
+  "lon": 11.8708869,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "fvst:navnelbnr": "74545",
+    "name": "Hua Xin",
+    "opening_hours": "Su-Th 12:00-22:00; Fr-Sa 12:00-23:00",
+    "phone": "+45 54852228",
+    "ref:DK:cvr": "31936306",
+    "ref:DK:cvr:pnummer": "1014993688"
+  }
+},
+{
+  "type": "node",
+  "id": 3903799670,
+  "lat": 54.7672043,
+  "lon": 11.8679850,
+  "tags": {
+    "amenity": "theatre",
+    "fvst:name": "Nykøbing Falster Revyens Køkken",
+    "fvst:navnelbnr": "85921",
+    "name": "Nykøbing Falster Revyen",
+    "ref:DK:cvr": "17021338",
+    "ref:DK:cvr:pnummer": "1010753089"
+  }
+},
+{
+  "type": "node",
+  "id": 3945100532,
+  "lat": 54.7680480,
+  "lon": 11.8668690,
+  "tags": {
+    "amenity": "fast_food",
+    "branch": "Guldborgsund",
+    "brand": "The Burger",
+    "cuisine": "burger",
+    "fvst:navnelbnr": "521357",
+    "name": "The Burger Guldborgsund",
+    "ref:DK:cvr": "35031006",
+    "ref:DK:cvr:pnummer": "1018222880"
+  }
+},
+{
+  "type": "node",
+  "id": 4150774226,
+  "lat": 54.7678900,
+  "lon": 11.8695800,
+  "tags": {
+    "name": "Webbureau Peterleonjensen.dk",
+    "office": "it"
+  }
+},
+{
+  "type": "node",
+  "id": 4438050005,
+  "lat": 54.7667067,
+  "lon": 11.8760954,
+  "tags": {
+    "amenity": "fast_food",
+    "check_date": "2022-04-11",
+    "fvst:navnelbnr": "88479",
+    "indoor_seating": "yes",
+    "name": "Brovejens Grill",
+    "opening_hours": "13:00-20:45",
+    "outdoor_seating": "yes",
+    "ref:DK:cvr": "26037859",
+    "ref:DK:cvr:pnummer": "1013336500",
+    "website": "https://brovejensgrill.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 4438082076,
+  "lat": 54.7726375,
+  "lon": 11.8633540,
+  "tags": {
+    "amenity": "restaurant",
+    "check_date:opening_hours": "2026-08-04",
+    "cuisine": "italian",
+    "delivery": "no",
+    "email": "kundeservice@rosmarino.dk",
+    "fvst:navnelbnr": "644773",
+    "name": "Rosmarino",
+    "opening_hours": "17:00-22:00",
+    "opening_hours:kitchen": "17:00-21:30",
+    "phone": "+45 54864044",
+    "ref:DK:cvr": "37210307",
+    "ref:DK:cvr:pnummer": "1020875093",
+    "reservation": "recommended",
+    "smoking": "no",
+    "takeaway": "yes",
+    "toilets:access": "customers",
+    "toilets:wheelchair": "yes",
+    "website": "https://www.rosmarino.dk/",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4438082077,
+  "lat": 54.7723850,
+  "lon": 11.8648120,
+  "tags": {
+    "amenity": "cafe",
+    "fvst:navnelbnr": "750777",
+    "name": "Fund Bar",
+    "opening_hours": "Th 16:00-23:00; Fr 13:00-24:00; Sa 17:00-24:00",
+    "ref:DK:cvr": "39497727",
+    "ref:DK:cvr:pnummer": "1023535498"
+  }
+},
+{
+  "type": "node",
+  "id": 4438082078,
+  "lat": 54.7711840,
+  "lon": 11.8767640,
+  "tags": {
+    "amenity": "fast_food",
+    "fvst:navnelbnr": "89419",
+    "name": "NFC Lounge",
+    "ref:DK:cvr": "19995038",
+    "ref:DK:cvr:pnummer": "1003480298"
+  }
+},
+{
+  "type": "node",
+  "id": 4438082081,
+  "lat": 54.7596950,
+  "lon": 11.8551000,
+  "tags": {
+    "amenity": "fast_food",
+    "branch": "Nykøbing Falster",
+    "brand": "Burger King",
+    "brand:wikidata": "Q177054",
+    "cuisine": "burger",
+    "fvst:navnelbnr": "652189",
+    "name": "Burger King",
+    "ref:DK:cvr": "37382906",
+    "ref:DK:cvr:pnummer": "1021074310",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4441396798,
+  "lat": 54.7613767,
+  "lon": 11.8956446,
+  "tags": {
+    "amenity": "cafe",
+    "fvst:navnelbnr": "569037",
+    "name": "Café Plask",
+    "ref:DK:cvr": "29188599",
+    "ref:DK:cvr:pnummer": "1004849161",
+    "website": "https://guldborgsundhallerne.dk/svoemmecenter-falster/cafe-plask/"
+  }
+},
+{
+  "type": "node",
+  "id": 4555981210,
+  "lat": 54.7691988,
+  "lon": 11.8667233,
+  "tags": {
+    "amenity": "restaurant",
+    "fvst:navnelbnr": "1482648",
+    "name": "Vinkælderen",
+    "ref:DK:cvr": "43029819",
+    "ref:DK:cvr:pnummer": "1027979307",
+    "website": "https://restaurantvinkaelderen.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 4692424673,
+  "lat": 54.7674460,
+  "lon": 11.8675880,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "sushi",
+    "fvst:navnelbnr": "696396",
+    "name": "Yaki Sushi",
+    "opening_hours": "Mo-Su 12:00-22:00",
+    "ref:DK:cvr": "37061042",
+    "ref:DK:cvr:pnummer": "1020700447"
+  }
+},
+{
+  "type": "node",
+  "id": 4731199874,
+  "lat": 54.7736912,
+  "lon": 11.8673087,
+  "tags": {
+    "fvst:navnelbnr": "1250427",
+    "name": "Steen's Bageri",
+    "phone": "+4554850367",
+    "ref:DK:cvr": "39361310",
+    "ref:DK:cvr:pnummer": "1028498183",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "node",
+  "id": 4920108475,
+  "lat": 54.7630930,
+  "lon": 11.8676540,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:name": "Restaurant Duomo IV’s",
+    "fvst:navnelbnr": "796387",
+    "name": "Duomo",
+    "ref:DK:cvr": "39951495",
+    "ref:DK:cvr:pnummer": "1024053640"
+  }
+},
+{
+  "type": "node",
+  "id": 5054662682,
+  "lat": 54.7841040,
+  "lon": 11.8801550,
+  "tags": {
+    "fvst:navnelbnr": "714098",
+    "name": "Beierholm, Statsautoriseret Revisionspartnerselskab",
+    "office": "accountant",
+    "ref:DK:cvr": "32895468",
+    "ref:DK:cvr:pnummer": "1022591955"
+  }
+},
+{
+  "type": "node",
+  "id": 5073173644,
+  "lat": 54.7583936,
+  "lon": 11.8499552,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "jem & fix",
+    "brand:wikidata": "Q12319200",
+    "fvst:navnelbnr": "716649",
+    "name": "jem & fix",
+    "opening_hours": "08:00-19:00",
+    "operator": "Jem&Fix",
+    "ref:DK:cvr": "10360641",
+    "ref:DK:cvr:pnummer": "1009011559",
+    "shop": "doityourself",
+    "website": "https://www.jemogfix.dk/butikker-og-aabningstider/nykoebing-f/"
+  }
+},
+{
+  "type": "node",
+  "id": 5418514636,
+  "lat": 54.7655140,
+  "lon": 11.8747750,
+  "tags": {
+    "branch": "Lolland-Falster",
+    "brand": "Kirkens Korshær",
+    "brand:wikidata": "Q12321915",
+    "fvst:navnelbnr": "1401188",
+    "name": "Kirkens Korshær Genbrug",
+    "opening_hours:signed": "no",
+    "operator": "Kirkens Korshær",
+    "operator:wikidata": "Q12321915",
+    "ref:DK:cvr": "38961659",
+    "ref:DK:cvr:pnummer": "1022874124",
+    "second_hand": "only",
+    "shop": "charity"
+  }
+},
+{
+  "type": "node",
+  "id": 5839508555,
+  "lat": 54.7672676,
+  "lon": 11.8776388,
+  "tags": {
+    "branch": "Nykøbing F Station",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "fvst:navnelbnr": "85486",
+    "name": "7-Eleven",
+    "opening_hours": "Mo-Fr 04:15-22:30; Sa-Su 08:00-22:30",
+    "operator": "Kort & Godt",
+    "phone": "+45 70 13 14 15",
+    "ref:DK:cvr": "10882230",
+    "ref:DK:cvr:pnummer": "1014091919",
+    "shop": "convenience",
+    "tickets:public_transport": "yes",
+    "website": "https://www.7-eleven.dk"
+  }
+},
+{
+  "type": "node",
+  "id": 5873906390,
+  "lat": 54.7680295,
+  "lon": 11.8671369,
+  "tags": {
+    "amenity": "cafe",
+    "fvst:navnelbnr": "1417544",
+    "name": "Cafe Zelo",
+    "opening_hours": "Mo-Sa 10:00-21:00",
+    "ref:DK:cvr": "44455986",
+    "ref:DK:cvr:pnummer": "1029866089"
+  }
+},
+{
+  "type": "node",
+  "id": 5900221462,
+  "lat": 54.7668368,
+  "lon": 11.8726870,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "email": "info@asia-buffet.dk",
+    "fvst:navnelbnr": "761554",
+    "name": "Restaurant Asia",
+    "phone": "+45 53123456",
+    "ref:DK:cvr": "33925034",
+    "ref:DK:cvr:pnummer": "1019118114",
+    "takeaway": "yes",
+    "website": "https://www.asia-buffet.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 6032670186,
+  "lat": 54.7660900,
+  "lon": 11.8725584,
+  "tags": {
+    "brand": "H&M",
+    "brand:wikidata": "Q188326",
+    "name": "H&M",
+    "opening_hours": "Mo-Th 10:00-17:30; Fr 10:00-18:00; Sa 10:00-15:00",
+    "shop": "clothes",
+    "website": "https://www2.hm.com/",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6032695385,
+  "lat": 54.7568825,
+  "lon": 11.8955525,
+  "tags": {
+    "check_date:opening_hours": "2026-08-04",
+    "name": "Loppeworld",
+    "opening_hours": "Mo-Fr 10:00-17:00; Sa-Su 10:00-16:00",
+    "shop": "second_hand"
+  }
+},
+{
+  "type": "node",
+  "id": 6032695386,
+  "lat": 54.7663187,
+  "lon": 11.8704437,
+  "tags": {
+    "amenity": "cafe",
+    "branch": "Guldborgsund",
+    "fvst:navnelbnr": "84526",
+    "indoor_seating": "yes",
+    "name": "Café Frellsen",
+    "opening_hours": "Mo-Th 10:00-17:30; Fr 10:00-18:00; Sa 10:00-14:00",
+    "outdoor_seating": "yes",
+    "ref:DK:cvr": "25340604",
+    "ref:DK:cvr:pnummer": "1003206155"
+  }
+},
+{
+  "type": "node",
+  "id": 6032695586,
+  "lat": 54.7659140,
+  "lon": 11.8727017,
+  "tags": {
+    "name": "MillaMe",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 6032695587,
+  "lat": 54.7660375,
+  "lon": 11.8727743,
+  "tags": {
+    "name": "Søstrene Grene",
+    "shop": "variety_store",
+    "website": "https://sostrenegrene.com"
+  }
+},
+{
+  "type": "node",
+  "id": 6669564578,
+  "lat": 54.7680012,
+  "lon": 11.8683980,
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "Nykøbing Falster",
+    "cuisine": "indian",
+    "fvst:navnelbnr": "1412237",
+    "name": "Dhaba Indian Kitchen Nykøbing",
+    "phone": "+45 45535329",
+    "ref:DK:cvr": "44452499",
+    "ref:DK:cvr:pnummer": "1029861753",
+    "website": "https://www.dhabakitchen.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 6764892175,
+  "lat": 54.7664033,
+  "lon": 11.8692715,
+  "tags": {
+    "branch": "Nykøbing F",
+    "clothes": "men",
+    "name": "Din Tøjmand",
+    "opening_hours": "Mo-Th 09:30-17:30, Fr 09:30-18:00, Sa 09:30-14:00",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "phone": "+45 54 85 30 00",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 7197940302,
+  "lat": 54.7663580,
+  "lon": 11.8713830,
+  "tags": {
+    "craft": "caterer",
+    "fvst:navnelbnr": "925095",
+    "name": "Stampes Køkken",
+    "ref:DK:cvr": "40990151",
+    "ref:DK:cvr:pnummer": "1025309053",
+    "shop": "craft"
+  }
+},
+{
+  "type": "node",
+  "id": 7692760438,
+  "lat": 54.7662984,
+  "lon": 11.8737202,
+  "tags": {
+    "name": "Lolland-Falsters Folketidende A/S",
+    "office": "newspaper"
+  }
+},
+{
+  "type": "node",
+  "id": 7708040592,
+  "lat": 54.7574760,
+  "lon": 11.8857780,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:navnelbnr": "931738",
+    "name": "Oregano Grill og Pizzabar",
+    "ref:DK:cvr": "41082690",
+    "ref:DK:cvr:pnummer": "1025456951"
+  }
+},
+{
+  "type": "node",
+  "id": 7743390612,
+  "lat": 54.7694672,
+  "lon": 11.8664451,
+  "tags": {
+    "name": "Klodshans",
+    "opening_hours": "Mo-Fr 12:00-17:00; Sa 10:00-13:00",
+    "shop": "second_hand"
+  }
+},
+{
+  "type": "node",
+  "id": 7743418153,
+  "lat": 54.7697351,
+  "lon": 11.8658650,
+  "tags": {
+    "name": "Folkekirkens Nødhjælp",
+    "opening_hours": "Mo-Fr 10:00-17:00; Sa 10:00-13:00",
+    "shop": "charity"
+  }
+},
+{
+  "type": "node",
+  "id": 7743432422,
+  "lat": 54.7688076,
+  "lon": 11.8665257,
+  "tags": {
+    "name": "Mødrehjælpen",
+    "second_hand": "only",
+    "shop": "charity"
+  }
+},
+{
+  "type": "node",
+  "id": 7743698059,
+  "lat": 54.7656566,
+  "lon": 11.8737364,
+  "tags": {
+    "name": "Antikvariat & Kunstgalleri",
+    "opening_hours": "Th, Fr 11:00-17:00; Sa 11:15-18:00",
+    "shop": "second_hand"
+  }
+},
+{
+  "type": "node",
+  "id": 7743698131,
+  "lat": 54.7658965,
+  "lon": 11.8734167,
+  "tags": {
+    "brand": "Danmission",
+    "brand:wikidata": "Q11964723",
+    "check_date:opening_hours": "2025-06-07",
+    "name": "Danmission Genbrug",
+    "opening_hours": "Mo-Fr 10:00-17:00; Sa 10:00-13:00",
+    "operator": "Danmission",
+    "operator:wikidata": "Q11964723",
+    "second_hand": "only",
+    "shop": "charity",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7743962674,
+  "lat": 54.7683316,
+  "lon": 11.8668148,
+  "tags": {
+    "brand": "Frelsens Hær Genbrug",
+    "brand:wikidata": "Q188307",
+    "name": "Frelsens Hær Genbrug",
+    "ref:DK:cvr": "43417312",
+    "second_hand": "only",
+    "shop": "charity"
+  }
+},
+{
+  "type": "node",
+  "id": 7743964610,
+  "lat": 54.7685256,
+  "lon": 11.8667771,
+  "tags": {
+    "name": "www.markedshallen.dk",
+    "shop": "second_hand"
+  }
+},
+{
+  "type": "node",
+  "id": 7743981960,
+  "lat": 54.7682736,
+  "lon": 11.8665860,
+  "tags": {
+    "branch": "Butik",
+    "brand": "Dansk Røde Kors Genbrug",
+    "brand:wikidata": "Q12307527",
+    "name": "Røde Kors Butik",
+    "second_hand": "only",
+    "shop": "charity"
+  }
+},
+{
+  "type": "node",
+  "id": 8147788427,
+  "lat": 54.7663900,
+  "lon": 11.8670320,
+  "tags": {
+    "amenity": "bar",
+    "fvst:navnelbnr": "85178",
+    "name": "Kontoret Nykøbing",
+    "ref:DK:cvr": "11891241",
+    "ref:DK:cvr:pnummer": "1000294176",
+    "smoking": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 8147788428,
+  "lat": 54.7670790,
+  "lon": 11.8682930,
+  "tags": {
+    "brand": "Thiele",
+    "brand:wikidata": "Q12339176",
+    "name": "Thiele",
+    "shop": "optician"
+  }
+},
+{
+  "type": "node",
+  "id": 8188726935,
+  "lat": 54.7694330,
+  "lon": 11.8664690,
+  "tags": {
+    "amenity": "bar",
+    "fvst:navnelbnr": "758750",
+    "name": "Slottet",
+    "phone": "+45 54853468",
+    "ref:DK:cvr": "27273963",
+    "ref:DK:cvr:pnummer": "1023484656",
+    "smoking": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 8188726936,
+  "lat": 54.7664009,
+  "lon": 11.8711776,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "danish",
+    "fvst:navnelbnr": "1509733",
+    "indoor_seating": "yes",
+    "name": "Mindbjergs",
+    "outdoor_seating": "yes",
+    "phone": "+45 61415669",
+    "ref:DK:cvr": "45945375",
+    "ref:DK:cvr:pnummer": "1031749367",
+    "takeaway": "yes",
+    "website": "https://www.mindbjergs.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 8188869823,
+  "lat": 54.7716940,
+  "lon": 11.8632390,
+  "tags": {
+    "amenity": "bar",
+    "club": "sport",
+    "fvst:navnelbnr": "84742",
+    "name": "Fiskeriforeningen Nyk. F og Omegn",
+    "seasonal": "summer",
+    "sport": "boating"
+  }
+},
+{
+  "type": "node",
+  "id": 8188869824,
+  "lat": 54.7727170,
+  "lon": 11.8663440,
+  "tags": {
+    "amenity": "cafe",
+    "fvst:navnelbnr": "86031",
+    "name": "Cafe Nutiden",
+    "opening_hours": "11:00-24:00, Th-Sa 11:00-02:00",
+    "ref:DK:cvr": "27273963",
+    "ref:DK:cvr:pnummer": "1003184795",
+    "smoking": "yes",
+    "website": "http://www.cafenutiden.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 8908247432,
+  "lat": 54.7536902,
+  "lon": 11.8988866,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Silvan",
+    "brand:wikidata": "Q4994561",
+    "fvst:navnelbnr": "722253",
+    "name": "Silvan Nykøbing F.",
+    "ref:DK:cvr": "38841297",
+    "ref:DK:cvr:pnummer": "1022794651",
+    "shop": "doityourself",
+    "website": "https://www.silvan.dk/butikker/nykoebing-f"
+  }
+},
+{
+  "type": "node",
+  "id": 8908247433,
+  "lat": 54.7537277,
+  "lon": 11.8989843,
+  "tags": {
+    "amenity": "fast_food",
+    "fvst:navnelbnr": "988333",
+    "name": "Silvan",
+    "ref:DK:cvr": "27273963",
+    "ref:DK:cvr:pnummer": "1027108217"
+  }
+},
+{
+  "type": "node",
+  "id": 8911835973,
+  "lat": 54.7591438,
+  "lon": 11.8542350,
+  "tags": {
+    "branch": "Guldborgsundcentret",
+    "brand": "føtex Slagter",
+    "brand:wikidata": "Q1480395",
+    "fvst:navnelbnr": "83697",
+    "name": "føtex Slagter",
+    "operator": "føtex",
+    "ref:DK:cvr": "35954716",
+    "ref:DK:cvr:pnummer": "1003224564",
+    "shop": "butcher"
+  }
+},
+{
+  "type": "node",
+  "id": 8914911969,
+  "lat": 54.7599738,
+  "lon": 11.8847462,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Spar",
+    "brand:wikidata": "Q610492",
+    "fvst:navnelbnr": "745560",
+    "name": "Spar",
+    "operator": "SPAR",
+    "ref:DK:cvr": "38714295",
+    "ref:DK:cvr:pnummer": "1022607606",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 8914911970,
+  "lat": 54.7662030,
+  "lon": 11.8726160,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "fvst:navnelbnr": "1420453",
+    "name": "Søstrene Grene Nykøbing Falster",
+    "operator": "Søstrene Grene",
+    "ref:DK:cvr": "36954574",
+    "ref:DK:cvr:pnummer": "1030143074",
+    "shop": "variety_store"
+  }
+},
+{
+  "type": "node",
+  "id": 8914911971,
+  "lat": 54.7663190,
+  "lon": 11.8703560,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Imerco",
+    "brand:wikidata": "Q12318163",
+    "fvst:navnelbnr": "548538",
+    "name": "Imerco",
+    "ref:DK:cvr": "26572517",
+    "ref:DK:cvr:pnummer": "1014697817",
+    "shop": "houseware"
+  }
+},
+{
+  "type": "node",
+  "id": 8915886108,
+  "lat": 54.7616270,
+  "lon": 11.8884920,
+  "tags": {
+    "drink:wine": "yes",
+    "fvst:navnelbnr": "1249118",
+    "name": "Andersen Vine",
+    "ref:DK:cvr": "36782765",
+    "ref:DK:cvr:pnummer": "1020618627",
+    "shop": "alcohol",
+    "wholesale": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 8915886110,
+  "lat": 54.7782170,
+  "lon": 11.8672000,
+  "tags": {
+    "brand": "Nærkøb",
+    "brand:wikidata": "Q138634124",
+    "fvst:navnelbnr": "90165",
+    "name": "Bladkiosken",
+    "operator": "Nærkøb",
+    "ref:DK:cvr": "31339731",
+    "ref:DK:cvr:pnummer": "1014351236",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 8915886111,
+  "lat": 54.7785195,
+  "lon": 11.8657907,
+  "tags": {
+    "fvst:navnelbnr": "768248",
+    "name": "Ejegodslagteren",
+    "phone": "+45 54852692",
+    "ref:DK:cvr": "39958910",
+    "ref:DK:cvr:pnummer": "1024065622",
+    "shop": "butcher"
+  }
+},
+{
+  "type": "node",
+  "id": 8915886115,
+  "lat": 54.7673670,
+  "lon": 11.8682980,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Matas",
+    "brand:wikidata": "Q6786143",
+    "fvst:navnelbnr": "551893",
+    "name": "Matas",
+    "operator": "Matas",
+    "phone": "+45 54850450",
+    "ref:DK:cvr": "27528430",
+    "ref:DK:cvr:pnummer": "1018869981",
+    "shop": "chemist",
+    "website": "https://www.matas.dk/find-butik/nykoebing-f---oestergaagade-5"
+  }
+},
+{
+  "type": "node",
+  "id": 8915903232,
+  "lat": 54.7670180,
+  "lon": 11.8716010,
+  "tags": {
+    "amenity": "bar",
+    "fvst:navnelbnr": "925429",
+    "name": "Mama’s",
+    "phone": "+45 25300208",
+    "ref:DK:cvr": "35977481",
+    "ref:DK:cvr:pnummer": "1020035443"
+  }
+},
+{
+  "type": "node",
+  "id": 8915903233,
+  "lat": 54.7660580,
+  "lon": 11.8684200,
+  "tags": {
+    "fvst:navnelbnr": "539647",
+    "name": "1001 Nat Frugt og Grønt",
+    "ref:DK:cvr": "35321411",
+    "ref:DK:cvr:pnummer": "1018915649",
+    "shop": "greengrocer"
+  }
+},
+{
+  "type": "node",
+  "id": 8915903234,
+  "lat": 54.7662799,
+  "lon": 11.8679622,
+  "tags": {
+    "name": "Alwe Atelier",
+    "shop": "interior_decoration"
+  }
+},
+{
+  "type": "node",
+  "id": 8915903236,
+  "lat": 54.7659752,
+  "lon": 11.8671644,
+  "tags": {
+    "drink:wine": "yes",
+    "fvst:navnelbnr": "84280",
+    "name": "Marius Mortensens eftf.",
+    "phone": "+45 54850338",
+    "ref:DK:cvr": "11141935",
+    "ref:DK:cvr:pnummer": "1000188351",
+    "shop": "alcohol"
+  }
+},
+{
+  "type": "node",
+  "id": 8915903237,
+  "lat": 54.7657889,
+  "lon": 11.8672230,
+  "tags": {
+    "fvst:navnelbnr": "86662",
+    "name": "THEA",
+    "shop": "gift"
+  }
+},
+{
+  "type": "node",
+  "id": 8915903254,
+  "lat": 54.7645292,
+  "lon": 11.8743483,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "fvst:navnelbnr": "89297",
+    "name": "Kvickly Slagter & Delikatesse",
+    "operator": "Kvickly",
+    "ref:DK:cvr": "26259495",
+    "ref:DK:cvr:pnummer": "1003076048",
+    "shop": "butcher"
+  }
+},
+{
+  "type": "node",
+  "id": 8916173153,
+  "lat": 54.7683370,
+  "lon": 11.8702330,
+  "tags": {
+    "description": "vinarrangementer",
+    "fvst:navnelbnr": "669689",
+    "name": "Vintjenesten",
+    "office": "company",
+    "phone": "+45 24605720",
+    "ref:DK:cvr": "14382208",
+    "ref:DK:cvr:pnummer": "1000733477",
+    "website": "https://vintjenesten.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 8916173156,
+  "lat": 54.7676200,
+  "lon": 11.8682070,
+  "tags": {
+    "branch": "NYKØBING F.",
+    "fvst:navnelbnr": "571810",
+    "name": "Helsam",
+    "ref:DK:cvr": "26988039",
+    "ref:DK:cvr:pnummer": "1010654382",
+    "shop": "health_food"
+  }
+},
+{
+  "type": "node",
+  "id": 8916892195,
+  "lat": 54.7854390,
+  "lon": 11.8557020,
+  "tags": {
+    "fvst:navnelbnr": "802443",
+    "name": "Daniel Geert- Romsmagning og Bartending",
+    "office": "company",
+    "phone": "+45 21130760",
+    "ref:DK:cvr": "40349073",
+    "ref:DK:cvr:pnummer": "1024515059"
+  }
+},
+{
+  "type": "node",
+  "id": 8916892196,
+  "lat": 54.7785168,
+  "lon": 11.8656678,
+  "tags": {
+    "fvst:navnelbnr": "557431",
+    "name": "Ejegodbageren",
+    "ref:DK:cvr": "20167645",
+    "ref:DK:cvr:pnummer": "1020062297",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "node",
+  "id": 8916913436,
+  "lat": 54.7793393,
+  "lon": 11.8596509,
+  "tags": {
+    "fvst:name": "Region Sjællands Køkkener Hotellet Nykøbing F.",
+    "fvst:navnelbnr": "961728",
+    "name": "Regionshuset",
+    "office": "government",
+    "ref:DK:cvr": "29190658",
+    "ref:DK:cvr:pnummer": "1017662704"
+  }
+},
+{
+  "type": "node",
+  "id": 8916913441,
+  "lat": 54.7656320,
+  "lon": 11.8709120,
+  "tags": {
+    "cuisine": "smørrebrød",
+    "fvst:navnelbnr": "919880",
+    "name": "Kb-smørrebrød",
+    "ref:DK:cvr": "35748539",
+    "ref:DK:cvr:pnummer": "1019273489",
+    "shop": "deli"
+  }
+},
+{
+  "type": "node",
+  "id": 8916913453,
+  "lat": 54.7834544,
+  "lon": 11.8718654,
+  "tags": {
+    "fvst:navnelbnr": "769071",
+    "name": "DanuCare",
+    "office": "company",
+    "ref:DK:cvr": "39998882",
+    "ref:DK:cvr:pnummer": "1024104660",
+    "webshop": "health_food",
+    "website": "https://www.danucare.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 8917137772,
+  "lat": 54.7591220,
+  "lon": 11.8545145,
+  "tags": {
+    "branch": "Guldborgsundcentret",
+    "check_date": "2024-09-03",
+    "fvst:navnelbnr": "90217",
+    "name": "føtex Bager",
+    "operator": "føtex",
+    "ref:DK:cvr": "35954716",
+    "ref:DK:cvr:pnummer": "1003224564",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "node",
+  "id": 8917137774,
+  "lat": 54.7600296,
+  "lon": 11.8917244,
+  "tags": {
+    "fvst:name": "CP",
+    "fvst:navnelbnr": "797908",
+    "name": "OK+",
+    "operator": "OK Plus",
+    "ref:DK:cvr": "40309365",
+    "ref:DK:cvr:pnummer": "1024463814",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 9147662201,
+  "lat": 54.7681657,
+  "lon": 11.8681417,
+  "tags": {
+    "name": "Provi Aps",
+    "office": "company",
+    "opening_hours": "Mo-Fr 08:00-16:00",
+    "phone": "+45 54 86 06 04",
+    "website": "https://provi.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 9271999395,
+  "lat": 54.7593256,
+  "lon": 11.8523182,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Maxi Zoo",
+    "brand:wikidata": "Q108403242",
+    "name": "Maxi Zoo",
+    "phone": "+45 54842107",
+    "shop": "pet",
+    "website": "https://www.maxizoo.dk/maxi-zoo-nykobing-falster/"
+  }
+},
+{
+  "type": "node",
+  "id": 9410011527,
+  "lat": 54.7795836,
+  "lon": 11.8827831,
+  "tags": {
+    "brand": "Toyota; Citroën; Fiat; Opel; Jeep",
+    "brand:wikidata": "Q53268;Q6746;Q27597;Q40966;Q30113",
+    "name": "Frimann Biler, Nyk F.",
+    "service": "dealer;repair",
+    "shop": "car",
+    "website": "https://frimannbiler.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 9438293836,
+  "lat": 54.7687511,
+  "lon": 11.8667429,
+  "tags": {
+    "cuisine": "thai",
+    "fvst:navnelbnr": "1201212",
+    "name": "Pinto thai take away",
+    "ref:DK:cvr": "42636185",
+    "ref:DK:cvr:pnummer": "1027485630",
+    "shop": "deli",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 9627710829,
+  "lat": 54.7828252,
+  "lon": 11.8663608,
+  "tags": {
+    "fvst:navnelbnr": "522648",
+    "name": "MENY Slagter",
+    "ref:DK:cvr": "33285965",
+    "ref:DK:cvr:pnummer": "1016507306",
+    "shop": "butcher"
+  }
+},
+{
+  "type": "node",
+  "id": 9627710830,
+  "lat": 54.7674719,
+  "lon": 11.8652176,
+  "tags": {
+    "fvst:navnelbnr": "1120501",
+    "name": "Meny Havnen Slagter",
+    "operator": "MENY",
+    "ref:DK:cvr": "37903558",
+    "ref:DK:cvr:pnummer": "1027620015",
+    "shop": "butcher"
+  }
+},
+{
+  "type": "node",
+  "id": 9627710831,
+  "lat": 54.7665075,
+  "lon": 11.8700052,
+  "tags": {
+    "fvst:navnelbnr": "1247305",
+    "name": "Candy Nykøbing F.",
+    "ref:DK:cvr": "41250410",
+    "ref:DK:cvr:pnummer": "1028426654",
+    "shop": "confectionery"
+  }
+},
+{
+  "type": "node",
+  "id": 9633686524,
+  "lat": 54.7828213,
+  "lon": 11.8664734,
+  "tags": {
+    "branch": "Nykøbing F",
+    "brand": "Meny",
+    "brand:wikidata": "Q10581720",
+    "check_date": "2026-01-03",
+    "fvst:navnelbnr": "522649",
+    "name": "MENY Nykøbing F",
+    "opening_hours": "07:00-21:00",
+    "ref:DK:cvr": "33285965",
+    "ref:DK:cvr:pnummer": "1016507306",
+    "shop": "supermarket",
+    "website": "https://meny.dk/butik/meny-parkvej-78"
+  }
+},
+{
+  "type": "node",
+  "id": 9654510240,
+  "lat": 54.7598405,
+  "lon": 11.8522403,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Power",
+    "brand:wikidata": "Q99525174",
+    "fvst:navnelbnr": "945600",
+    "name": "Power",
+    "ref:DK:cvr": "25380088",
+    "ref:DK:cvr:pnummer": "1021941758",
+    "shop": "electronics",
+    "website": "https://www.power.dk/butik/power-nykoebing-f/s-3810/"
+  }
+},
+{
+  "type": "node",
+  "id": 9654510241,
+  "lat": 54.7589772,
+  "lon": 11.8544550,
+  "tags": {
+    "amenity": "pharmacy",
+    "check_date": "2026-05-17",
+    "check_date:opening_hours": "2026-05-17",
+    "fvst:navnelbnr": "943954",
+    "healthcare": "pharmacy",
+    "name": "Guldborgsund Svane Apotek",
+    "opening_hours": "Mo-Fr 09:00-17:00; Sa 09:00-13:00; Su off",
+    "ref:DK:cvr": "31194946",
+    "ref:DK:cvr:pnummer": "1025751686",
+    "website": "http://www.nykoebingf-svaneapotek.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 9659449369,
+  "lat": 54.7657810,
+  "lon": 11.8732660,
+  "tags": {
+    "branch": "Maribo",
+    "brand": "Matas",
+    "brand:wikidata": "Q6786143",
+    "fvst:navnelbnr": "721128",
+    "name": "Matas",
+    "operator": "Matas",
+    "ref": "16772",
+    "ref:DK:cvr": "27528430",
+    "ref:DK:cvr:pnummer": "1009974136",
+    "shop": "chemist"
+  }
+},
+{
+  "type": "node",
+  "id": 10724532601,
+  "lat": 54.7701387,
+  "lon": 11.8620026,
+  "tags": {
+    "amenity": "bar",
+    "fvst:navnelbnr": "1211063",
+    "name": "Vinoteque Marittima",
+    "ref:DK:cvr": "42636096",
+    "ref:DK:cvr:pnummer": "1027482976",
+    "website": "https://vinoteque-marittima.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 10724536109,
+  "lat": 54.7622462,
+  "lon": 11.8772141,
+  "tags": {
+    "fvst:navnelbnr": "1484001",
+    "name": "Medina",
+    "ref:DK:cvr": "45540944",
+    "ref:DK:cvr:pnummer": "1031311647",
+    "shop": "greengrocer"
+  }
+},
+{
+  "type": "node",
+  "id": 10724552636,
+  "lat": 54.7665613,
+  "lon": 11.8669920,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "salad",
+    "fvst:navnelbnr": "1495005",
+    "name": "Det Lille Grønne Køkken",
+    "ref:DK:cvr": "39662396",
+    "ref:DK:cvr:pnummer": "1023725653"
+  }
+},
+{
+  "type": "node",
+  "id": 10724552637,
+  "lat": 54.7663781,
+  "lon": 11.8714363,
+  "tags": {
+    "fvst:navnelbnr": "1245145",
+    "name": "My Apartment",
+    "phone": "+45 61191718",
+    "ref:DK:cvr": "37744352",
+    "ref:DK:cvr:pnummer": "1028300456",
+    "shop": "clothes",
+    "website": "https://myapartment.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 10724552639,
+  "lat": 54.7696556,
+  "lon": 11.8659475,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:navnelbnr": "1448814",
+    "name": "Ristorante Portofino",
+    "ref:DK:cvr": "37359815",
+    "ref:DK:cvr:pnummer": "1028516157"
+  }
+},
+{
+  "type": "node",
+  "id": 10733817075,
+  "lat": 54.7816512,
+  "lon": 11.8672863,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "F24",
+    "brand:wikidata": "Q12310853",
+    "covered": "yes",
+    "fuel:HGV_diesel": "yes",
+    "name": "F24",
+    "operator": "F24"
+  }
+},
+{
+  "type": "node",
+  "id": 10770725728,
+  "lat": 54.7598753,
+  "lon": 11.8538880,
+  "tags": {
+    "branch": "Nykøbing F Guldborgsundcentret",
+    "brand": "Normal",
+    "brand:wikidata": "Q19562429",
+    "fvst:navnelbnr": "1278831",
+    "name": "Normal",
+    "operator": "Normal",
+    "ref:DK:cvr": "34883793",
+    "ref:DK:cvr:pnummer": "1028895468",
+    "shop": "chemist"
+  }
+},
+{
+  "type": "node",
+  "id": 10770725732,
+  "lat": 54.7670803,
+  "lon": 11.8686490,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Normal",
+    "brand:wikidata": "Q19562429",
+    "fvst:navnelbnr": "577381",
+    "name": "Normal",
+    "opening_hours": "Mo-Fr 09:30-18:00; Sa 09:30-15:00",
+    "ref:DK:cvr": "34883793",
+    "ref:DK:cvr:pnummer": "1020887113",
+    "shop": "chemist"
+  }
+},
+{
+  "type": "node",
+  "id": 10855576103,
+  "lat": 54.7683464,
+  "lon": 11.8665875,
+  "tags": {
+    "name": "Voss & Keller - Galleri",
+    "opening_hours": "Th-Fr 12:00-17:00; Sa 10:00-14:00",
+    "shop": "art",
+    "tourism": "gallery"
+  }
+},
+{
+  "type": "node",
+  "id": 11247012267,
+  "lat": 54.7681998,
+  "lon": 11.8668765,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Tryg Forsikring",
+    "level": "0",
+    "name": "Tryg Lokalsalg",
+    "office": "insurance",
+    "opening_date": "2023-10-10",
+    "ref:DK:cvr": "24260666",
+    "ref:DK:cvr:pnummer": "1029348681",
+    "source": "https://jv.dk/esbjerg/saa-er-englandsgade-25-lejet-ud",
+    "website": "https://tryg.dk/lokalsalg/nykobing-falster"
+  }
+},
+{
+  "type": "node",
+  "id": 11805858481,
+  "lat": 54.7662518,
+  "lon": 11.8719673,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Kop & Kande",
+    "brand:wikidata": "Q124005159",
+    "fvst:navnelbnr": "1359753",
+    "name": "Kop & Kande",
+    "ref:DK:cvr": "30278542",
+    "ref:DK:cvr:pnummer": "1013047363",
+    "shop": "houseware"
+  }
+},
+{
+  "type": "node",
+  "id": 11809176840,
+  "lat": 54.7659986,
+  "lon": 11.8675124,
+  "tags": {
+    "amenity": "bar",
+    "fvst:navnelbnr": "1411806",
+    "name": "Marinestuen",
+    "ref:DK:cvr": "44341646",
+    "ref:DK:cvr:pnummer": "1029738455"
+  }
+},
+{
+  "type": "node",
+  "id": 11809176841,
+  "lat": 54.7660865,
+  "lon": 11.8694067,
+  "tags": {
+    "alt_name": "Bang Rachan Thai food",
+    "amenity": "fast_food",
+    "cuisine": "thai",
+    "fvst:navnelbnr": "1514772",
+    "name": "Bang Rachan",
+    "opening_hours": "11:00-20:00; Mo off",
+    "phone": "+45 23209149",
+    "ref:DK:cvr": "45628698",
+    "ref:DK:cvr:pnummer": "1031355806",
+    "takeaway": "yes",
+    "website": "https://bangrachan.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 11809176842,
+  "lat": 54.7674692,
+  "lon": 11.8675870,
+  "tags": {
+    "fvst:navnelbnr": "1296229",
+    "name": "SlikParadiset",
+    "opening_hours": "Mo-Su 10:00-23:00",
+    "ref:DK:cvr": "43838873",
+    "ref:DK:cvr:pnummer": "1029008813",
+    "shop": "confectionery"
+  }
+},
+{
+  "type": "node",
+  "id": 11809334223,
+  "lat": 54.7686752,
+  "lon": 11.8667720,
+  "tags": {
+    "fvst:navnelbnr": "1411664",
+    "name": "Afthonia Store",
+    "ref:DK:cvr": "40177299",
+    "ref:DK:cvr:pnummer": "1024312506",
+    "shop": "deli",
+    "website": "https://afthoniastore.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 11809334225,
+  "lat": 54.7602217,
+  "lon": 11.8918521,
+  "tags": {
+    "branch": "Nykøbing Falster, Østerbrogade",
+    "brand": "Rema 1000",
+    "brand:wikidata": "Q28459",
+    "fvst:navnelbnr": "1407474",
+    "name": "REMA 1000 Nykøbing Falster, Østerbrogade",
+    "opening_hours": "07:00-21:00",
+    "phone": "+45 88321468",
+    "ref:DK:cvr": "44334194",
+    "ref:DK:cvr:pnummer": "1029689195",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 11809334226,
+  "lat": 54.7744962,
+  "lon": 11.8759220,
+  "tags": {
+    "craft": "caterer",
+    "fvst:name": "BOs det Grønne Køkken NyKat",
+    "fvst:navnelbnr": "1356949",
+    "name": "Bos, det Grønne Køkken",
+    "ref:DK:cvr": "41106476",
+    "ref:DK:cvr:pnummer": "1029514085",
+    "shop": "craft"
+  }
+},
+{
+  "type": "node",
+  "id": 11809334227,
+  "lat": 54.7662522,
+  "lon": 11.8679730,
+  "tags": {
+    "amenity": "restaurant",
+    "drink:wine": "yes",
+    "fvst:navnelbnr": "1288635",
+    "name": "SMAG Mad & Vin",
+    "opening_hours": "\"at events\"",
+    "phone": "+45 42475067",
+    "ref:DK:cvr": "36782765",
+    "ref:DK:cvr:pnummer": "1029172257",
+    "shop": "alcohol",
+    "website": "https://smagmadogvin.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 11809334229,
+  "lat": 54.7659850,
+  "lon": 11.8651689,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "danish",
+    "fvst:navnelbnr": "1484803",
+    "indoor_seating": "yes",
+    "name": "Kaffevognen",
+    "opening_hours": "Mo-Fr 06:15-14:00",
+    "outdoor_seating": "yes",
+    "ref:DK:cvr": "44094142"
+  }
+},
+{
+  "type": "node",
+  "id": 12032095920,
+  "lat": 54.7661361,
+  "lon": 11.8716645,
+  "tags": {
+    "brand": "Skoringen",
+    "brand:wikidata": "Q12001172",
+    "name": "Skoringen",
+    "shop": "shoes"
+  }
+},
+{
+  "type": "node",
+  "id": 12032096653,
+  "lat": 54.7667829,
+  "lon": 11.8690291,
+  "tags": {
+    "name": "Unik",
+    "shop": "shoes"
+  }
+},
+{
+  "type": "node",
+  "id": 12032101384,
+  "lat": 54.7659415,
+  "lon": 11.8731359,
+  "tags": {
+    "check_date:opening_hours": "2025-06-07",
+    "name": "Tid & Stil",
+    "opening_hours:signed": "no",
+    "shop": "watches"
+  }
+},
+{
+  "type": "node",
+  "id": 12032121678,
+  "lat": 54.7662374,
+  "lon": 11.8711856,
+  "tags": {
+    "name": "jacobsen",
+    "opening_hours": "Mo-Th 09:30-17:30; Fr 09:30-18:00; Sa 09:30-14:00",
+    "shop": "clothes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 12088398987,
+  "lat": 54.7714633,
+  "lon": 11.8633511,
+  "tags": {
+    "name": "Annes Fisk",
+    "opening_hours": "Tu-Th 10:00-17:00; Fr 10:00-17:30; Sa 09:30-13:00",
+    "shop": "seafood"
+  }
+},
+{
+  "type": "node",
+  "id": 12801140906,
+  "lat": 54.7655909,
+  "lon": 11.8672387,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "greek",
+    "email": "Alexander.frisegade10@gmail.com",
+    "fvst:navnelbnr": "1461702",
+    "name": "Alexander den Store",
+    "phone": "+45 51894096",
+    "ref:DK:cvr": "42235342",
+    "ref:DK:cvr:pnummer": "1026949005",
+    "website": "https://www.alexanderdenstore.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 12801140907,
+  "lat": 54.7659796,
+  "lon": 11.8687777,
+  "tags": {
+    "amenity": "cafe",
+    "fvst:navnelbnr": "1415873",
+    "indoor_seating": "yes",
+    "name": "VIVA",
+    "outdoor_seating": "yes",
+    "ref:DK:cvr": "44655128",
+    "ref:DK:cvr:pnummer": "1030126064",
+    "website": "https://viva-naturliglivsstil.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 12801140908,
+  "lat": 54.7657239,
+  "lon": 11.8734757,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "kebab",
+    "fvst:navnelbnr": "1465270",
+    "name": "Ali Baba House",
+    "ref:DK:cvr": "40214127",
+    "ref:DK:cvr:pnummer": "1029229526",
+    "website": "https://www.alibabbakebabhus.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 12801140909,
+  "lat": 54.7663248,
+  "lon": 11.8700980,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "sushi",
+    "fvst:navnelbnr": "1443067",
+    "name": "Sushi Egawa",
+    "ref:DK:cvr": "44688107",
+    "ref:DK:cvr:pnummer": "1030170713"
+  }
+},
+{
+  "type": "node",
+  "id": 12812292928,
+  "lat": 54.7660314,
+  "lon": 11.8685990,
+  "tags": {
+    "name": "Kirkens Genbrug",
+    "shop": "charity"
+  }
+},
+{
+  "type": "node",
+  "id": 12812292929,
+  "lat": 54.7666808,
+  "lon": 11.8689485,
+  "tags": {
+    "name": "PC Fone",
+    "shop": "mobile_phone"
+  }
+},
+{
+  "type": "node",
+  "id": 12812292930,
+  "lat": 54.7672595,
+  "lon": 11.8683878,
+  "tags": {
+    "brand": "Dansk Røde Kors Genbrug",
+    "brand:wikidata": "Q12307527",
+    "name": "Røde Kors Butik",
+    "second_hand": "only",
+    "shop": "charity"
+  }
+},
+{
+  "type": "node",
+  "id": 12834741463,
+  "lat": 54.7714345,
+  "lon": 11.8633612,
+  "tags": {
+    "access": "private",
+    "amenity": "bar",
+    "fvst:navnelbnr": "84850",
+    "name": "Sundets Venner",
+    "ref:DK:cvr": "75326351",
+    "ref:DK:cvr:pnummer": "1002456962"
+  }
+},
+{
+  "type": "node",
+  "id": 12834741464,
+  "lat": 54.7677049,
+  "lon": 11.8672830,
+  "tags": {
+    "cuisine": "smørrebrød",
+    "fvst:navnelbnr": "1476834",
+    "name": "Momses smørrebrød",
+    "ref:DK:cvr": "45345696",
+    "ref:DK:cvr:pnummer": "1031009053",
+    "shop": "deli"
+  }
+},
+{
+  "type": "node",
+  "id": 12834741465,
+  "lat": 54.7665414,
+  "lon": 11.8670030,
+  "tags": {
+    "amenity": "fast_food",
+    "fvst:navnelbnr": "1508230",
+    "name": "Jb'S Cajun & Creole Cuisine",
+    "ref:DK:cvr": "38197835",
+    "ref:DK:cvr:pnummer": "1029754779"
+  }
+},
+{
+  "type": "node",
+  "id": 12834741466,
+  "lat": 54.7673768,
+  "lon": 11.8773846,
+  "tags": {
+    "check_date:opening_hours": "2026-08-09",
+    "fvst:navnelbnr": "1441534",
+    "name": "Exotisk Marked",
+    "opening_hours:signed": "no",
+    "ref:DK:cvr": "42493066",
+    "ref:DK:cvr:pnummer": "1027296161",
+    "shop": "greengrocer",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894351097,
+  "lat": 54.7661986,
+  "lon": 11.8713583,
+  "tags": {
+    "clothes": "underwear",
+    "name": "Change",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894387274,
+  "lat": 54.7664686,
+  "lon": 11.8704624,
+  "tags": {
+    "brand": "Sportmaster",
+    "brand:wikidata": "Q61062124",
+    "name": "Sportmaster",
+    "shop": "sports"
+  }
+},
+{
+  "type": "node",
+  "id": 12894396344,
+  "lat": 54.7664073,
+  "lon": 11.8711059,
+  "tags": {
+    "name": "Maddox",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894396345,
+  "lat": 54.7669990,
+  "lon": 11.8684584,
+  "tags": {
+    "name": "Steen Andersen",
+    "shop": "jewelry"
+  }
+},
+{
+  "type": "node",
+  "id": 12894461807,
+  "lat": 54.7661281,
+  "lon": 11.8717669,
+  "tags": {
+    "name": "Sneax",
+    "shop": "shoes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894461813,
+  "lat": 54.7668467,
+  "lon": 11.8686944,
+  "tags": {
+    "name": "Solo",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894468860,
+  "lat": 54.7675673,
+  "lon": 11.8670089,
+  "tags": {
+    "name": "norslev.dk",
+    "opening_hours": "Mo-Fr 09:00-17:00; Sa 09:00-13:30",
+    "shop": "beauty",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 12894469675,
+  "lat": 54.7665229,
+  "lon": 11.8698307,
+  "tags": {
+    "name": "Ham og Hende",
+    "shop": "perfumery"
+  }
+},
+{
+  "type": "node",
+  "id": 12894471381,
+  "lat": 54.7665503,
+  "lon": 11.8691143,
+  "tags": {
+    "name": "Keis",
+    "shop": "jewelry"
+  }
+},
+{
+  "type": "node",
+  "id": 12894471396,
+  "lat": 54.7674222,
+  "lon": 11.8679968,
+  "tags": {
+    "brand": "Bog & idé",
+    "brand:wikidata": "Q12303981",
+    "name": "Bog & idé",
+    "shop": "books"
+  }
+},
+{
+  "type": "node",
+  "id": 12894472955,
+  "lat": 54.7663684,
+  "lon": 11.8700345,
+  "tags": {
+    "name": "Salon Jan",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 12894479092,
+  "lat": 54.7669418,
+  "lon": 11.8685428,
+  "tags": {
+    "name": "Louis Nielsen",
+    "shop": "optician"
+  }
+},
+{
+  "type": "node",
+  "id": 12894479583,
+  "lat": 54.7665524,
+  "lon": 11.8694746,
+  "tags": {
+    "name": "Kings Queens",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894480983,
+  "lat": 54.7658738,
+  "lon": 11.8728834,
+  "tags": {
+    "name": "Sørens",
+    "shop": "optician"
+  }
+},
+{
+  "type": "node",
+  "id": 12894489872,
+  "lat": 54.7662315,
+  "lon": 11.8709907,
+  "tags": {
+    "name": "Bold",
+    "shop": "beauty"
+  }
+},
+{
+  "type": "node",
+  "id": 12894510490,
+  "lat": 54.7667303,
+  "lon": 11.8691433,
+  "tags": {
+    "name": "Norlys",
+    "shop": "mobile_phone"
+  }
+},
+{
+  "type": "node",
+  "id": 12894520477,
+  "lat": 54.7668704,
+  "lon": 11.8689431,
+  "tags": {
+    "name": "MetteF",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894526943,
+  "lat": 54.7661105,
+  "lon": 11.8718631,
+  "tags": {
+    "name": "Sams",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894527180,
+  "lat": 54.7663368,
+  "lon": 11.8702315,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Flying Tiger Copenhagen",
+    "brand:wikidata": "Q2786319",
+    "fvst:navnelbnr": "512131",
+    "name": "Flying Tiger Copenhagen",
+    "ref:DK:cvr": "15690488",
+    "ref:DK:cvr:pnummer": "1017736155",
+    "shop": "variety_store",
+    "short_name": "Flying Tiger"
+  }
+},
+{
+  "type": "node",
+  "id": 12894529794,
+  "lat": 54.7664284,
+  "lon": 11.8708729,
+  "tags": {
+    "name": "youSee",
+    "shop": "mobile_phone"
+  }
+},
+{
+  "type": "node",
+  "id": 12894532729,
+  "lat": 54.7661692,
+  "lon": 11.8715516,
+  "tags": {
+    "female": "yes",
+    "male": "yes",
+    "name": "Mona Lisa",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 12894533143,
+  "lat": 54.7665126,
+  "lon": 11.8699212,
+  "tags": {
+    "name": "LF FIX",
+    "shop": "mobile_phone"
+  }
+},
+{
+  "type": "node",
+  "id": 12894533649,
+  "lat": 54.7661833,
+  "lon": 11.8722771,
+  "tags": {
+    "name": "Gjelsø",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894534619,
+  "lat": 54.7662348,
+  "lon": 11.8720892,
+  "tags": {
+    "name": "Wagner",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894572917,
+  "lat": 54.7664533,
+  "lon": 11.8706919,
+  "tags": {
+    "brand": "ONLY",
+    "brand:wikidata": "Q12329792",
+    "name": "ONLY",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894575196,
+  "lat": 54.7665006,
+  "lon": 11.8700831,
+  "tags": {
+    "name": "Skön",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 12894576175,
+  "lat": 54.7677402,
+  "lon": 11.8681727,
+  "tags": {
+    "hairdresser": "barber",
+    "name": "Mustafa",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 12894577239,
+  "lat": 54.7663815,
+  "lon": 11.8699369,
+  "tags": {
+    "brand": "Sport 24",
+    "brand:wikidata": "Q121503172",
+    "name": "Sport 24",
+    "opening_hours": "Mo-Th 09:30-17:30; Fr 09:30-18:00; Sa 09:30-14:00",
+    "shop": "sports"
+  }
+},
+{
+  "type": "node",
+  "id": 12894579330,
+  "lat": 54.7662898,
+  "lon": 11.8706238,
+  "tags": {
+    "brand": "Imerco",
+    "brand:wikidata": "Q12318163",
+    "name": "Imerco",
+    "shop": "houseware"
+  }
+},
+{
+  "type": "node",
+  "id": 12894579928,
+  "lat": 54.7666281,
+  "lon": 11.8690142,
+  "tags": {
+    "brand": "Synoptik",
+    "brand:wikidata": "Q10687541",
+    "name": "Synoptik",
+    "shop": "optician"
+  }
+},
+{
+  "type": "node",
+  "id": 12894580058,
+  "lat": 54.7667579,
+  "lon": 11.8688391,
+  "tags": {
+    "name": "Tippy",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894580946,
+  "lat": 54.7664971,
+  "lon": 11.8701628,
+  "tags": {
+    "name": "Dissing",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894583306,
+  "lat": 54.7662062,
+  "lon": 11.8695974,
+  "tags": {
+    "brand": "Deichmann",
+    "brand:wikidata": "Q664543",
+    "name": "Deichmann",
+    "shop": "shoes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894584763,
+  "lat": 54.7674974,
+  "lon": 11.8682277,
+  "tags": {
+    "name": "Catwalk",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894587778,
+  "lat": 54.7671487,
+  "lon": 11.8669140,
+  "tags": {
+    "name": "Gahrn-Jensen",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894588280,
+  "lat": 54.7672052,
+  "lon": 11.8684682,
+  "tags": {
+    "name": "Blog and Shop",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 12894588880,
+  "lat": 54.7672168,
+  "lon": 11.8671507,
+  "tags": {
+    "name": "Kicki Merkel",
+    "shop": "beauty"
+  }
+},
+{
+  "type": "node",
+  "id": 12894591605,
+  "lat": 54.7674064,
+  "lon": 11.8671389,
+  "tags": {
+    "name": "Estate Nykøbing Falster",
+    "office": "estate_agent"
+  }
+},
+{
+  "type": "node",
+  "id": 12894593458,
+  "lat": 54.7677606,
+  "lon": 11.8671202,
+  "tags": {
+    "name": "Taske huset",
+    "shop": "bag"
+  }
+},
+{
+  "type": "node",
+  "id": 12894602541,
+  "lat": 54.7660915,
+  "lon": 11.8674233,
+  "tags": {
+    "name": "Proink",
+    "shop": "tattoo"
+  }
+},
+{
+  "type": "node",
+  "id": 12894614176,
+  "lat": 54.7659233,
+  "lon": 11.8684521,
+  "tags": {
+    "female:signed": "no",
+    "male:signed": "no",
+    "name": "Friseurhuset",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 12908388615,
+  "lat": 54.7622306,
+  "lon": 11.8771671,
+  "tags": {
+    "fvst:navnelbnr": "1484706",
+    "name": "Medina",
+    "ref:DK:cvr": "45540944",
+    "ref:DK:cvr:pnummer": "1031311647",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 12996865525,
+  "lat": 54.7658499,
+  "lon": 11.8729790,
+  "tags": {
+    "name": "Perronens Genbrugsbutik",
+    "second_hand": "only",
+    "shop": "charity",
+    "website": "https://www.perron4800.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 13006745642,
+  "lat": 54.7669291,
+  "lon": 11.8911092,
+  "tags": {
+    "amenity": "cafe",
+    "facebook": "https://www.facebook.com/profile.php/?id=61586670405102",
+    "fvst:name": "Ppangea Park Falster / Cafe Rafiki",
+    "fvst:navnelbnr": "1516031",
+    "name": "Café Rafiki",
+    "ref:DK:cvr": "44884186",
+    "ref:DK:cvr:pnummer": "1030423778",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13008835370,
+  "lat": 54.7600812,
+  "lon": 11.8848230,
+  "tags": {
+    "facebook": "https://www.facebook.com/people/Bageriet-Bendix-Lyng/61575796302884/",
+    "fvst:navnelbnr": "1486392",
+    "name": "Bageriet Bendix & Lyng",
+    "ref:DK:cvr": "45422852",
+    "ref:DK:cvr:pnummer": "1031103572",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "node",
+  "id": 13008887434,
+  "lat": 54.7660362,
+  "lon": 11.8658337,
+  "tags": {
+    "amenity": "bar",
+    "fvst:navnelbnr": "1489751",
+    "name": "Toldbod Bar",
+    "ref:DK:cvr": "38747584",
+    "ref:DK:cvr:pnummer": "1031353331"
+  }
+},
+{
+  "type": "node",
+  "id": 13064508639,
+  "lat": 54.7674667,
+  "lon": 11.8771369,
+  "tags": {
+    "amenity": "fast_food",
+    "fvst:navnelbnr": "1489988",
+    "indoor_seating": "yes",
+    "name": "Casa Italia 4800",
+    "outdoor_seating": "yes",
+    "ref:DK:cvr": "45732193",
+    "ref:DK:cvr:pnummer": "1031490215"
+  }
+},
+{
+  "type": "node",
+  "id": 13073315098,
+  "lat": 54.7675199,
+  "lon": 11.8668577,
+  "tags": {
+    "fvst:navnelbnr": "1486189",
+    "name": "RueBirch",
+    "ref:DK:cvr": "44042762",
+    "ref:DK:cvr:pnummer": "1029296134",
+    "shop": "clothes",
+    "website": "https://ruebirch.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 13078822369,
+  "lat": 54.7695462,
+  "lon": 11.8663984,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "mexican",
+    "fvst:navnelbnr": "1489668",
+    "name": "Ozzy Mex",
+    "opening_hours": "Tu-Sa 16:00-20:00",
+    "phone": "+45 23355682",
+    "ref:DK:cvr": "45147290",
+    "ref:DK:cvr:pnummer": "1030758605",
+    "website": "https://ozzymex.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 13087936664,
+  "lat": 54.7582343,
+  "lon": 11.8813132,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "fvst:navnelbnr": "1492685",
+    "name": "Beirut Pizza Nykøbing Falster",
+    "opening_hours": "15:00-21:00",
+    "phone": "+45 51737358",
+    "ref:DK:cvr": "45753506",
+    "ref:DK:cvr:pnummer": "1031511794",
+    "takeaway": "yes",
+    "website": "https://www.beirut-pizza.dk/"
+  }
+},
+{
+  "type": "node",
+  "id": 13104181198,
+  "lat": 54.7658452,
+  "lon": 11.8708485,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Fri BikeShop",
+    "brand:wikidata": "Q80575447",
+    "name": "Fri BikeShop",
+    "opening_hours": "Mo-Fr 09:00-17:00,Sa 10:00-13:00",
+    "phone": "+45 54851306",
+    "shop": "bicycle"
+  }
+},
+{
+  "type": "node",
+  "id": 13147147826,
+  "lat": 54.7655689,
+  "lon": 11.8755192,
+  "tags": {
+    "amenity": "bar",
+    "fvst:navnelbnr": "1481077",
+    "name": "Billy Booze",
+    "ref:DK:cvr": "20442832",
+    "ref:DK:cvr:pnummer": "1030981045"
+  }
+},
+{
+  "type": "node",
+  "id": 13234279188,
+  "lat": 54.7593947,
+  "lon": 11.8541576,
+  "tags": {
+    "brand": "JYSK",
+    "brand:wikidata": "Q138913",
+    "name": "JYSK",
+    "shop": "furniture"
+  }
+},
+{
+  "type": "node",
+  "id": 13235976977,
+  "lat": 54.7592256,
+  "lon": 11.8488636,
+  "tags": {
+    "alt_name": "T. Hansen",
+    "branch": "Nykøbing Falster",
+    "brand": "thansen",
+    "brand:wikidata": "Q12338957",
+    "name": "thansen",
+    "shop": "car_parts",
+    "website": "https://www.thansen.dk/butikker/nykoebingfalster"
+  }
+},
+{
+  "type": "node",
+  "id": 13452507482,
+  "lat": 54.7586740,
+  "lon": 11.8493381,
+  "tags": {
+    "branch": "Guldborgsund",
+    "brand": "Big Dollar",
+    "fvst:navnelbnr": "1504747",
+    "name": "Big Dollar Guldborgsund",
+    "ref:DK:cvr": "42255033",
+    "ref:DK:cvr:pnummer": "1031497562",
+    "shop": "variety_store"
+  }
+},
+{
+  "type": "node",
+  "id": 13452507483,
+  "lat": 54.7719343,
+  "lon": 11.8647482,
+  "tags": {
+    "amenity": "restaurant",
+    "facebook": "https://www.facebook.com/pomlenakke/",
+    "fvst:name": "Falsters Kyst",
+    "fvst:navnelbnr": "1504864",
+    "name": "Pomle Nakke på Slotsbryggen",
+    "opening_hours": "Tu-Sa 09:00-21:00;Su 09:00-16:00",
+    "phone": "+45 54445131",
+    "ref:DK:cvr": "41319879",
+    "ref:DK:cvr:pnummer": "1025772551",
+    "website": "https://falsterskyst.com/find-vej-aabningstider/"
+  }
+},
+{
+  "type": "node",
+  "id": 13473568571,
+  "lat": 54.7584404,
+  "lon": 11.8503209,
+  "tags": {
+    "branch": "Nykøbing Falster",
+    "brand": "Kirppu",
+    "brand:wikidata": "Q130303972",
+    "consignment": "yes",
+    "fvst:navnelbnr": "1514206",
+    "name": "Kirppu",
+    "phone": "+45 70250012",
+    "ref:DK:cvr": "36506598",
+    "ref:DK:cvr:pnummer": "1029881533",
+    "shop": "second_hand",
+    "website": "https://genbrugguide.dk/kirppu-nykobing-falster/"
+  }
+},
+{
+  "type": "node",
+  "id": 13592550834,
+  "lat": 54.7653678,
+  "lon": 11.8728174,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "burger",
+    "facebook": "https://www.facebook.com/people/BIG-crunch/61585148796584/",
+    "fvst:navnelbnr": "1516169",
+    "name": "BIG CRUNCH",
+    "ref:DK:cvr": "43167936",
+    "ref:DK:cvr:pnummer": "1032018684"
+  }
+},
+{
+  "type": "node",
+  "id": 14205955207,
+  "lat": 54.7595205,
+  "lon": 11.8507842,
+  "tags": {
+    "name": "ILVA",
+    "shop": "furniture"
+  }
+},
+{
+  "type": "node",
+  "id": 14205955208,
+  "lat": 54.7593317,
+  "lon": 11.8507456,
+  "tags": {
+    "name": "BR",
+    "shop": "toys"
+  }
+},
+{
+  "type": "node",
+  "id": 14205955209,
+  "lat": 54.7591768,
+  "lon": 11.8506948,
+  "tags": {
+    "brand": "Sport 24",
+    "brand:wikidata": "Q121503172",
+    "name": "Sport 24 Outlet",
+    "shop": "sports"
+  }
+},
+{
+  "type": "node",
+  "id": 14205955210,
+  "lat": 54.7587335,
+  "lon": 11.8506785,
+  "tags": {
+    "name": "BabySam",
+    "shop": "baby_goods"
+  }
+},
+{
+  "type": "node",
+  "id": 14205955211,
+  "lat": 54.7584121,
+  "lon": 11.8506074,
+  "tags": {
+    "brand": "Skousen",
+    "brand:wikidata": "Q12335777",
+    "name": "Skousen",
+    "shop": "appliance"
+  }
+},
+{
+  "type": "node",
+  "id": 14205955247,
+  "lat": 54.7598371,
+  "lon": 11.8529302,
+  "tags": {
+    "brand": "Drømmeland",
+    "brand:wikidata": "Q5306688",
+    "name": "Drømmeland",
+    "shop": "bed"
+  }
+},
+{
+  "type": "node",
+  "id": 14205955248,
+  "lat": 54.7598828,
+  "lon": 11.8542671,
+  "tags": {
+    "name": "Vordingborg Køkkenet",
+    "shop": "kitchen"
+  }
+},
+{
+  "type": "node",
+  "id": 14205955338,
+  "lat": 54.7592890,
+  "lon": 11.8479775,
+  "tags": {
+    "brand": "Lager 157",
+    "brand:wikidata": "Q10553200",
+    "name": "Lager 157",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 14206057537,
+  "lat": 54.7669218,
+  "lon": 11.8725213,
+  "tags": {
+    "amenity": "dentist",
+    "healthcare": "dentist",
+    "name": "tandlægen.dk"
+  }
+},
+{
+  "type": "node",
+  "id": 14206057538,
+  "lat": 54.7668333,
+  "lon": 11.8729025,
+  "tags": {
+    "brand": "H&M",
+    "brand:wikidata": "Q188326",
+    "name": "H&M",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 14434201788,
+  "lat": 54.7681107,
+  "lon": 11.8542823,
+  "tags": {
+    "amenity": "cafe",
+    "email": "cafeweekend@outlook.dk",
+    "name": "Café Weekend",
+    "opening_hours": "Fr 12:00-17:00; Sa-Su 09:00-16:00",
+    "phone": "+45 26 81 17 69",
+    "website": "https://cafeweekend.dk"
+  }
+}
+
+  ]
+}
