@@ -353,7 +353,95 @@ def shelter(wid):
         h.foot = foot; h.door = P(-1, W / 2); return h
     return make
 
-BUILD = {615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
+def folketidende(foot):
+    """Lolland-Falsters Folketidende and Radio Sydhavsoeerne, Tvaergade 20: three storeys of pale yellow brick with a grid of thin concrete posts, dark bands and wooden slats towards the street, a black glazed porch,
+    and pale grey bays, two spiral stairs and a loading platform at the back. Street View Oct 2025 (street, north gable and the yard) + aerial photo. Guessed: the wall towards the southern car park, heights and window sizes."""
+    h = House(553474300, 'Folketidende'); h.dwall = []; h.extra = []; lv = [0, 0, 0, 0, 0, 0, 0, 0]; r = random.Random(7)
+    YB, CONC, DK, BLK_, BAT, STEEL, PALE = (.52, .43, .255), (.40, .385, .35), (.040, .037, .045), (.017, .018, .021), (.36, .27, .20), (.30, .325, .34), (.47, .48, .50)
+    SKY, SKY2 = (.30, .36, .41), (.19, .24, .285); H = 10.7
+    N, S, W1, W2, T, V, X, A = (425.1, -123.4), (412.2, -147.3), (421.6, -152.3), (419.3, -156.6), (435.5, -165.3), (442.7, -151.9), (425.7, -142.8), (433.6, -128.0)
+    ring = [N, S, W1, W2, T, V, X, A]; F = [h.face(ring[i], ring[(i + 1) % 8]) for i in range(8)]; st, s1, s2, so, ea, yn, ye, ng = F
+    for f in F: f.rect(0, f.L, 0, H, YB); f.rect(0, f.L, 0, .75, BLK_, .03); f.box(0, f.L, H - .16, H + .1, DK, .08)
+    h.lid(ring, H, (.33, .33, .32), True); LEV = [(1.1, 3.8), (4.55, 6.85), (7.55, 9.85)]
+    def grid(f, a, b, rows, skip=()):                   # rows from the ground up: w = window, s = window with a low opening pane, b = wooden slats
+        n = len(rows[0]); u = (b - a) / n; f.rect(a, b, .02, H - .16, DK, .04)
+        for (z0, z1), row in zip(LEV, rows):
+            for i, c in enumerate(row):
+                s0, s1_ = a + i * u + .09, a + (i + 1) * u - .09
+                if c == '-': continue
+                if c == 'b':
+                    f.rect(s0, s1_, z0 - .15, z1 + .1, BLK_, .06); m = 9; w = (s1_ - s0) / m; [f.rect(s0 + k * w, s0 + (k + .62) * w, z0 - .2, z1 + .15, BAT, .14) for k in range(m)]; continue
+                g = SKY if r.random() < .55 else SKY2; f.rect(s0, s1_, z0, z1, BLK_, .06)
+                if c == 's': m = z0 + .4 * (z1 - z0); f.rect(s0 + .06, s1_ - .06, z0 + .06, m - .04, g, .08); f.rect(s0 + .06, s1_ - .06, m + .04, z1 - .06, g, .08)
+                else: f.rect(s0 + .06, s1_ - .06, z0 + .06, z1 - .06, g, .08)
+        for i in range(n + 1): f.box(a + i * u - .07, a + i * u + .07, .25, H - .2, CONC, .26)
+        return u
+    grid(st, 5.8, 15.5, ['bww-----', 'wsbwwsbw', 'bwwsbwws']); u = grid(st, 16.3, 26.3, ['--bwwwwb', 'bwswwsbw', 'wbswwsww'])
+    for i in (2, 3, 4, 5): st.label(16.3 + (i + .5) * u, 4.72, 1.0, .2, .1, 'Radio Sydhavsøerne', '#2b56a8')
+    st.label(3.0, 9.0, 4.9, .95, .12, 'FOLKETIDENDE', '#4d5a72'); st.window(4.3, 1.2, 2.7, 1.9, 2, 1, BLK_); st.box(5.68, 5.8, 0, H, STEEL, .16)
+    grid(ng, 4.35, 9.25, ['wwwb', 'bsbw', 'wswb']); ng.window(1.9, 1.3, 2.7, 1.0, 1, 1, BLK_)
+    # the porch: a black drum, a glass door, a glazed front and a zinc edge
+    P = lambda s, o: st.p(s, 0, o)[:2]; dr = [(9.7, 0)] + [(9.7 + 2.3 * (1 - math.cos(t)), 2.1 * math.sin(t)) for t in (.35, .75, 1.15, math.pi / 2)]; D = [P(*q) for q in dr]
+    for a, b in zip(D, D[1:]): h.face(a, b).rect(0, 1, 0, 3.6, DK, rel=True)
+    f = h.face(P(12, 2.1), P(18.6, 2.1)); g = h.face(P(18.6, 2.1), P(18.6, 0)); f.rect(0, f.L, 0, 3.6, BLK_); g.rect(0, g.L, 0, 3.6, BLK_)
+    f.rect(.08, .95, .1, 2.75, (.16, .19, .20), .03); f.rect(.08, .95, 2.85, 3.5, SKY2, .03); f.label(.52, 3.15, .5, .4, .06, '20', '#e8e8e4'); f.box(.82, .86, .9, 2.0, STEEL, .1, .04)
+    for k in range(5): a = 1.08 + k * 1.1; f.rect(a, a + 1.02, .8, 2.75, (.20, .235, .255) if k % 2 else (.15, .18, .20), .03); f.rect(a, a + 1.02, 2.85, 3.5, SKY2, .03)
+    for k in range(2): g.rect(.1 + k * 1.0, 1.02 + k * 1.0, .8, 3.5, SKY2, .03)
+    c = h.face(P(11.35, 1.95), P(12, 2.1)); c.label(c.L / 2, 2.15, .55, .13, .04, 'FOLKETIDENDE', '#e8e8e4'); c.label(c.L / 2, 1.9, .55, .11, .04, 'KUNDECENTRET', '#e8e8e4')
+    q = [P(8.6, 0), P(8.6, .9), P(10.9, 2.5), P(18.95, 2.5), P(18.95, 0)]; Q = q if Polygon(q).exterior.is_ccw else q[::-1]
+    for a, b in zip(Q, Q[1:] + Q[:1]): h.face(a, b).rect(0, 1, 3.55, 3.95, STEEL, rel=True)
+    h.lid(q, 3.95, (.20, .215, .225)); h.lid(q, 3.56, DK)
+    # the yard: brick with a few windows, a pale strip in the corner, doors to the spiral stairs, pale bays
+    def pale(f, a, b, n, low=1.45):
+        u = (b - a) / n; f.rect(a, b, .75, H - .16, PALE, .04)
+        for i in range(n):
+            for z0, z1 in ((low, 3.6), (5.0, 6.75), (8.0, 9.6)): s0, s_ = a + i * u + .1, a + (i + 1) * u - .1; f.rect(s0, s_, z0, z1, BLK_, .06); f.rect(s0 + .06, s_ - .06, z0 + .06, z1 - .06, SKY if r.random() < .4 else SKY2, .08)
+        for i in range(n + 1): f.box(a + i * u - .06, a + i * u + .06, .1, H - .2, CONC, .24)
+    pale(yn, 8.6, yn.L - .1, 9); yn.window(5.4, 1.5, 3.0, 2.2, 2, 1, BLK_)
+    pale(ea, 1.0, 13.9, 12, 1.9); pale(so, 5.2, 13.2, 7)
+    ye.rect(1.5, 2.3, .75, H - .16, PALE, .04); [ye.rect(1.55, 2.25, z, z + 1.0, BLK_, .07) for z in (1.9, 5.0, 8.1)]
+    for a, z0, z1, w in ((6.3, 1.5, 3.0, 2.2), (6.0, 5.0, 6.2, 1.9), (9.4, 1.5, 3.3, 2.9), (9.2, 5.0, 6.6, 2.6)): ye.window(a, z0, z1, w, 2, 1, BLK_)
+    ye.rect(12.2, 14.2, .75, H - .16, PALE, .04); ye.window(13.2, 1.5, 3.5, 1.9, 1, 1, BLK_)
+    def post(c, w, z0, z1, col): h.block([(c[0] + a * w, c[1] + b * w) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], z0, z1, col)
+    def spiral(f, s, d):                                # door d, stair pole at s, both along the wall
+        c = f.p(s, 0, 1.75)[:2]; post(c, .07, 0, 9.3, STEEL); n = 38
+        for z in (4.1, 7.3):
+            f.rect(d - .5, d + .5, z + .08, z + 2.3, BLK_, .06); f.rect(d - .4, d + .4, z + .2, z + 2.2, SKY2, .09); a, b = min(d - .6, s), max(d + .6, s)
+            f.box(a, b, z - .1, z, STEEL, 1.1); f.box(a, b, z + .95, z + 1.0, STEEL, 1.1, 1.06); m = max(2, round((b - a) / .3)); [f.box(a + k * (b - a) / m - .012, a + k * (b - a) / m + .012, z, z + .95, STEEL, 1.1, 1.07) for k in range(m + 1)]
+        for k in range(n):
+            t, t1 = k * .36, (k + 1) * .36; z = (k + 1) * 7.3 / n; p = lambda q_, r_: (c[0] + r_ * math.cos(q_), c[1] + r_ * math.sin(q_))
+            tr = [p(t, .08), p(t, .9), p(t1, .9), p(t1, .08)]; h.block(tr, z - .05, z, STEEL); a, b = p(t, .9), p(t1, .9)
+            h.quad([(*a, z + .85), (*b, z + 1.04), (*b, z + 1.09), (*a, z + .9)], STEEL); h.quad([(*b, z + 1.04), (*a, z + .85), (*a, z + .9), (*b, z + 1.09)], STEEL); post(a, .015, z, z + .9, STEEL)
+        h.dwall.append(dict(p=[(c[0] + 1 * a, c[1] + 1 * b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], z=lv))
+    spiral(ye, 15.3, 13.2); spiral(yn, 7.5, 9.2)
+    # loading platform with a chain rail and steps along the east end
+    q = [ea.p(s, 0, o)[:2] for s, o in ((.6, 0), (.6, 1.5), (11.4, 1.5), (11.4, 0))]; h.block(q, 0, 1.2, (.42, .42, .41), (.30, .295, .28)); h.dwall.append(dict(p=[ea.p(s, 0, o)[:2] for s, o in ((.6, 0), (.6, 1.6), (13.4, 1.6), (13.4, 0))], z=lv))
+    for k in range(6): h.block([ea.p(s, 0, o)[:2] for s, o in ((11.4 + k * .32, 0), (11.4 + k * .32, 1.4), (11.72 + k * .32, 1.4), (11.72 + k * .32, 0))], 0, 1.0 - k * .17, (.36, .355, .34))
+    for k in range(8): post(ea.p(.75 + k * 1.5, 0, 1.4)[:2], .03, 1.2, 2.2, STEEL)
+    for z in (1.72, 2.14): ea.box(.75, 11.25, z, z + .035, STEEL, 1.42, 1.385)
+    # roof: masts for the radio and a few vents
+    for x, y, z in ((430.6, -127.6, 13.6), (427.6, -128.4, 14.2), (428.3, -128.7, 13.4), (427.9, -127.7, 13.7)): post((x, y), .05, H, z, STEEL); post((x, y), .13, z - 1.5, z - .2, (.62, .63, .63))
+    for x, y, w in ((424.5, -139, .45), (421, -146, .6), (430.5, -154, .7), (434, -158, .4)): post((x, y), w, H, H + .9, STEEL)
+    # beds, bollards and stones towards the street
+    for s0, s1_, o in ((1.0, 2.9, 1.5), (3.5, 5.3, 1.5), (19.6, 21.6, 1.4), (23.4, 25.2, 1.2)):
+        h.extra.append(Polygon([P(s0, .35), P(s1_, .35), P(s1_, o + .1), P(s0, o + .1)]))
+        n = round((s1_ - s0) / .95)
+        for i in range(n):                              # shrubs: rounded lumps of two greens
+            c_, R_, ht = P(s0 + (i + .5) * (s1_ - s0) / n, .35 + o / 2), .62 + .12 * r.random(), 1.15 + .4 * r.random(); pr = [(.35, .1), (1, .45), (.95, .75), (.6, .97), (0, 1)]
+            for (r0, z0), (r1, z1) in zip(pr, pr[1:]):
+                for k in range(8): a0, a1 = k * math.pi / 4, (k + 1) * math.pi / 4; pt = lambda q_, t_, z_: (c_[0] + q_ * R_ * math.cos(t_), c_[1] + q_ * R_ * math.sin(t_), z_ * ht); h.quad([pt(r0, a0, z0), pt(r0, a1, z0), pt(r1, a1, z1), pt(r1, a0, z1)], ((.055, .085, .025), (.085, .115, .035), (.04, .065, .02))[(k * 5 + i) % 3])
+    for s, o in ((.6, 2.4), (3.2, 2.45), (5.7, 2.45), (9.2, 2.6), (19.4, 2.4), (22.4, 2.3), (25.6, 2.3)): c_ = P(s, o); post(c_, .07, 0, .85, BLK_); post(c_, .1, .85, 1.0, BLK_)
+    for s in (6.4, 7.2): post(P(s, 1.0), .14, 0, .6, (.33, .33, .32))
+    h.foot = Polygon([N, P(8.6, 0)] + [P(*q_) for q_ in dr[1:]] + [P(18.6, 2.1), P(18.6, 0), S, W1, W2, T, V, X, A]); h.door = P(12.5, 3.2)
+    h.pois = [('Folketidende', 'kontor', 'newspaper'), ('Radio Sydhavsøerne', 'kontor', 'radio')]; return h
+CLAIMED = {'Lolland-Falsters Folketidende A/S'}         # address point lies in the block next door: the name belongs to a house modelled here
+_st = lambda s, o: (425.1 - .4742 * s - .8804 * o, -123.4 - .8804 * s + .4742 * o)
+FOLKE_SQ = [(Polygon([(433.6, -128), (425.1, -123.4), (421.5, -118.5), (426, -110.5), (436.5, -109), (446, -121), (451, -130), (456.5, -139), (460, -150), (450, -166), (443, -171), (434, -166), (442.7, -151.9), (425.7, -142.8)]), (88, 86, 84)),   # paved yard, soil in the beds, cobbles by the porch
+            (Polygon([_st(.4, 0), _st(5.6, 0), _st(5.6, 2.3), _st(.4, 2.3)]), (72, 58, 46)), (Polygon([_st(19, 0), _st(27, 0), _st(27, 2.2), _st(19, 2.2)]), (72, 58, 46)), (Polygon([_st(5.8, 0), _st(19, 0), _st(19, 2.9), _st(5.8, 2.9)]), (118, 113, 106))]
+def yard_cars():
+    f = Face(None, (425.7, -142.8), (433.6, -128.0)); th = math.atan2(f.n[0], f.n[1]); return [(*f.p(s, 0, 3.1)[:2], th) for s in (3.4, 6.0, 8.6, 11.2)]
+
+BUILD = {553474300: folketidende, 615805772: duomo, 454207218: pakhus, 429567297: kvickly, 102471665: station, **{i: shelter(i) for i in (615804678, 615804577, 614430634)}}
 OFFGROUND = {372211979, 372211980, 372211981, 372211983, 405146700, 497282110}   # Kvickly's roof car park, its ramp and a footbridge: not at street level, so they are not drawn as roads through the shop
 _L = math.dist(S0, SW); _P = frame(S0, ((SW[0] - S0[0]) / _L, (SW[1] - S0[1]) / _L))
 FORECOURT = [Polygon([KV_RAMP(-9, -4), KV_RAMP(4, -3.4), KV_RAMP(4, 3.4), KV_RAMP(-9, 4)]), Polygon([(383, -349), (388, -372), (400, -362), (408, -343), (416, -349), (436, -318), (441, -321), (444, -316), (436, -300), (424, -306), (405, -330)]),

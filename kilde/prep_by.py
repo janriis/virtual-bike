@@ -109,7 +109,7 @@ for p in PARK: fill(p, (70, 70, 73))
 RAILS = [LineString([xy(p) for p in e['geometry']]) for e in tagged('railway', ('rail',), ('way',)) if len(e['geometry']) > 1 and e['tags'].get('tunnel') != 'yes']
 yard = unary_union([r.buffer(3.6) for r in RAILS] + [huse.YARD]).buffer(4).buffer(-4)       # gravel under and between the tracks, in the whole town
 RD_ = unary_union([LineString([xy(p) for p in e['geometry']]).buffer(5.5 if e['tags']['highway'] in ('primary', 'secondary', 'tertiary') else 2.2) for e in tagged('highway', None, ('way',)) if len(e['geometry']) > 1 and e['tags'].get('bridge') is None and e['tags'].get('tunnel') is None])
-yard = yard.difference(RD_); fill(yard, (122, 111, 97)); [fill(*q) for q in huse.STATION_SQ]; print('railway gravel, ha', round(yard.area / 1e4, 1))
+yard = yard.difference(RD_); fill(yard, (122, 111, 97)); [fill(*q) for q in huse.STATION_SQ + huse.FOLKE_SQ]; print('railway gravel, ha', round(yard.area / 1e4, 1))
 for g in water: fill(g, (48, 75, 85))
 surf.write_to_png('tex_land_raw.png')
 from PIL import Image
@@ -134,12 +134,13 @@ SHOPV = {159540344: dict(style=1, tint=(0.50, 0.21, 0.13), roof=2, rc=0, H=3.4, 
 SITE = {615804561: dict(fl=3, style=0, tint=(0.90, 0.72, 0.33), roof=1, rc=0, fill=dict(W='cafe', S='toj', N=None, E=None), extra=[('My Apartment', 'clothes', 280.4, -160.5)],
                         deco=dict(win=[.06, .30, .24], band=[.86, .86, .83], awn=[.035, .035, .04], gable=(280, -161), sign='MIDTPUNKTET')),      # Midtpunktet, Jernbanegade/Skolegade - Street View Jul 2022 + Oct 2025
         781611828: dict(fl=3, style=3, tint=(0.90, 0.90, 0.88), roof=0, rc=2, fill=dict(S='toj')),                                                # white modern shop building next door - Jul 2022
+        553474298: dict(fl=2, style=1, tint=(0.62, 0.52, 0.30), roof=1, rc=1),                                                                     # Tvaergade 19 across the yard from Folketidende, yellow brick, dark roof - Oct 2025
         615807016: dict(fl=2, style=1, tint=(0.46, 0.17, 0.11), roof=1, rc=1)}                                                                     # Skolegade 10, red brick with dormers - Oct 2025
 NAMED = [LineString([xy(p) for p in e['geometry']]) for e in tagged('highway', ('pedestrian', 'residential', 'tertiary', 'secondary', 'primary', 'unclassified', 'living_street', 'service'), ('way',)) if len(e['geometry']) > 1]
 NT = STRtree(NAMED); have = {p['name'] for p in S['pois']}; POI = []
 for e in json.load(open('by_butikker.json'))['elements']:
     t_ = e['tags']; k_ = t_.get('shop') or t_.get('amenity') or t_.get('office'); q_ = xy(e)
-    if k_ in ('fuel', 'taxi') or t_['name'] in have and math.hypot(*q_) < 260: continue
+    if k_ in ('fuel', 'taxi') or t_['name'] in huse.CLAIMED or t_['name'] in have and math.hypot(*q_) < 260: continue
     POI.append(dict(name=t_['name'], k=k_, p=q_, used=False))
 def disp_of(k): return S['dmap'].get(k, 'generic')
 def fronts(ring, own):
