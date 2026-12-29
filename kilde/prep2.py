@@ -39,7 +39,7 @@ OV=[((7,36),   dict(style=0,tint=(0.80,0.55,0.12),floors=2,dark_roof=False,nosho
     ((-43,-216),dict(style=0,tint=(0.85,0.68,0.36),floors=2,dark_roof=False,note='Langgades sydende, vestsiden: gult pudset hus med rød pubfacade – Street View sep. 2025'))]
 # Per-wall zones inside one large footprint: (point in building, (x0,y0,x1,y1), style, tint)
 ZN=[((-50,30),(-200,110,200,400),0,(0.86,0.85,0.82))]       # Slotsgade vest, nordlige del: hvid puds
-import gader
+import gader, gadehuse
 STLINE={st.name:LineString(list(st.line.coords)) for st in gader.make_streets(lambda wid: next(([xy(p) for p in e['geometry']] for e in el if e['type']=='way' and e['id']==wid),None))}
 ovmap={}
 for pt,o in OV:
@@ -102,6 +102,7 @@ for B in S['buildings']:                      # shops named in the street survey
     if fx and fx.get('name'):
         c=Polygon(B['ring']).centroid; ln=STLINE[fx['street']]; q=ln.interpolate(ln.project(c)); kd=fx['shop']
         pois.append(dict(name=fx['name'],k=kd,kind='mad' if kd in('restaurant','cafe','bar') else 'butik',disp=DISP.index(kd),p=(c.x+(q.x-c.x)*0.7,c.y+(q.y-c.y)*0.7),street=fx['street']))
+pois=[P for P in pois if not gadehuse.taken(P['name'],P['p'])]       # shops that have their own house in gadehuse.py
 def segdist(p,a,b):
     dx,dy=b[0]-a[0],b[1]-a[1]; L2=dx*dx+dy*dy; t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2)); return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy),t
 per={}

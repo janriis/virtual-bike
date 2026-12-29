@@ -1,0 +1,363 @@
+# Streets rebuilt house by house from Street View. OpenStreetMap maps the old town as whole blocks; here the street side of a block is
+# replaced by its real houses: width, storeys, colours, windows, gables, dormers, shop fronts and the gateways that lead to the yards behind.
+# Pictures are only used as reference - no imagery is included. Heights are judged by eye.
+# Jernbanegade: pictures from July 2022 (west of Tvaergade) and October 2025 (the crossings at both ends). Shop names: OpenStreetMap, December 2026.
+import json, math, os
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union, substring
+import huse
+from huse import House, Face, GLASS
+import geo
+
+P = dict
+WHITE, CREAM, PINK, LGREY, GREY, STONE = (.74, .74, .71), (.70, .59, .41), (.62, .47, .39), (.56, .57, .57), (.36, .37, .38), (.60, .57, .50)
+DARK, BLACK, SLATE, TILE, TILEB, COPPER = (.05, .05, .052), (.022, .022, .022), (.075, .08, .09), (.40, .105, .055), (.22, .085, .055), (.10, .23, .19)
+B = lambda *c: (*c, 1)                                                                  # brick wall (drawn with the brick surface)
+RED, DRED, ORED, BROWN, YBRICK = B(.38, .13, .085), B(.27, .085, .06), B(.47, .19, .11), B(.26, .125, .09), B(.46, .35, .21)
+
+class Hus(House):
+    def __init__(s, name): super().__init__(0, name); s.brick, s.shopq, s.parts = [], [], []
+    def quad(s, pts, c, roof=False):
+        if len(c) == 4 and not roof: s.brick.append((pts, s.col(c[:3])))
+        else: super().quad(pts, c[:3], roof)
+    def glass(s, pts, kind, uv): s.shopq.append((pts, kind, uv))
+    def out(s, disp):
+        o = s.foot.exterior.coords[0]; cm = lambda v: int(round(v * 100)); rel = lambda pts: [cm(w) for p in pts for w in (p[0] - o[0], p[1] - o[1], p[2])]
+        d = super().out(); d['b'] = [n for pts, c in s.brick for n in [c] + rel(pts)]; d['s'] = [n for pts, k, uv in s.shopq for n in [disp.index(k)] + [cm(v) for v in uv] + rel(pts)]; return d
+
+# ------------------------------------------------------------------ one house
+def cross(p, u, q, v):
+    d = u[0] * v[1] - u[1] * v[0]; t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / d; return (p[0] + u[0] * t, p[1] + u[1] * t)
+def house(name, front, segs, D=10.5, e=6.6, r=3.4, wall=WHITE, roof=TILE, kind='saddle', side=None, ends=(1, 1)):
+    """front = points along the street, left to right seen from outside; segs = one description per stretch (a cut-off corner is a stretch marked cham=True)"""
+    h = Hus(name); n = len(front) - 1; F = [h.face(front[i], front[i + 1]) for i in range(n)]; main = [i for i in range(n) if not segs[i].get('cham')]
+    def inner(d):                                      # the front line moved d metres into the plot; a cut-off corner shrinks to a point
+        L = []; pts = {}
+        for i in main: f = F[i]; L.append(((f.a[0] - f.n[0] * d, f.a[1] - f.n[1] * d), f.t, i))
+        pts[0] = L[0][0]
+        for (p, u, i), (q, v, j) in zip(L, L[1:]):
+            x = cross(p, u, q, v)
+            for k in range(i + 1, j + 1): pts[k] = x
+        p, u, i = L[-1]; f = F[i]; pts[n] = (p[0] + u[0] * f.L, p[1] + u[1] * f.L); return [pts[k] for k in range(n + 1)]
+    mid = D / 2; k1 = r / mid; mans = kind == 'mansard'; m0, mz = 1.2, 2.5
+    zr = (lambda t: e + mz * t / m0 if t < m0 else e + mz + (r - mz) * (t - m0) / (mid - m0)) if mans else (lambda t: e + k1 * t)
+    inv = lambda z: (z - e) / mz * m0 if mans and z < e + mz else (m0 + (z - e - mz) / max(.01, r - mz) * (mid - m0) if mans else (z - e) / max(k1, .01))
+    back, ridge = inner(D), inner(mid); side = side or (wall if len(wall) == 4 else tuple(v * .92 for v in wall))
+    h.foot = Polygon(list(front) + back[::-1]).buffer(0); h.foot = max(h.foot.geoms, key=lambda g: g.area) if hasattr(h.foot, 'geoms') else h.foot
+    holes = []
+    for i, f in enumerate(F):
+        sp = segs[i]; w_ = sp.get('wall', wall); ports = sorted(sp.get('port', []), key=lambda q: q[0]); x = 0
+        for (a, b, hp) in ports:
+            a, b = a * f.L, b * f.L
+            if a > x + .01: f.rect(x, a, 0, e, w_)
+            f.rect(a, b, hp, e, w_); x = b
+            pin = lambda s_, d, z: f.p(s_, z, -d)
+            c = tuple(v * .8 for v in side[:3])
+            h.quad([pin(a, 0, 0), pin(a, D, 0), pin(a, D, hp), pin(a, 0, hp)], c); h.quad([pin(b, D, 0), pin(b, 0, 0), pin(b, 0, hp), pin(b, D, hp)], c)
+            h.quad([pin(a, 0, hp), pin(a, D, hp), pin(b, D, hp), pin(b, 0, hp)], tuple(v * .7 for v in c)); holes.append(Polygon([f.p(a, 0, 1)[:2], f.p(b, 0, 1)[:2], f.p(b, 0, -D - 1)[:2], f.p(a, 0, -D - 1)[:2]]))
+        if x < f.L - .01: f.rect(x, f.L, 0, e, w_)
+        bp = h.face(back[i + 1], back[i]) if math.dist(back[i], back[i + 1]) > .1 else None
+        if bp:                                         # rear wall, open where a gateway comes out
+            cuts = sorted((bp.L - b * f.L * bp.L / f.L, bp.L - a * f.L * bp.L / f.L, hp) for a, b, hp in ports); x = 0
+            for a, b, hp in cuts: bp.rect(x, a, 0, e, side); bp.rect(a, b, hp, e, side); x = b
+            bp.rect(x, bp.L, 0, e, side)
+            for fl in range(int((e - 1.2) // 2.9)):
+                for q in range(int(bp.L // 3)):
+                    s_ = (q + .5) * bp.L / max(1, int(bp.L // 3))
+                    if not any(a - .8 < s_ < b + .8 for a, b, _ in cuts): bp.window(s_, 1 + fl * 2.9, 2.4 + fl * 2.9, 1.1, 2, 1, WHITE)
+    for (p, q, m, on) in ((back[0], front[0], ridge[0], ends[0]), (front[-1], back[-1], ridge[-1], ends[1])):          # end walls against the neighbours
+        if not on: continue
+        g = h.face(p, q); g.rect(0, g.L, 0, e, side)
+        if kind == 'saddle': g.poly([(0, e), (g.L, e), (g.L / 2, e + r)], side)
+        elif mans: g.poly([(0, e), (g.L, e), (g.L - m0, e + mz), (g.L / 2, e + r), (m0, e + mz)], side)
+    if kind == 'flat':
+        ring = list(h.foot.exterior.coords)[:-1]; h.lid(ring, e - .25, (.13, .13, .135), True)
+        for i, f in enumerate(F): f.box(-.02, f.L + .02, e - .05, e + .12, segs[i].get('cap', LGREY), .06, -.25)
+    else:
+        ov = .3
+        for i, f in enumerate(F):
+            o0 = [f.p(0, 0, ov)[:2], f.p(f.L, 0, ov)[:2]]
+            if mans:
+                a = inner(m0); h.slope([(*f.p(0, 0, .1)[:2], e), (*f.p(f.L, 0, .1)[:2], e), (*a[i + 1], e + mz), (*a[i], e + mz)], roof); h.slope([(*a[i], e + mz), (*a[i + 1], e + mz), (*ridge[i + 1], e + r), (*ridge[i], e + r)], roof)
+            else: h.slope([(*o0[0], e - k1 * ov), (*o0[1], e - k1 * ov), (*ridge[i + 1], e + r), (*ridge[i], e + r)], roof)
+            if math.dist(back[i], back[i + 1]) > .1: h.slope([(*back[i + 1], e), (*back[i], e), (*ridge[i], e + r), (*ridge[i + 1], e + r)], roof)
+    for i, f in enumerate(F): dress(h, f, segs[i], e, r, zr, inv, w_wall(segs[i], wall), roof, kind)
+    ft = h.foot.buffer(0)
+    for q in holes: ft = ft.difference(q)
+    h.parts = [g for g in (ft.geoms if hasattr(ft, 'geoms') else [ft]) if g.area > 1]; return h
+w_wall = lambda sp, wall: sp.get('wall', wall)
+
+def outline(kind, w, rise):                            # gable shapes, from the right foot over the top to the left foot
+    if kind == 'tri': return [(w / 2, 0), (0, rise), (-w / 2, 0)]
+    if kind == 'round': return [(w / 2 * math.cos(a), rise * math.sin(a)) for a in [math.pi * i / 12 for i in range(13)]]
+    if kind == 'seg': return [(w / 2, 0)] + [(w / 2 * math.cos(a), rise * (.35 + .65 * math.sin(a))) for a in [math.pi * i / 10 for i in range(11)]] + [(-w / 2, 0)]
+    q = {'step': [(.5, 0), (.5, .3), (.33, .3), (.33, .62), (.17, .62), (.17, 1)], 'dutch': [(.5, 0), (.5, .12), (.44, .16), (.36, .30), (.32, .50), (.32, .60), (.24, .64), (.20, .86), (.11, .97), (.0, 1)], 'shoulder': [(.5, 0), (.5, .25), (.34, .25), (.30, .55), (.19, .82), (0, 1)]}[kind]
+    q = [(x * w, z * rise) for x, z in q]; return q + [(-x, z) for x, z in q[::-1] if x > 0]
+def strips(f, x, z, pts, c, o):                        # fill a gable outline with horizontal bands (it need not be convex)
+    half = [(max(0, px), pz) for px, pz in pts[:len(pts) // 2 + 1]]
+    for (a, za), (b, zb) in zip(half, half[1:]):
+        if zb - za > .01: f.rect(x - a, x + a, z + za, z + zb, c, o) if abs(a - b) < .01 else f.poly([(x - a, z + za), (x + a, z + za), (x + b, z + zb), (x - b, z + zb)] if b > .01 else [(x - a, z + za), (x + a, z + za), (x, z + zb)], c, o)
+
+def shop(h, f, x0, x1, k='neutral', sign=None, fr=DARK, base=.45, top=2.85, door=.5, fas=None, fg='#ffffff', bg=None, awn=None, basec=None, pane=2.3, arch=False, tw=None, sz=None, post=.14):
+    """shop front between x0 and x1 (metres): base, panes with the goods of that kind of shop, door, name board, awning"""
+    W = x1 - x0; dw = 1.15 if door is not None else 0; o = .05
+    f.rect(x0, x1, 0, top + .12, fr, o); f.rect(x0, x1, 0, base, basec or tuple(v * .7 for v in fr[:3]), o + .02)
+    runs = [(x0, x1)]
+    if door is not None:
+        c = x0 + dw / 2 + post + door * (W - dw - 2 * post); runs = [(x0, c - dw / 2), (c + dw / 2, x1)]
+        f.rect(c - dw / 2, c + dw / 2, 0, top, fr, o + .03); q = lambda s, z: f.p(s, z, o + .05); a, b = c - dw / 2 + .12, c + dw / 2 - .12; h.glass([q(a, .15), q(b, .15), q(b, top - .15), q(a, top - .15)], k, (1.80, .08, 2.20, .74))
+    for a, b in runs:
+        w = b - a
+        if w < .7: continue
+        m = max(1, round(w / pane)); pw = w / m
+        for i in range(m):
+            p0, p1 = a + i * pw + post / 2, a + (i + 1) * pw - post / 2; q = lambda s, z: f.p(s, z, o + .03); u = (.13, .15, 1.55, .73) if i % 2 == 0 else (2.45, .15, 3.87, .73)
+            if p1 - p0 < 1.5: u = (u[0], u[1], u[0] + .70, u[3])
+            h.glass([q(p0, base + .06), q(p1, base + .06), q(p1, top), q(p0, top)], k, u)
+    if fas or sign: f.box(x0, x1, top + .12, top + .72, fas or fr, o + .1)
+    if sign:
+        w = tw or min(W - .4, .30 * len(sign) + .4); f.label((x0 + x1) / 2, sz or top + .42, w, .46, o + .13, sign, fg, bg or '')
+    if awn:
+        z1, z0, d = top + .05, top - .55, 1.25; q = [f.p(x0, z0, d), f.p(x1, z0, d), f.p(x1, z1, .1), f.p(x0, z1, .1)]; h.quad(q, awn); h.quad([q[1], q[0], q[3], q[2]], tuple(v * .6 for v in awn)); f.rect(x0, x1, z0 - .18, z0, awn, d); h.quad([f.p(x1, z0 - .18, d - .01), f.p(x0, z0 - .18, d - .01), f.p(x0, z0, d - .01), f.p(x1, z0, d - .01)], awn)
+
+def spread(xs, L): return [(i + .5) * L / xs for i in range(xs)] if isinstance(xs, int) else [x * L for x in xs]
+def dress(h, f, sp, e, r, zr, inv, wall, roof, kind):
+    L = f.L; WF = sp.get('frame', WHITE)
+    if sp.get('gf'):                                   # ground floor in another colour: (height, colour[, x0, x1])
+        z, c, *x = sp['gf']; ports = sorted(sp.get('port', [])); s_ = 0
+        for a, b, hp in ports: f.rect(s_, a * L, 0, z, c, .02); (z > hp and f.rect(a * L, b * L, hp, z, c, .02)); s_ = b * L
+        f.rect(s_, L, 0, z, c, .02)
+    if sp.get('base'): f.rect(0, L, 0, sp['base'][0], sp['base'][1], .035) if not sp.get('port') else None
+    for x0, x1, z0, z1, c in sp.get('area', []): f.rect(x0 * L, x1 * L, z0, z1, c, .025)
+    for z, hh, c, *o in sp.get('band', []): f.box(0, L, z, z + hh, c, o[0] if o else .12)
+    for xs, w, z0, z1, c in sp.get('pil', []):
+        for x in spread(xs, L): x = min(max(x, w / 2), L - w / 2); f.box(x - w / 2, x + w / 2, z0, z1, c, .10)
+    if sp.get('quoin'):
+        z0, z1, c = sp['quoin']; k = 0; z = z0
+        while z < z1 - .1:
+            for a, b in ((0, .62 if k % 2 else .38), (L - (.62 if k % 2 else .38), L)): f.rect(a, b, z + .03, z + .37, c, .05)
+            z += .4; k += 1
+    for xs, w, z0, z1, nx, nz, *opt in sp.get('win', []):
+        opt = opt[0] if opt else {}
+        for x in spread(xs, L):
+            c = opt.get('c', WHITE if len(wall) == 4 else tuple(min(.8, v * 1.25) for v in wall)); s_ = opt.get('s')
+            if s_ in ('sur', 'ped', 'arch', 'seg'): f.rect(x - w / 2 - .14, x + w / 2 + .14, z0 - .16, z1 + .16, c, .035)
+            else: f.rect(x - w / 2 - .08, x + w / 2 + .08, z0 - .14, z0, STONE, .07)
+            if s_ == 'ped': f.poly([(x - w / 2 - .25, z1 + .16), (x + w / 2 + .25, z1 + .16), (x, z1 + .62)], c, .06)
+            if s_ in ('arch', 'seg'):
+                rr = (w / 2 + .14); hh = rr if s_ == 'arch' else rr * .4; f.poly([(x + rr * math.cos(a), z1 + hh * math.sin(a) - .01) for a in [math.pi * i / 8 for i in range(9)]], c, .035); rr = w / 2 - .06; hh = rr if s_ == 'arch' else rr * .4
+                f.poly([(x + rr * math.cos(a), z1 - .05 + hh * math.sin(a)) for a in [math.pi * i / 8 for i in range(9)]], GLASS, .06)
+            f.window(x, z0, z1, w, nx, nz, opt.get('f', WF), opt.get('fw', .08))
+    for x, w, rise, k, c, *o in sp.get('gable', []):   # gables that stand up from the wall, with a small roof behind
+        o = o[0] if o else {}; x *= L; pts = outline(k, w, rise); z = o.get('z', e); c = c or wall; strips(f, x, z, pts, c, .03)
+        bk = h.face(f.p(L, 0, -.02)[:2], f.p(0, 0, -.02)[:2]); strips(bk, L - x, z, pts, tuple(v * .7 for v in c[:3]), .2)
+        if o.get('trim'):
+            for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+                l = math.hypot(bx - ax, bz - az)
+                if l > .05: nx, nz = (bz - az) / l * .16, -(bx - ax) / l * .16; q = [f.p(x + ax - nx * .2, z + az - nz * .2, .12), f.p(x + ax + nx, z + az + nz, .12), f.p(x + bx + nx, z + bz + nz, .12), f.p(x + bx - nx * .2, z + bz - nz * .2, .12)]; h.quad(q, o['trim']); h.quad([(*p[:2], p[2]) for p in (f.p(x + ax + nx, z + az + nz, .12), f.p(x + ax + nx, z + az + nz, -.2), f.p(x + bx + nx, z + bz + nz, -.2), f.p(x + bx + nx, z + bz + nz, .12))], o['trim'])
+        if kind != 'flat' and rise > 1:
+            top = min(z + rise * (.96 if k == 'tri' else .82), e + r - .05); d = max(.5, inv(top))
+            for s_ in (-1, 1): h.slope([f.p(x + s_ * w / 2 * .98, e, 0), f.p(x, top, 0), f.p(x, top, -d), f.p(x + s_ * w / 2 * .98, e, -.05)], roof)
+        for ww, z0, z1, nx, nz, *opt in o.get('win', []): f.rect(x - ww / 2 - .1, x + ww / 2 + .1, z + z0 - .1, z + z1 + .1, STONE, .05); f.window(x, z + z0, z + z1, ww, nx, nz, WF, .08, .07)
+        if o.get('ring'): R = o['ring']; f.poly([(x + R * math.cos(a), z + o.get('rz', rise * .5) + R * math.sin(a)) for a in [math.pi * i / 8 for i in range(16)]], o.get('rc', WHITE), .07); f.poly([(x + R * .68 * math.cos(a), z + o.get('rz', rise * .5) + R * .68 * math.sin(a)) for a in [math.pi * i / 8 for i in range(16)]], c, .085)
+        if o.get('ball'): z_ = z + rise; f.box(x - .13, x + .13, z_ - .05, z_ + .45, o['ball'], .12, -.14)
+    for xs, w, hh, k, c, *o in sp.get('dorm', []):     # dormers
+        o = o[0] if o else {}; t0 = o.get('t', .12 if kind == 'mansard' else .55); zb = zr(t0) - .1; zt = zb + hh; d = min(inv(zt), 5)
+        for x in spread(xs, L):
+            f.rect(x - w / 2, x + w / 2, zb, zt, c, -t0); f.window(x, zb + .25, zt - .12, w - .3, o.get('nx', 2), 2, WF, .08, -t0 + .03)
+            for s_ in (-1, 1):
+                q = [f.p(x + s_ * w / 2, zb, -t0), f.p(x + s_ * w / 2, zt, -d), f.p(x + s_ * w / 2, zt, -d), f.p(x + s_ * w / 2, zt, -t0)]; h.quad(q if s_ > 0 else q[::-1], o.get('cheek', DARK))
+            a, b = x - w / 2 - .12, x + w / 2 + .12; oo = -t0 + .18
+            if k == 'flat': f.box(a, b, zt, zt + .14, o.get('cap', c), oo, -d - .1)
+            else:
+                ri = w * (.42 if k == 'tri' else .28); pts = [(a, zt), (b, zt), (x, zt + ri)] if k == 'tri' else [(a, zt)] + [(x - (b - a) / 2 * math.cos(t), zt + .05 + ri * math.sin(t)) for t in [math.pi * i / 6 for i in range(7)]][::-1][:0] + [(x + (b - a) / 2 * math.cos(t), zt + .05 + ri * math.sin(t)) for t in [math.pi * i / 6 for i in range(7)]]; f.poly(pts, o.get('cap', c), oo)
+                top = [p for p in pts if p[1] > zt] if k != 'tri' else pts[1:]; top = [(b, zt)] + top + [(a, zt)]
+                for (ax, az), (bx, bz) in zip(top, top[1:]):
+                    if abs(ax - bx) > .02: h.slope([f.p(ax, az, oo), f.p(bx, bz, oo), f.p(bx, bz, -min(5, inv(min(bz, e + r))) - .05), f.p(ax, az, -min(5, inv(min(az, e + r))) - .05)], o.get('rc', roof))
+    for x, w, z0, z1, c, *o in sp.get('bay', []):      # bay windows
+        o = o[0] if o else {}; x *= L; pr = o.get('d', .8); q = w * .24; P_ = [f.p(x - w / 2, 0, 0)[:2], f.p(x - w / 2 + q, 0, pr)[:2], f.p(x + w / 2 - q, 0, pr)[:2], f.p(x + w / 2, 0, 0)[:2]]
+        for a, b in zip(P_, P_[1:]):
+            g = h.face(a, b); g.rect(0, g.L, z0, z1, c)
+            for zz in o.get('fl', [z0 + .7]): g.window(g.L / 2, zz, zz + o.get('h', 1.5), g.L - .25, 2 if g.L > 1.3 else 1, 2, WF)
+        m = f.p(x, 0, .05); h.lid(P_, z1, COPPER, True); h.quad([(*P_[3], z0), (*P_[2], z0), (*P_[1], z0), (*P_[0], z0)], tuple(v * .6 for v in c[:3])); tc = o.get('top', COPPER)
+        for a, b in zip(P_, P_[1:]): h.slope([(*a, z1), (*b, z1), (m[0], m[1], z1 + o.get('cap', .7)), (m[0], m[1], z1 + o.get('cap', .7))], tc)
+    for x0, x1, k, kw in sp.get('shop', []): shop(h, f, x0 * L, x1 * L, k, **kw)
+    for x, z0, w, hh, c in sp.get('door', []):
+        x *= L; f.rect(x - w / 2 - .12, x + w / 2 + .12, z0, z0 + hh + .12, WF, .05); f.rect(x - w / 2, x + w / 2, z0, z0 + hh, c, .07)
+        if w > 1.6:                                    # a closed gate: two leaves with an arched head
+            f.poly([(x + w / 2 * math.cos(a), z0 + hh + .5 * math.sin(a)) for a in [math.pi * i / 8 for i in range(9)]], c, .065)
+            for i in range(9): f.rect(x - w / 2 + i * w / 9 + .02, x - w / 2 + i * w / 9 + .05, z0, z0 + hh, tuple(v * .45 for v in c), .08)
+            f.rect(x - .03, x + .03, z0, z0 + hh, BLACK, .085)
+    for a, b, hp in sp.get('port', []):                # gateway: a frame, and an arched head if the description asks for it
+        a, b = a * L, b * L; c = sp.get('portc', STONE)
+        if sp.get('portarch'):
+            m, R = (a + b) / 2, (b - a) / 2; n = 10; A = [math.pi * i / n for i in range(n + 1)]; zs = hp - R * .7
+            for t0, t1 in zip(A, A[1:]): p0, p1 = (m + R * math.cos(t0), zs + R * .7 * math.sin(t0)), (m + R * math.cos(t1), zs + R * .7 * math.sin(t1)); f.poly([(p1[0], p1[1]), (p0[0], p0[1]), (p0[0], hp + .01), (p1[0], hp + .01)], c, .02)
+        f.box(a - .28, a, 0, hp + .2, c, .1); f.box(b, b + .28, 0, hp + .2, c, .1); f.box(a - .28, b + .28, hp, hp + .3, c, .12)
+    for x, z, w, hh, o, txt, fg, *bg in sp.get('text', []): f.label(x * L, z, w, hh, o, txt, fg, bg[0] if bg else '')
+
+# ------------------------------------------------------------------ the street
+_o = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'by_osm.json')))['elements']
+_way = lambda i: [geo.xy(p) for p in next(e for e in _o if e['type'] == 'way' and e['id'] == i)['geometry']]
+class Gade:
+    """a street line with the old block fronts on both sides: F(s, side) is the point on the wall opposite station s"""
+    def __init__(g, pts):
+        g.line = LineString(pts); near = []
+        for e in _o:
+            if 'building' not in e.get('tags', {}): continue
+            for r in ([e['geometry']] if e.get('geometry') else [m['geometry'] for m in e.get('members', []) if m.get('role') == 'outer' and m.get('geometry')]):
+                if len(r) > 3:
+                    p = Polygon([geo.xy(q) for q in r]).buffer(0)
+                    if p.area > 60 and p.distance(g.line) < 12: near.append(p)
+        g.blocks = unary_union(near)
+    def frame(g, s):
+        a, b = g.line.interpolate(max(0, s - 2)), g.line.interpolate(min(g.line.length, s + 2)); l = a.distance(b); return g.line.interpolate(s), ((b.x - a.x) / l, (b.y - a.y) / l)
+    def F(g, s, side):                                 # side 1 = left of the line
+        p, t = g.frame(s); n = (-t[1] * side, t[0] * side); r = LineString([(p.x, p.y), (p.x + n[0] * 12, p.y + n[1] * 12)]).intersection(g.blocks.exterior if hasattr(g.blocks, 'exterior') else unary_union([q.exterior for q in g.blocks.geoms]))
+        if r.is_empty: raise ValueError((s, side))
+        d = Point(p).distance(r); return (p.x + n[0] * d, p.y + n[1] * d)
+
+_a, _b = _way(300967018), _way(157739956); _p = _a if math.dist(_a[0], (131, -144)) < 8 else _a[::-1]; _p += _b if math.dist(_b[0], _p[-1]) < 1 else _b[::-1]; _q = []
+for p_ in _p:
+    if not _q or math.dist(_q[-1], p_) > .05: _q.append(p_)
+JB = Gade(_q)
+N, S_ = 1, -1
+def row(side, s0, s1, name, seg, **kw):
+    a, b = JB.F(s0 + .02, side), JB.F(s1 - .02, side); return house(name, [a, b] if side == N else [b, a], [seg], **kw)
+W1, W2, W3 = (4.35, 6.05), (7.25, 8.85), (10.1, 11.6)                                    # usual window heights on the first, second and third floor
+YEL, OCH, ORA, GRN, LBL, PETROL, NAVY, VIO = (.70, .52, .24), (.70, .47, .20), (.66, .33, .10), (.33, .40, .24), (.46, .52, .58), (.045, .085, .11), (.05, .075, .115), (.46, .45, .47)
+T = lambda k, sign=None, **kw: (k, P(sign=sign, **kw))
+def jernbanegade():
+    F = JB.F; H = []; add = lambda h, *pois: (H.append(h), setattr(h, 'pois', list(pois)))
+    poi = lambda n, k, s, side: (n, {'cafe': 'mad', 'restaurant': 'mad', 'slik': 'mad', 'bank': 'bank', 'apotek': 'apotek', 'genbrug': 'genbrug'}.get(k, 'butik'), k, F(s, side))
+    # ---------------------------------------------------------------- north side, west to east
+    c = dict(frame=(.16, .035, .03)); fx = dict(fr=(.16, .035, .03), base=.7, top=2.6)
+    add(house('Lilletorv Cafe', [(138.6, -140.15), (145.3, -141.8), (147.3, -141.6), (148.9, -139.7), (149.9, -134.6)], [
+        P(**c, win=[(3, .95, 3.9, 5.1, 2, 2)], shop=[(.06, .94, *T('restaurant', 'Lilletorv Café & Pizzeria', **fx, door=.85, tw=5.4, fas=(.62, .52, .44), fg='#5a1712'))], dorm=[(2, 1.3, 1.5, 'tri', WHITE)]),
+        P(cham=True), P(cham=True, door=[(.5, .1, 1.0, 2.2, (.14, .035, .03))]), P(**c, win=[(2, .95, 3.9, 5.1, 2, 2), (2, .95, 1.0, 2.5, 2, 2)], text=[(.5, 3.3, 1.6, .42, .08, 'Café', '#5a1712')])],
+        D=6.6, e=5.5, r=2.6, wall=PINK), poi('Lilletorv Café & Pizzeria', 'restaurant', 11, N))
+    add(row(N, 20.9, 24.6, 'smalt teglhus', P(bay=[(.5, 2.2, 4.0, 9.3, RED, P(fl=[4.6, 7.2], h=1.6))], gable=[(.5, 3.5, 3.6, 'step', None, P(win=[(.9, .8, 2.0, 2, 1)]))],
+        shop=[(.02, .98, *T('apotek', 'Ham og Hende', fr=(.42, .48, .54), door=.9, fas=(.50, .56, .62), fg='#23303c'))]), e=9.9, r=3.8, wall=RED, roof=SLATE), poi('Ham og Hende', 'apotek', 22.8, N))
+    add(row(N, 24.6, 28.5, 'gråt pudshus', P(win=[(2, 1.1, *W1, 2, 1, P(f=DARK))], shop=[(.03, .97, *T('mobil', 'LF FIX', fr=(.70, .70, .68), fas=(.72, .72, .70), fg='#1b2430', awn=(.10, .10, .11), door=.1))], dorm=[(1, 1.4, 1.5, 'flat', GREY)]), e=6.9, r=3.4, wall=GREY, roof=SLATE), poi('LF FIX', 'mobil', 26.5, N))
+    add(row(N, 28.5, 32.8, 'orange teglhus', P(win=[([.34], 1.9, *W1, 3, 2, P(s='sur')), ([.80], .75, 4.6, 5.9, 1, 2, P(s='ped'))], shop=[(.03, .97, *T('slik', 'Candy', fr=(.72, .72, .70), fas=(.74, .74, .72), fg='#b0246a', door=.85))], dorm=[(2, 1.05, 1.4, 'tri', WHITE)]), e=6.9, r=3.4, wall=ORED, roof=TILEB), poi('Candy Nykøbing F.', 'slik', 30.6, N))
+    add(row(N, 32.8, 39.0, 'mørkt gavlhus', P(win=[([.27, .73], 1.25, *W1, 2, 2, P(s='ped'))], band=[(6.55, .22, (.50, .28, .18))], gable=[(.5, 5.4, 3.7, 'tri', None, P(trim=(.62, .60, .55), win=[(1.1, .9, 2.3, 2, 2)]))],
+        shop=[(.03, .97, *T('frisor', 'Skön', fr=(.24, .29, .34), fas=(.28, .33, .38), door=.5))]), e=7.1, r=3.9, wall=DRED, roof=SLATE), poi('Skön', 'frisor', 35.9, N))
+    add(row(N, 39.0, 48.0, 'karnaphus', P(bay=[(.30, 2.5, 3.9, 7.6, RED, P(d=1.0, fl=[4.7], h=1.8, cap=1.5))], win=[([.62, .84], 1.15, *W1, 2, 2, P(s='sur'))], band=[(7.0, .25, STONE)], dorm=[([.62, .84], 1.2, 1.6, 'tri', WHITE)],
+        shop=[(.30, .98, *T('toj', 'Dissing', fr=(.72, .72, .70), fas=(.70, .69, .66), fg='#20242a', door=.08, pane=2.8))], door=[(.13, .1, 1.3, 2.5, (.70, .69, .66))]), e=7.4, r=3.8, wall=RED, roof=TILE), poi('Dissing', 'toj', 44, N))
+    add(row(N, 48.0, 56.6, 'hvidt moderne hus', P(frame=DARK, win=[([.09, .27, .45, .63, .81], .85, 4.1, 6.5, 1, 2, P(c=WHITE)), ([.09, .27, .45, .63, .81], .85, 7.1, 9.0, 1, 1, P(c=WHITE))], pil=[([.0, .18, .36, .54, .72, .90], .22, 3.7, 9.3, WHITE)],
+        port=[(.52, .90, 3.1)], portc=(.66, .66, .64), shop=[(.02, .47, *T('neutral', None, fr=DARK, door=None, fas=(.66, .66, .64)))]), e=9.4, r=2.8, wall=WHITE, roof=TILE))
+    add(row(N, 56.6, 78.0, 'stort nyt teglhus', P(frame=DARK, gf=(3.7, (.42, .42, .41)), win=[(8, 1.45, 4.3, 7.2, 1, 2), (8, 1.45, 8.1, 10.6, 1, 1)], band=[(3.65, .2, (.50, .50, .49)), (11.1, .35, (.30, .13, .09))],
+        shop=[(.03, .60, *T('toj', 'Sportmaster', fr=DARK, base=.25, top=2.9, door=.5, pane=3, sz=3.32, fas=(.03, .06, .20), tw=4.4)), (.64, .97, *T('toj', 'ONLY', fr=BLACK, base=.25, top=2.9, door=.5, pane=3))]), kind='flat', e=11.6, wall=ORED), poi('Sportmaster', 'toj', 63, N), poi('ONLY', 'toj', 74, N))
+    stone = (.62, .58, .50)
+    add(row(N, 78.0, 94.0, 'stor teglejendom vest', P(quoin=(3.7, 12.6, RED), win=[([.05, .32, .43, .70, .83, .95], 1.15, z0, z1, 2, 3) for z0, z1 in (W1, W2, (10.1, 11.7))], bay=[(.18, 2.4, 6.9, 12.4, WHITE, P(d=.9, fl=[7.3, 10.1], h=1.7, cap=1.8))],
+        band=[(3.7, .28, stone), (12.45, .3, stone)], area=[(.49, .72, 0, 4.2, stone)], shop=[(.02, .47, *T('mobil', 'youSee', fr=(.02, .09, .07), fas=(.02, .10, .07), awn=(.02, .12, .08), door=.5)), (.74, .99, *T('toj', None, fr=BLACK, door=None))],
+        door=[(.605, .05, 2.6, 2.75, (.09, .05, .03))], dorm=[(4, 1.3, 1.6, 'tri', WHITE)]), e=12.8, r=3.6, wall=DRED, roof=TILE), poi('youSee', 'mobil', 82, N))
+    add(row(N, 94.0, 103.2, 'stor teglejendom øst', P(quoin=(3.7, 12.6, RED), win=[([.12, .37, .63, .88], 1.5, z0, z1, 3, 3) for z0, z1 in (W1, W2, (10.1, 11.7))], band=[(3.7, .28, stone), (12.45, .3, stone)],
+        shop=[(.02, .98, *T('toj', None, fr=BLACK, base=.25, door=.5, pane=2.6, fas=BLACK))], dorm=[(3, 1.3, 1.6, 'tri', WHITE)]), e=12.8, r=3.6, wall=DRED, roof=TILE))
+    add(row(N, 103.2, 113.6, 'teglhus med buer', P(quoin=(3.7, 9.6, stone), win=[(4, 1.2, 4.3, 5.9, 2, 2, P(s='arch', c=stone)), (4, 1.2, 7.4, 9.0, 2, 2, P(s='seg', c=stone))], band=[(3.65, .22, stone), (6.75, .18, stone), (9.55, .3, stone)], dorm=[(3, 1.2, 1.6, 'tri', WHITE)],
+        shop=[(.02, .49, *T('toj', 'Maddox', fr=(.70, .70, .68), fas=(.74, .74, .72), fg='#15181c', door=.5)), (.51, .98, *T('restaurant', 'Mindbjergs', fr=(.70, .70, .68), fas=(.74, .74, .72), fg='#15181c', door=.5))]), e=9.9, r=3.7, wall=RED, roof=TILEB), poi('Maddox', 'toj', 106, N), poi('Mindbjergs', 'restaurant', 111, N))
+    jy = P(fr=(.20, .06, .045), base=.2, top=3.1, fas=(.13, .035, .03), door=None, pane=2.2); post = lambda n: ([i / n for i in range(n + 1)], .3, 3.9, 7.0, (.24, .06, .045))
+    add(house('Jyske Bank', [F(113.6, N), (264.0, -156.35), (265.7, -146.2)], [
+        P(frame=(.20, .06, .045), win=[(8, 2.1, 4.3, 6.7, 2, 1, P(c=(.20, .06, .045)))], pil=[post(8)], shop=[(.02, .70, *T('bank', **jy)), (.72, .98, *T('bank', **{**jy, 'door': .5, 'sign': 'Jyske Bank', 'fas': (.03, .22, .10)}))]),
+        P(frame=(.20, .06, .045), win=[(4, 2.1, 4.3, 6.7, 2, 1, P(c=(.20, .06, .045)))], pil=[post(4)], shop=[(.02, .98, *T('bank', **{**jy, 'sign': 'Jyske Bank', 'fas': (.03, .22, .10), 'tw': 3.2}))])], kind='flat', D=10, e=10.2, wall=B(.44, .13, .085)), poi('Jyske Bank', 'bank', 125, N))
+    # Midtpunktet (s 149-192) is modelled in prep_by.py
+    wn = lambda xs, z0, z1: ([(x + .5) / 13 for x in xs], 1.5, z0, z1, 1, 2, P(f=DARK, c=(.05, .05, .055), s='sur'))
+    add(row(N, 192.9, 229.1, 'hvidt butikshus', P(frame=DARK, win=[wn((1, 2, 4, 5, 7, 9, 10, 12), 4.7, 7.2), wn((0, 2, 3, 5, 6, 8, 10, 11), 8.2, 10.6)], port=[(.014, .104, 3.6)], portc=(.68, .68, .66), band=[(3.95, .16, (.30, .30, .31))],
+        shop=[(.125, .52, *T('toj', 'H&M', fr=BLACK, base=.2, top=3.1, pane=3, fas=BLACK, fg='#d0122a', tw=2, door=.5)), (.54, .985, *T('gave', 'Søstrene Grene', fr=BLACK, base=.2, top=3.1, pane=3, fas=BLACK, tw=5.2, door=.5))]), kind='flat', D=10.5, e=11.6, wall=(.78, .78, .76)), poi('H&M', 'toj', 205, N), poi('Søstrene Grene', 'gave', 220, N))
+    ts = dict(fr=(.70, .68, .64), base=.5, top=2.75, fas=(.72, .62, .54), door=None, pane=2.3); cr = (.74, .69, .60); tw = P(pil=[([.02, .26, .5, .74, .98], .5, 3.6, 6.7, (.76, .75, .72))])
+    u = (.469, .8833); C2 = (369.0, -202.3); T19 = (C2[0] + u[0] * 19, C2[1] + u[1] * 19); T47 = (391.3, -160.3); wt = lambda n: [([(i + .5) / n for i in range(n)], 1.15, 4.25, 5.9, 2, 2, P(s='sur', c=(.76, .75, .72)))]
+    add(house('Tid & Stil', [F(229.3, N), (366.5, -203.1), C2, T19], [
+        P(**tw, win=wt(4), band=[(3.45, .2, (.76, .75, .72)), (6.6, .28, (.76, .75, .72))], base=(.5, GREY), shop=[(.02, .98, *T('smykker', **ts))], dorm=[(4, 1.35, 1.7, 'seg', WHITE)]),
+        P(cham=True, win=[(1, 1.2, 4.25, 5.9, 2, 2)], shop=[(.02, .98, *T('smykker', None, **{**ts, 'door': .5, 'pane': 9}))], text=[(.5, 3.2, 2.3, .55, .2, 'Tid & Stil', '#8a6a2a')], band=[(3.45, .2, (.76, .75, .72))], gable=[(.5, 2.55, 3.0, 'dutch', (.76, .72, .62), P(ring=.42, rz=1.45, trim=(.76, .75, .72)))]),
+        P(**tw, win=wt(6), band=[(3.45, .2, (.76, .75, .72)), (6.6, .28, (.76, .75, .72))], base=(.5, GREY), shop=[(.02, .80, *T('smykker', **ts))], door=[(.92, .1, 1.1, 2.3, (.10, .10, .11))], dorm=[(4, 1.35, 1.7, 'seg', WHITE)])],
+        D=9.5, e=6.9, r=3.4, wall=PINK, roof=(.23, .06, .045)), ('Tid & Stil', 'butik', 'smykker', (366, -205)))
+    add(house('Tværgade, teglejendom', [(T19[0] + .02, T19[1] + .03), T47], [P(gf=(3.6, YEL), band=[(3.6, .25, (.72, .68, .58)), (12.3, .3, (.72, .68, .58))], win=[(8, 1.15, 1.2, 2.8, 2, 2, P(s='sur', c=(.72, .68, .58))), *[(8, 1.2, a, b, 2, 2) for a, b in (W1, W2, (10.1, 11.6))]], bay=[(.31, 2.4, 6.9, 12.2, RED, P(fl=[7.3, 10.1])), (.69, 2.4, 6.9, 12.2, RED, P(fl=[7.3, 10.1]))], door=[(.5, .1, 1.3, 2.5, (.10, .05, .03))])], D=9.5, e=12.7, r=3.0, wall=BROWN, roof=SLATE))
+    # east of Tvaergade
+    pan = (.70, .70, .68); g1 = (.10, .35, .12)
+    add(house('Danmission', [(382.8, -196.45), (377.0, -207.0), (378.8, -209.1), F(273.0, N)], [
+        P(gf=(3.7, pan), win=[(4, 1.1, *W1, 2, 2, P(s='sur')), (3, 1.3, 1.1, 2.7, 1, 1)], band=[(6.75, .25, STONE)], dorm=[(2, 1.2, 1.5, 'tri', WHITE)]),
+        P(cham=True, gf=(3.7, pan), win=[(1, 1.1, *W1, 2, 2, P(s='sur'))], bay=[(.5, 2.7, 7.0, 8.7, SLATE, P(d=1.1, fl=[7.4], h=1.0, cap=3.6, top=SLATE))]),
+        P(gf=(3.7, pan), win=[(6, 1.1, *W1, 2, 2, P(s='sur'))], band=[(6.75, .25, STONE)], dorm=[([.42, .80], 1.35, 1.7, 'tri', WHITE)], door=[(.47, .3, 1.0, 2.5, (.03, .12, .07))],
+          shop=[(.03, .40, *T('genbrug', 'Danmission Genbrug', fr=pan, fas=(.72, .72, .70), fg='#2c8a35', tw=4.6, door=None, pane=2.7)), (.54, .985, *T('genbrug', None, fr=BLACK, fas=BLACK, door=.5))])],
+        D=9.5, e=7.1, r=3.6, wall=RED, roof=SLATE), poi('Danmission Genbrug', 'genbrug', 262, N))
+    add(row(N, 273.0, 284.0, 'hvidt hus', P(win=[(4, 1.05, 4.0, 5.3, 2, 2)], shop=[(.04, .55, *T('neutral', None, fr=(.68, .68, .66), awn=(.42, .10, .08), door=.5)), (.6, .96, *T('neutral', None, fr=(.68, .68, .66), door=None))], dorm=[([.5], 2.2, 1.4, 'flat', (.16, .17, .18))]), e=5.9, r=3.4, wall=WHITE, roof=SLATE))
+    add(row(N, 284.0, 298.0, 'lavt hvidt hus', P(base=(.5, GREY), win=[(5, 1.1, 1.1, 2.6, 2, 2)], dorm=[(3, 1.3, 1.4, 'tri', WHITE)], door=[(.4, .1, 1.0, 2.2, (.05, .12, .10))]), e=3.7, r=4.0, wall=(.70, .70, .67)))
+    add(row(N, 298.0, 312.0, 'gråt hus', P(win=[(5, 1.1, *W1, 2, 2, P(s='sur')), (5, 1.5, 1.0, 2.8, 2, 1)], base=(.6, DARK), door=[(.4, .1, 1.0, 2.3, DARK)], band=[(3.5, .16, LGREY)]), e=6.7, r=3.4, wall=(.20, .21, .22), roof=SLATE))
+    add(row(N, 312.0, 330.0, 'orange hus', P(win=[(6, 1.1, *W1, 2, 2), (6, 1.1, 7.2, 8.5, 2, 2)], band=[(3.6, .16, (.70, .42, .18))], shop=[(.04, .46, *T('neutral', None, fr=(.05, .06, .07), door=.5)), (.54, .96, *T('neutral', None, fr=(.05, .06, .07), door=.5))]), e=9.2, r=3.2, wall=ORA))
+    add(row(N, 330.0, 347.4, 'hvidt hus med pilastre', P(win=[(6, 1.1, *W1, 2, 2, P(s='ped')), ([.12, .30, .70, .88], 1.9, .9, 2.9, 1, 1)], base=(.6, GREY), pil=[([0, 1], .5, .6, 6.7, WHITE)], band=[(3.5, .18, WHITE), (6.7, .25, WHITE)], door=[(.5, .2, 1.2, 2.6, (.12, .10, .09))], dorm=[(3, 1.3, 1.6, 'tri', WHITE)]), e=7.0, r=3.6, wall=(.72, .72, .70)))
+    ms = (.56, .53, .46); q9 = [i / 14 for i in range(15)]
+    lang = lambda n: dict(gf=(3.9, (.50, .475, .42)), base=(1.0, GREY), pil=[([i / n for i in range(0, n + 1, 3)], .7, 1.0, 12.9, (.72, .67, .54))], win=[(n * 1, 1.25, 1.5, 2.9, 2, 2, P(s='arch', c=(.72, .67, .54))), *[(n, 1.25, a, b, 2, 3, P(s='sur', c=(.72, .67, .54))) for a, b in ((4.7, 6.5), (7.7, 9.4), (10.5, 11.9))]], band=[(3.9, .25, (.72, .67, .54)), (12.7, .4, (.72, .67, .54))], dorm=[(n // 2, 1.3, 1.7, 'tri', WHITE)])
+    add(house('den lange ejendom', [F(347.6, N), (509.9, -270.5), (515.8, -260.1)], [P(**lang(15), door=[(.4667, .2, 1.4, 3.0, (.10, .06, .04)), (.1333, .2, 1.3, 2.7, (.10, .06, .04))], text=[(.27, 4.02, 5.6, .46, .16, 'Kirkens Korshær Genbrug', '#7a1a1a', '#e6e0d2')]), P(**lang(3))], D=11, e=13.1, r=3.9, wall=ms), poi('Kirkens Korshær Genbrug', 'genbrug', 358.7, N))
+    # ---------------------------------------------------------------- south side, west to east (left = east when you look at the house)
+    owl = P(rz=2.0, ring=.0001)
+    add(house('Sport 24', [F(41, S_), (153.4, -147.9), (148.6, -153.9)], [
+        P(shop=[(.03, .97, *T('toj', 'SPORT 24', fr=(.32, .13, .045), base=.35, top=2.9, door=.5, fas=PETROL, pane=2.6))], band=[(3.75, .3, WHITE)]),
+        P(shop=[(.08, .92, *T('toj', None, fr=(.32, .13, .045), base=.35, top=2.9, door=.5))], band=[(3.75, .3, WHITE)], gable=[(.5, 6.6, 4.2, 'dutch', PETROL, P(trim=WHITE, z=4.05, win=[(.8, .5, 1.9, 2, 2)]))], win=[([.24, .76], .85, 4.4, 5.6, 2, 2)])],
+        D=9.5, e=4.1, r=3.9, wall=PETROL, roof=SLATE), poi('Sport 24', 'toj', 32, S_))
+    dr = (.23, .045, .04)
+    add(row(S_, 41.0, 57.4, 'rødt hus med buegavle', P(quoin=(.4, 6.2, WHITE), win=[([.17, .83], 2.2, 4.0, 5.7, 3, 2, P(s='seg', c=WHITE)), ([.5], 4.6, 4.0, 5.6, 6, 2, P(c=(.10, .10, .11), f=DARK))], gable=[(.17, 4.7, 2.7, 'round', dr, P(trim=WHITE, win=[(.9, .6, 1.6, 2, 1)])), (.83, 4.7, 2.7, 'round', dr, P(trim=WHITE, win=[(.9, .6, 1.6, 2, 1)]))],
+        band=[(3.62, .18, WHITE), (6.2, .25, WHITE)], shop=[(.02, .46, *T('restaurant', 'Sushi Egawa', fr=BLACK, fas=(.08, .02, .02), door=.5)), (.54, .98, *T('frisor', 'Salon Jan', fr=(.68, .68, .66), fas=dr, door=.5))]), e=6.5, r=3.6, wall=dr, roof=SLATE), poi('Sushi Egawa', 'restaurant', 53, S_), poi('Salon Jan', 'frisor', 45, S_))
+    gg = (.40, .42, .43); nb = 7; al = [('Imerco', 'gave'), ('Imerco', 'gave'), ('Café Frellsen', 'cafe'), ('Imerco', 'gave'), ('Imerco', 'gave'), ('Flying Tiger', 'gave'), ('Flying Tiger', 'gave')]
+    add(row(S_, 57.4, 98.2, 'arkaden', P(gable=[((i + .5) / nb, 5.0, 2.3, 'dutch', gg, P(trim=LGREY, ring=.62, rz=.95, rc=(.62, .62, .60), ball=LGREY)) for i in range(nb)], pil=[([i / nb for i in range(nb + 1)], .6, 0, 4.9, (.50, .51, .52))], band=[(4.45, .22, (.50, .51, .52))],
+        shop=[((i + .06) / nb, (i + .94) / nb, *T(k_, n_, fr=DARK, base=.3, top=2.9, door=.5 if i in (0, 2, 3, 5) else None, fas={'Café Frellsen': (.33, .02, .03), 'Flying Tiger': (.03, .03, .03)}.get(n_, (.30, .02, .025)), awn=COPPER if i % 2 else None, pane=2.2, sz=3.3)) for i, (n_, k_) in enumerate(al)]), e=4.9, r=3.4, wall=gg, roof=SLATE),
+        poi('Flying Tiger Copenhagen', 'gave', 62, S_), poi('Café Frellsen', 'cafe', 83, S_), poi('Imerco', 'gave', 92, S_), poi('Imerco', 'gave', 74, S_))
+    add(row(S_, 98.2, 106.0, 'brunt teglhus', P(win=[(4, 1.05, *W1, 2, 2), (4, 1.05, *W2, 2, 2)], gable=[(.5, 4.6, 3.8, 'tri', None, P(trim=(.62, .60, .55), win=[(1.0, .8, 2.1, 2, 2)]))], shop=[(.02, .98, *T('frisor', 'BOLD', fr=(.30, .31, .32), fas=(.34, .35, .36), door=.5))]), e=9.4, r=4.0, wall=BROWN, roof=TILEB), poi('Bold', 'frisor', 102, S_))
+    add(row(S_, 106.0, 122.7, 'teglhus med buegavle', P(win=[([.12, .24, .5, .76, .88], 1.05, 4.2, 5.6, 2, 2)], gable=[(.18, 4.8, 3.0, 'round', None, P(trim=(.62, .60, .55), win=[(1.0, .5, 1.7, 2, 2)])), (.82, 4.8, 3.0, 'round', None, P(trim=(.62, .60, .55), win=[(1.0, .5, 1.7, 2, 2)]))], bay=[(.5, 2.2, 3.9, 6.3, RED, P(fl=[4.3], cap=1.1, top=(.10, .40, .40)))],
+        shop=[(.02, .70, *T('toj', 'jacobsen', fg='#0f1113', fr=(.36, .37, .38), fas=(.42, .43, .44), door=.5, pane=2.6)), (.86, .985, *T('toj', None, fr=(.36, .37, .38), fas=(.42, .43, .44), door=None))], door=[(.78, .05, 1.9, 2.8, (.09, .055, .035))]), e=6.3, r=3.6, wall=RED, roof=TILE), poi('jacobsen', 'toj', 114, S_))
+    add(row(S_, 122.7, 135.4, 'gråviolet hus', P(win=[([.09, .23, .42, .58, .77, .91], 1.0, *W1, 2, 2, P(s='sur', c=(.62, .61, .62)))], gable=[(.5, 4.4, 1.9, 'tri', None, P(trim=(.66, .65, .65), ring=.4, rz=.65))], band=[(3.6, .18, (.62, .61, .62)), (6.75, .25, (.62, .61, .62))], dorm=[([.12, .27, .73, .88], 1.15, 1.7, 'seg', WHITE)],
+        shop=[(.02, .48, *T('frisor', 'Mona Lisa', fr=(.24, .25, .27), fas=(.28, .29, .31), door=.5)), (.52, .98, *T('toj', 'CHANGE', fr=(.24, .25, .27), fas=(.28, .29, .31), door=.5))]), kind='mansard', e=7.0, r=3.5, wall=VIO, roof=SLATE), poi('Change', 'toj', 126, S_), poi('Mona Lisa', 'frisor', 132, S_))
+    add(row(S_, 135.4, 154.5, 'Skoringen', P(win=[([.08, .2, .32, .44, .56, .68, .80, .92], 1.05, *W1, 2, 2, P(s='sur'))], gable=[(.5, 6.0, 3.6, 'tri', None, P(trim=(.62, .60, .55), win=[(1.8, .7, 2.0, 3, 2)]))], band=[(6.7, .22, STONE)], dorm=[([.12, .24, .76, .88], 1.2, 1.5, 'tri', WHITE)], shop=[(.02, .98, *T('sko', 'SKORINGEN', fr=(.06, .055, .05), fas=(.05, .05, .05), awn=(.03, .03, .03), door=.5, pane=2.6))]), e=7.0, r=3.8, wall=RED, roof=TILE), poi('Skoringen', 'sko', 145, S_))
+    add(row(S_, 154.5, 171.0, 'sort moderne hus', P(frame=(.10, .10, .105), win=[(5, 2.4, 4.4, 6.0, 2, 1, P(c=(.10, .10, .105)))], shop=[(.02, .98, *T('sko', 'SNEAX', fr=BLACK, base=.2, top=2.95, fas=(.72, .72, .71), fg='#111111', awn=(.03, .03, .032), door=.5, pane=3))]), kind='flat', e=6.9, wall=(.033, .033, .034)), poi('Sneax', 'sko', 163, S_))
+    add(row(S_, 171.0, 180.8, 'Sams', P(gf=(3.5, (.36, .10, .06)), win=[(4, 1.1, *W1, 2, 2), (4, 1.1, *W2, 2, 2)], dorm=[([.5], 2.6, 1.8, 'tri', (.36, .10, .06), P(nx=3))], shop=[(.05, .95, *T('toj', 'Sams', fr=(.12, .06, .045), fas=(.10, .10, .10), door=.5))]), e=9.3, r=3.6, wall=BROWN, roof=TILE), poi('Sams', 'toj', 176, S_))
+    wf = dict(fr=(.72, .72, .70), base=.75, top=2.75, post=.32)
+    add(row(S_, 180.8, 191.4, 'Emil Hansen & Søn', P(win=[([.10, .17, .24], .72, *W1, 1, 2), ([.68, .79, .90], 1.0, *W1, 1, 2)], bay=[(.46, 1.3, 4.2, 6.0, NAVY, P(d=.7, fl=[4.6], h=1.1, cap=.5, top=NAVY))], band=[(3.75, .14, (.07, .10, .15)), (6.55, .25, (.60, .60, .58))], dorm=[(3, 1.2, 1.7, 'seg', WHITE)],
+        shop=[(.03, .36, *T('smykker', None, **wf, door=None, pane=1.2)), (.40, .60, *T('smykker', None, **wf, door=.5)), (.64, .97, *T('smykker', None, **wf, door=None, pane=1.6))], text=[(.55, 3.4, 5.2, .55, .1, 'EMIL HANSEN & SØN', '#e8e4d8')]), e=6.9, r=3.6, wall=NAVY, roof=TILE), ('Emil Hansen & Søn', 'butik', 'jewelry', F(186, S_)))
+    add(row(S_, 191.4, 198.8, 'Panino', P(win=[(3, 1.0, *W1, 2, 2, P(s='sur', c=(.62, .61, .58))), (3, 1.0, 7.1, 8.5, 2, 2, P(s='seg', c=(.62, .61, .58)))], band=[(3.65, .16, (.60, .59, .56)), (9.0, .28, (.60, .59, .56))], gf=(3.65, (.44, .43, .41)), area=[(.70, .97, 0, 3.4, (.50, .49, .47))], door=[(.835, .02, 1.7, 2.7, (.03, .03, .032))],
+        shop=[(.02, .67, *T('restaurant', 'PANINO', fr=(.13, .14, .14), fas=(.20, .215, .21), fg='#cfe0d8', door=.75))]), e=9.3, r=3.2, wall=(.68, .67, .64), roof=TILEB), poi('Panino', 'restaurant', 195, S_))
+    add(row(S_, 198.8, 209.0, 'MillaMe', P(win=[(4, 1.05, *W1, 2, 2, P(s='sur')), (4, 1.05, *W2, 2, 2, P(s='sur'))], band=[(3.6, .16, LGREY), (9.2, .25, LGREY)], shop=[(.02, .98, *T('toj', 'MillaMe', fr=(.10, .10, .105), fas=(.13, .13, .135), door=.5))], dorm=[(3, 1.15, 1.5, 'flat', WHITE)]), e=9.5, r=3.2, wall=(.42, .43, .43), roof=TILE), poi('MillaMe', 'toj', 204, S_))
+    cw, wh = (.70, .58, .39), (.74, .73, .69); csp = dict(fr=(.66, .55, .38), base=.75, top=2.9, fas=(.66, .55, .38), pane=2.9, post=.35)
+    wc = lambda n: [(n, 1.15, *W1, 2, 2, P(s='sur', c=wh)), (n, 1.15, *W2, 2, 2, P(s='sur', c=wh))]; bd = [(3.65, .2, (.50, .51, .53)), (9.35, .3, wh)]
+    add(house('Perronens Genbrugsbutik', [(350.1, -236.6), (362.5, -214.3), (361.4, -211.0), F(209.0, S_)], [
+        P(win=wc(7), band=bd, pil=[([0, .28, .57, .86], .55, 3.8, 9.3, wh)], dorm=[(5, 1.2, 1.6, 'tri', WHITE, P(cheek=TILE))], shop=[(.02, .98, *T('genbrug', None, **csp, door=None))]),
+        P(cham=True, win=[(1, 1.2, *W1, 2, 2, P(s='sur', c=wh)), (1, 1.2, *W2, 2, 2, P(s='sur', c=wh))], band=bd, shop=[(.05, .95, *T('genbrug', None, **{**csp, 'pane': 9}, door=None))], text=[(.5, 3.25, 2.7, .36, .2, 'Perronens Genbrugsbutik', '#33473a', '#d9dccf')]),
+        P(win=wc(10), band=bd, pil=[([.0, .2, .4, .6, .8, 1], .55, 3.8, 9.3, wh)], dorm=[(6, 1.2, 1.6, 'tri', WHITE, P(cheek=TILE))],
+          shop=[(.02, .34, *T('genbrug', 'Perronens Genbrugsbutik', **csp, fg='#33473a', door=.8, tw=5.2)), (.36, .66, *T('optiker', 'Sørens', **csp, fg='#33302a', door=.5)), (.70, .97, *T('neutral', None, **csp, door=.5))])],
+        D=10, e=9.7, r=3.6, wall=cw, roof=TILE), poi('Perronens Genbrugsbutik', 'genbrug', 240, S_), poi('Sørens', 'optiker', 227, S_))
+    # east of Tvaergade
+    mb, mw = (.47, .52, .59), (.60, .63, .67); ms_ = dict(fr=(.55, .56, .58), base=.5, top=2.75, fas=(.50, .53, .58), pane=2.8, post=.2)
+    add(house('Matas', [F(266.6, S_), (373.9, -216.3), (371.2, -217.2), (364.7, -229.6)], [
+        P(quoin=(.4, 6.6, mw), win=[(4, 1.15, *W1, 2, 2, P(s='sur', c=mw))], band=[(3.55, .2, mw), (6.6, .25, mw)], shop=[(.06, .94, *T('apotek', 'matas', **{**ms_, 'fas': (.02, .10, .42)}, door=.75, tw=2.4))], dorm=[(2, 1.2, 1.5, 'flat', WHITE)]),
+        P(cham=True, win=[(1, 1.1, *W1, 2, 2, P(s='sur', c=mw))], band=[(3.55, .2, mw), (6.6, .25, mw)], door=[(.5, .15, 1.2, 2.5, (.22, .10, .045))]),
+        P(quoin=(.4, 6.6, mw), win=[(4, 1.15, *W1, 2, 2, P(s='sur', c=mw))], band=[(3.55, .2, mw), (6.6, .25, mw)], shop=[(.06, .94, *T('apotek', 'matas', **{**ms_, 'fas': (.02, .10, .42)}, door=None, tw=2.4))], dorm=[(2, 1.2, 1.5, 'flat', WHITE)])],
+        D=9.5, e=6.9, r=3.5, wall=mb, roof=TILE), ('Matas', 'apotek', 'chemist', (373, -214)))
+    add(row(S_, 266.6, 278.0, 'Ali Baba House', P(win=[(4, 1.05, *W1, 2, 2)], shop=[(.03, .97, *T('restaurant', 'Ali Baba House', fr=(.68, .68, .66), fas=(.40, .06, .05), door=.5))], gable=[(.5, 4.0, 2.6, 'tri', None, P(trim=WHITE, win=[(1, .6, 1.6, 2, 1)]))]), e=6.7, r=3.4, wall=(.62, .24, .15), roof=TILE), poi('Ali Baba House', 'restaurant', 272, S_))
+    add(row(S_, 278.0, 288.5, 'hvidt hus', P(win=[(4, 1.05, *W1, 2, 2, P(s='sur')), (2, 2.4, .8, 2.8, 2, 1)], base=(.5, GREY), door=[(.5, .1, 1.0, 2.4, DARK)], dorm=[(2, 1.2, 1.5, 'tri', WHITE)], band=[(3.6, .16, LGREY)]), e=6.7, r=3.4, wall=(.70, .70, .69), roof=SLATE))
+    add(row(S_, 288.5, 304.5, 'okkergult hus', P(win=[(6, 1.05, *W1, 2, 2, P(s='sur')), (6, 1.05, *W2, 2, 2, P(s='sur'))], band=[(3.6, .2, (.76, .62, .38)), (9.2, .28, (.76, .62, .38))], dorm=[(4, 1.2, 1.5, 'tri', WHITE, P(cheek=TILE))], shop=[(.03, .62, *T('genbrug', 'Antikvariat & Kunstgalleri', fr=(.17, .19, .20), door=.5, tw=6)), (.66, .97, *T('neutral', None, fr=(.17, .19, .20), door=.5))]), e=9.5, r=3.5, wall=YEL, roof=TILE), poi('Antikvariat & Kunstgalleri', 'genbrug', 293, S_))
+    add(row(S_, 304.7, 318.9, 'grønt hus', P(win=[([.10, .26, .42, .58, .74], 1.05, *W1, 2, 2, P(s='sur')), ([.90], 1.05, *W1, 2, 2, P(s='ped'))], band=[(3.6, .16, (.42, .50, .32)), (6.7, .22, (.42, .50, .32))], dorm=[(5, 1.15, 1.7, 'flat', WHITE, P(cheek=TILE, cap=TILE))], shop=[(.05, .45, *T('neutral', None, fr=(.10, .07, .05), door=.5)), (.55, .95, *T('neutral', None, fr=(.10, .07, .05), door=.5))]), kind='mansard', e=6.9, r=3.4, wall=GRN, roof=TILE))
+    y2 = (.70, .50, .20); lat = [(i / 12 * .4 + .01, i / 12 * .4 + .018, 3.35, 4.7, WHITE) for i in range(12)]
+    add(house('gult lavt hus med passage', [(445.5, -247.15), (431.3, -240.75)], [P(port=[(.045, .37, 3.1)], portc=WHITE, area=[(.03, .39, 3.4, 4.75, (.35, .27, .13))] + [(.03, .39, 3.4 + i * .33, 3.46 + i * .33, WHITE) for i in range(5)] + [(.03 + i * .045, .036 + i * .045, 3.4, 4.75, WHITE) for i in range(9)],
+        win=[([.52, .72, .90], 1.9, 3.75, 4.85, 2, 1)], shop=[(.42, .74, *T('neutral', None, fr=(.62, .16, .11), door=.9, fas=(.66, .66, .64))), (.80, .97, *T('neutral', None, fr=(.62, .16, .11), door=None))], text=[(.21, 3.18, 2.6, .3, .16, 'P  Højbrogade', '#ffffff', '#1d4f9e')])], D=11, e=5.3, r=3.2, wall=y2, roof=TILE))
+    gb = (.40, .36, .32)
+    add(row(S_, 334.2, 340.6, 'nr. 40', P(win=[(3, 1.05, *W1, 2, 2, P(s='sur')), (3, 1.05, *W2, 2, 2, P(s='sur'))], band=[(3.6, .16, LGREY), (9.2, .22, LGREY)], shop=[(.03, .97, *T('neutral', None, fr=(.70, .70, .68), door=.3))]), e=9.4, r=3.2, wall=gb, roof=TILE))
+    add(row(S_, 340.6, 347.5, 'nr. 42', P(win=[(3, 1.05, a, b, 2, 2) for a, b in (W1, W2, (10.1, 11.5))], band=[(3.6, .16, LGREY), (12.1, .25, LGREY)], shop=[(.03, .97, *T('neutral', None, fr=(.13, .13, .135), door=.6))]), e=12.3, r=3.0, wall=(.27, .25, .23), roof=SLATE))
+    add(row(S_, 347.5, 361.0, 'hvidgråt hus', P(win=[(5, 1.05, *W1, 2, 2, P(s='sur'))], dorm=[(3, 1.3, 1.6, 'tri', WHITE)], band=[(6.7, .22, WHITE)], shop=[(.03, .97, *T('neutral', None, fr=(.09, .095, .10), door=.5, pane=2.6))]), e=7.0, r=3.6, wall=(.64, .64, .62), roof=TILE))
+    add(row(S_, 361.0, 375.5, 'blågråt hus', P(win=[(6, 1.05, *W1, 2, 2, P(s='sur')), (6, 1.05, *W2, 2, 2, P(s='sur')), ([.08, .25, .75, .92], 1.05, 1.1, 2.7, 2, 2, P(s='sur'))], base=(.7, GREY), band=[(3.6, .18, LGREY), (9.2, .25, LGREY)], door=[(.5, .2, 1.3, 2.5, (.05, .08, .12))]), e=9.5, r=3.3, wall=(.36, .43, .50), roof=TILE))
+    add(row(S_, 375.5, 382.6, 'gammelt teglhus', P(win=[(3, 1.0, *W1, 2, 2), ([.2, .8], 1.0, 1.1, 2.6, 2, 2)], gable=[(.5, 6.6, 4.0, 'tri', None, P(win=[(1.0, .8, 2.1, 2, 2)]))], door=[(.5, .15, 1.0, 2.2, (.05, .10, .07))]), e=6.8, r=4.2, wall=B(.30, .13, .10), roof=TILEB))
+    hm = dict(quoin=(1.0, 6.6, RED), base=(.9, GREY), band=[(3.65, .2, STONE), (6.7, .28, STONE)])
+    add(house('home', [(498.8, -289.5), (503.9, -280.5), (503.0, -277.7), F(385.0, S_)], [
+        P(**hm, win=[(3, 1.3, 1.3, 2.7, 2, 2, P(s='arch', c=STONE)), (3, 1.15, *W1, 2, 2, P(s='sur', c=STONE))], dorm=[(2, 1.3, 1.6, 'flat', LGREY)]),
+        P(cham=True, base=(.9, GREY), band=hm['band'], win=[(1, 1.2, *W1, 2, 2, P(s='sur', c=STONE))], pil=[([0, 1], .5, 0, 3.6, WHITE)], door=[(.5, .3, 1.2, 2.5, (.10, .10, .11))], text=[(.5, 3.32, 1.6, .5, .13, 'home', '#ffffff', '#a01522')]),
+        P(**hm, win=[(4, 1.5, 1.3, 2.7, 2, 2, P(s='arch', c=STONE)), (5, 1.15, *W1, 2, 2, P(s='sur', c=STONE))], dorm=[(4, 1.3, 1.6, 'flat', LGREY)])], D=9.5, e=7.0, r=3.8, wall=RED, roof=SLATE), ('home', 'butik', 'estate_agent', (506, -279)))
+    return H
+
+HOUSES = jernbanegade()
+# ways through to the car parks and yards behind the houses: kept open through the old block, and drawn as paths
+LANES = [([(185.7, -145.2), (186.9, -134.2), (186.4, -132.0), (191.0, -98.6)], 2.0), ([(320.9, -186.2), (325.2, -175.2), (324.2, -171.3), (322.3, -168.5)], 1.7), ([(438.9, -244.2), (434.4, -254.2), (424.5, -265.5), (419.6, -272.0), (414.2, -287.7)], 1.6)]
+YARDS = [(LANES[0][0], 6, (124, 119, 113)), (LANES[1][0], 6, (124, 119, 113)), ([(438, -246), (430, -258), (416, -266), (412, -284)], 13, (126, 116, 108))]
+STRIP = unary_union([Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
+NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
+taken = lambda name, p: name in NAMES and JB.line.distance(Point(p)) < 26
+def cut(p):
+    """the part of a block that is left behind the rebuilt houses"""
+    if not p.intersects(STRIP) or p.intersection(STRIP).area < 4: return None
+    q = p.difference(STRIP.buffer(.02)); q = q.buffer(-.6, join_style=2).buffer(.6, join_style=2); return [Polygon(g.exterior).simplify(.15) for g in (q.geoms if hasattr(q, 'geoms') else [q]) if g.area > 30]

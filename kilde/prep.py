@@ -10,7 +10,7 @@ def h(i,salt=''): return int(hashlib.md5(f'{i}{salt}'.encode()).hexdigest()[:8],
 
 TINTS=[(0.80,0.62,0.30),(0.86,0.83,0.74),(0.55,0.20,0.13),(0.78,0.74,0.68),(0.62,0.27,0.17),(0.85,0.72,0.45),(0.70,0.36,0.25),(0.90,0.88,0.82),(0.60,0.63,0.62),(0.83,0.55,0.42)]
 bld=[]; polys=[]
-import gader
+import gader, gadehuse
 _way=lambda wid: next(([xy(p) for p in e['geometry']] for e in el if e['type']=='way' and e['id']==wid),None)
 STREETS=gader.make_streets(_way)
 for e in el:
@@ -31,6 +31,8 @@ for e in el:
                 if not houses: nxt.append((q,qid,hs)); continue
                 nxt+=[(hh['poly'],f"{qid}h{j}",hh) for j,hh in enumerate(houses)]+[(rr,f"{qid}r{j}",None) for j,rr in enumerate(rest)]
             todo=nxt
+        if gadehuse.cut(p) is not None:            # streets rebuilt house by house (gadehuse.py) replace the block's own front
+            todo=[(rr,f"{e['id']}_{k}r{j}",None) for j,rr in enumerate(gadehuse.cut(p))]
         church=None
         if e['id']==264126025:
             import kirke; church=kirke.build(p); todo=[(Polygon(c['ring']),f"{e['id']}_{k}{c['sfx']}",None) for c in church]
@@ -99,7 +101,7 @@ for r in roads:
     if r['hw']=='pedestrian' and r['surface']!='sett':
         path(r['pts'])
         if r['area']: c.fill()
-        else: c.set_line_width(7); c.stroke()
+        else: c.set_line_width(17 if r['name']=='Jernbanegade' else 7); c.stroke()
 surf.write_to_png('tex_ground_mask.png')
 
 # ---- stops, snapped to named streets
@@ -142,4 +144,5 @@ for a in stops:
 for a in stops: print(a['id'],a['title'],a['links'])
 json.dump(dict(buildings=bld,trees=trees,fountain=fountain,stops=stops,size=SIZE,
                roads=[dict(pts=r['pts'],name=r['name'],hw=r['hw']) for r in roads if r['name']]),open('scene.json','w'))
+allb=unary_union(polys)
 print(len(bld),'buildings',len(trees),'trees')

@@ -92,11 +92,13 @@ for e in tagged('highway', None, ('way',)):       # pedestrian squares and other
 for e in tagged('place', ('square',), ('way',)):
     for p in polys_of(e): fill(p, (132, 129, 124))
 PARK = [p for e in tagged('amenity', ('parking',), ('way',)) if e['tags'].get('parking') != 'rooftop' for p in polys_of(e)]
+import gadehuse
 SHOPB = [e for e in tagged('building') if e['tags'].get('shop')]
 for e in tagged('highway', None, ('way',)):         # paved from wall to wall: pedestrian streets everywhere, and the streets of the inner town
     if len(e['geometry']) < 2 or e['tags'].get('area') == 'yes': continue
     ln = LineString([xy(p) for p in e['geometry']]); hw_ = e['tags']['highway']
     if hw_ == 'pedestrian' or (hw_ in ('residential', 'tertiary', 'unclassified', 'living_street') and ln.interpolate(.5, normalized=True).distance(Point(0, 0)) < 480): fill(ln.buffer(9), (124, 119, 113))
+for p_, w_, y_ in gadehuse.YARDS: fill(LineString(p_).buffer(w_), y_)      # yards behind the rebuilt houses
 for e in SHOPB:                                    # paved forecourt round the supermarkets, with the car park on top
     for p in polys_of(e): fill(p.buffer(17 if e['id'] == 159540344 else 9, join_style=2), (126, 118, 112))
 BP = [p for e in tagged('building') for p in polys_of(e) if math.hypot(p.centroid.x, p.centroid.y) > RC - 30]; BPT = STRtree(BP); nf = set()
@@ -139,11 +141,12 @@ SITE = {615804561: dict(fl=3, style=0, tint=(0.90, 0.72, 0.33), roof=1, rc=0, fi
         615808386: dict(fl=2, style=0, tint=(0.44, 0.54, 0.60), roof=1, rc=1),                                                                     # Tvaergade 11, blue-grey, two storeys - Oct 2025
         553474298: dict(fl=2, style=1, tint=(0.62, 0.52, 0.30), roof=1, rc=1),                                                                     # Tvaergade 19 across the yard from Folketidende, yellow brick, dark roof - Oct 2025
         615807016: dict(fl=2, style=1, tint=(0.46, 0.17, 0.11), roof=1, rc=1)}                                                                     # Skolegade 10, red brick with dormers - Oct 2025
+import gadehuse
 NAMED = [LineString([xy(p) for p in e['geometry']]) for e in tagged('highway', ('pedestrian', 'residential', 'tertiary', 'secondary', 'primary', 'unclassified', 'living_street', 'service'), ('way',)) if len(e['geometry']) > 1]
 NT = STRtree(NAMED); have = {p['name'] for p in S['pois']}; POI = []
 for e in json.load(open('by_butikker.json'))['elements']:
     t_ = e['tags']; k_ = t_.get('shop') or t_.get('amenity') or t_.get('office'); q_ = xy(e)
-    if k_ in ('fuel', 'taxi') or any(t_['name'] == n_ and math.dist(q_, (x_, y_)) < 5 for n_, x_, y_ in huse.CLAIMED) or t_['name'] in have and math.hypot(*q_) < 260: continue
+    if k_ in ('fuel', 'taxi') or gadehuse.taken(t_['name'], q_) or any(t_['name'] == n_ and math.dist(q_, (x_, y_)) < 5 for n_, x_, y_ in huse.CLAIMED) or t_['name'] in have and math.hypot(*q_) < 260: continue
     POI.append(dict(name=t_['name'], k=k_, p=q_, used=False))
 NT_NAMED = [bool(e['tags'].get('name')) for e in tagged('highway', ('pedestrian', 'residential', 'tertiary', 'secondary', 'primary', 'unclassified', 'living_street', 'service'), ('way',)) if len(e['geometry']) > 1]; WALLS = STRtree([q for e in tagged('building') for q in polys_of(e)]); WRAPPED = []
 def disp_of(k): return S['dmap'].get(k, 'generic')
@@ -233,7 +236,7 @@ def shop_front(ring, target, w):
     if c - w / 2 > 0.3: ins.append(at_(c - w / 2)); k = i + 1
     if c + w / 2 < L - 0.3: ins.append(at_(c + w / 2))
     return ring[:i + 1] + ins + ring[i + 1:], k
-import gader
+import gader, gadehuse
 STREETS = gader.make_streets(lambda wid: next(([xy(p) for p in e['geometry']] for e in el if e['type'] == 'way' and e['id'] == wid), None))
 DISP = S['disp']; shops, tsigns, tpois = [], [], []; hand, hblock, htrees, deck, dwall = [], [], [], [], []
 def pal_index(t):
@@ -253,6 +256,7 @@ for e in tagged('building'):
               if H_.foot.distance(Point(q['p'])) < 3.5 and not q['used']: q['used'] = True; tpois.append(dict(name=q['name'], kind='mad' if disp_of(q['k']) in ('cafe', 'restaurant', 'bar', 'madvarer', 'slik') else 'butik', type=q['k'], x=round(H_.door[0], 1), y=round(H_.door[1], 1)))
           continue
       todo = [(Polygon(p00.exterior), f"{e['id']}_{k}", None)]
+      if gadehuse.cut(todo[0][0]) is not None: todo = [(rr, f"{e['id']}_{k}r{j}", None) for j, rr in enumerate(gadehuse.cut(todo[0][0]))]      # streets rebuilt house by house (gadehuse.py)
       for stt in STREETS:                              # houses read off Street View replace the block's frontage on that street
           nxt = []
           for q, qid, hs in todo:
@@ -360,6 +364,10 @@ for e in tagged('building'):
                             tsigns.append(dict(name=fx['name'], kind='mad' if food else 'butik', x=round((a[0] + b[0]) / 2, 2), y=round((a[1] + b[1]) / 2, 2), nx=round(nx, 4), ny=round(ny, 4), w=round(min(4.0, L - 0.8, 0.29 * len(fx['name']) + 1.6), 2)))
                         c0 = p.centroid; tpois.append(dict(name=fx['name'], kind='mad' if food else 'butik', type=fx['shop'], x=round(c0.x, 1), y=round(c0.y, 1)))
         rings_o += enc(ring); attr += [kind, fl, dm(Hm), style, tint, roof, rc_, axis]; bpolys.append(p)
+for H_ in gadehuse.HOUSES:
+    hand.append(H_.out(DISP))
+    for q in H_.parts: rg = list(q.exterior.coords)[:-1]; rings_o += enc(rg if q.exterior.is_ccw else rg[::-1]); attr += [3, 1, 0, 0, 0, 0, 0, -1]; bpolys.append(q)
+    tpois += [dict(name=n_, kind=k_, type=t_, x=round(at_[0], 1), y=round(at_[1], 1)) for n_, k_, t_, at_ in H_.pois]
 for (pr, at8, kd), fr_ in EXTRA:
     shops += [len(bpolys), kd, len(fr_)] + fr_; rings_o += enc(pr); attr += at8; bpolys.append(Polygon(pr))
 tpois.append(dict(name='Sukkerfabrikken (Nordic Sugar)', kind='kultur', type='factory', x=204, y=-935)); tpois.append(dict(name='Nordic Sugar', kind='kultur', type='factory', x=128, y=-765))
@@ -431,9 +439,10 @@ def add_line(ln, cls, name):
 road_lines = []
 for e in tagged('highway', None, ('way',)):
     t = e['tags']
-    if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND: continue
-    ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, CLS[t['highway']] + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
+    if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND or e['id'] in (830219522, 1076528798, 1076528797, 874891188): continue
+    ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else CLS[t['highway']]) + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
 for ln_, c_, n_ in tails: add_line(ln_, c_, n_)
+for p_, w_ in gadehuse.LANES: add_line(LineString(p_), 10, '')
 for e in tagged('railway', ('rail',), ('way',)):
     if len(e['geometry']) > 1 and e['tags'].get('tunnel') != 'yes': add_line(LineString([xy(p) for p in e['geometry']]), 8 + (20 if e['id'] in UPID else 0), '')
 print('road pieces', nroads, 'names', len(names))
