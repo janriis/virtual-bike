@@ -36,7 +36,7 @@ Stil dig ved stedet, brug evt. Shift+klik til at udpege det, tryk **Kopiér**, o
 
 ## Hvor virkeligt er det?
 
-Gader, grundplaner og butiksnavne kommer fra OpenStreetMap. Langgade, Brogade, Klosterkirken, Midtpunktet, Netto, restaurant Duomo og murstensbygningen ved siden af på Fejøgade, Kvickly på Højbrogade samt sukkerfabrikken er tilpasset, så de ligner. Resten af husene har rigtig grundplan, men gættet højde, farve, facade og tag. Mennesker, biler og butiksudstillinger er opdigtede. Rundturen har ingen forbindelse til de viste butikker.
+Gader, grundplaner og butiksnavne kommer fra OpenStreetMap. Langgade, Brogade, Klosterkirken, Midtpunktet, Netto, restaurant Duomo og murstensbygningen ved siden af på Fejøgade, Kvickly på Højbrogade samt sukkerfabrikken er tilpasset, så de ligner. Resten af husene har rigtig grundplan, men gættet højde, farve, facade og tag. Mennesker, biler, bybusser og butiksudstillinger er opdigtede; busserne følger hovedgaderne, ikke rigtige ruter. Rundturen har ingen forbindelse til de viste butikker.
 
 ## Byg selv
 
@@ -49,10 +49,13 @@ bash kilde/byg.sh
 
 Det laver en ny `index.html`. Browserkoden ligger i `kilde/web/main.js`; huse, der er tilpasset i hånden, står i `gader.py`, `kirke.py`, `huse.py` og `prep_by.py`.
 
+Bussernes folie er `kilde/bus/folie.jpg`. Den tegnes af `node kilde/bus/folie.mjs` (kræver Playwright).
+
 ## Kilder
 
 - Kortdata © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database License (ODbL).
 - [three.js](https://threejs.org) (MIT). Gang-animationen er udtrukket af three.js' eksempelfigur "Xbot" (Mixamo).
+- Bussernes grafik er Neuphlos egen fra [neuphlo.com](https://neuphlo.com). Skriften er [Manrope](https://github.com/googlefonts/manrope) (SIL Open Font License).
 - Personer og butiksvinduer er AI-genererede med Higgsfield.
 
 **Højder og broer:** Veje, der skal hæves på en bro, står i `BRIDGES` i `kilde/prep_by.py`. Tagparkeringen ved Kvickly er en cykelflade (`deck`) med vægge (`dwall`), der kun spærrer i deres egen højde; de beskrives i `kilde/huse.py` sammen med Kvickly, banegården og banelegemet.
