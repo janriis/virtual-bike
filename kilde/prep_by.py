@@ -124,6 +124,7 @@ for p in huse.FORECOURT: fill(p, (70, 70, 73))
 for p, y_ in tankstation.YARDS: fill(p, y_)
 for p in tankstation.LAWNS: fill(p, (88, 122, 62))
 for p in PARK: fill(p, (70, 70, 73))
+for p, y_ in gadehuse.benzonsgade.PAVED: fill(p, y_)      # the lay-by lies over the paving round the businesses
 for p, y_ in gadehuse.voldgade.PAVED[:1]: fill(p, y_)      # Kulturforsyningen's red paving goes on top of its car park
 RAILS = [LineString([xy(p) for p in e['geometry']]) for e in tagged('railway', ('rail',), ('way',)) if len(e['geometry']) > 1 and e['tags'].get('tunnel') != 'yes']
 yard = unary_union([r.buffer(3.6) for r in RAILS] + [huse.YARD]).buffer(4).buffer(-4)       # gravel under and between the tracks, in the whole town
