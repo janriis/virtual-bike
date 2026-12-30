@@ -97,4 +97,4 @@ Bussernes folie er `kilde/bus/folie.jpg`. Den tegnes af `node kilde/bus/folie.mj
 
 **Underføringen på Vesterskovvej:** Jorden er ellers flad i højde 0, men her er vejen gravet ned under banen og Søvej. Forløb, dybde, vægge og trapper står i `kilde/underfoering.py`, som skærer hullet i jorden og leverer tværsnittene; `kilde/web/underpass.js` bygger dem og svarer på højde, spærringer og kameraets plads.
 
-Andre steder, hvor vejen går ned under banen (Overgade, Enighedsvej, Stubbekøbingvej, Omfartsvejen og Prinsholmvej), ligger i `kilde/grave.py`: én `Cut` pr. sted med dybde, bredder og broer. Banen over Brovejen og Engmosevej hæves med `RAILUP` i `prep_by.py`, og vejbroer over andre veje står i `BRIDGES` samme sted.
+Andre steder, hvor vejen går ned under banen (Overgade, Enighedsvej, Stubbekøbingvej, Omfartsvejen og Prinsholmvej), ligger i `kilde/grave.py`: én `Cut` pr. sted med dybde, bredder og broer. Stitunnellerne under vejene og Søgangen under banen og Brovejen laves samme sted med `tunnel()`. Banen over Brovejen og Engmosevej hæves med `RAILUP` i `prep_by.py`, og vejbroer over andre veje står i `BRIDGES` samme sted.

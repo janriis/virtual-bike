@@ -4,7 +4,7 @@
 import json, math, os, random
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
-import geo
+import geo, grave
 
 WAYS = (492843388, 25334551, 666321991, 666321989)
 
@@ -88,6 +88,8 @@ def build(G):
         """hedge or fence along the pavement in front of the house; gap = (x0, x1) left open for the drive, in parts of the front"""
         if not kind: return
         f = h.F[0]; mid = f.p(f.L / 2, 0, 0)[:2]; o = max(.9, min(7.0, L.distance(Point(mid)) - dist))
+        if grave.ENIGHEDSVEJ.CUT.distance(Point(mid)) < 12:                     # by the cutting the raised pavement reaches 6.1 m out: both ends of the hedge stay clear of it
+            while o > .5 and min(L.distance(Point(f.p(x, 0, o)[:2])) for x in (0, f.L)) < 7.15: o -= .1
         x = 0; seed = int(abs(mid[1])) + 1
         for g0, g1 in ([gap] if gap else []) + [(1, 1)]:
             if g0 - x > .08: fence(h, f.p(x * f.L, 0, o)[:2], f.p(g0 * f.L, 0, o)[:2], kind, seed)
