@@ -450,7 +450,7 @@ road_lines = []
 for e in tagged('highway', None, ('way',)):
     t = e['tags']
     if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND or e['id'] in (698045410, 830219522, 1076528798, 1076528797, 874891188): continue
-    ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else 3 if e['id'] in gadehuse.ASFSTI else 2 if e['id'] in cykel.NARROW else CLS[t['highway']]) + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
+    ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else 3 if e['id'] in gadehuse.ASFSTI else 2 if e['id'] in cykel.NARROW else gadehuse.KLASSE[e['id']] if e['id'] in gadehuse.KLASSE else CLS[t['highway']]) + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
 for ln_, c_, n_ in tails: add_line(ln_, c_, n_)
 for p_, w_ in gadehuse.LANES: add_line(LineString(p_), 10, '')
 for e in tagged('railway', ('rail',), ('way',)):
@@ -464,7 +464,7 @@ for e in el:
     if e['type'] == 'node' and e.get('tags', {}).get('natural') == 'tree':
         x, y = xy(e)
         if not RECT.contains(Point(x, y)) or any(abs(x - a) < 1 and abs(y - b) < 1 for a, b in ct): continue
-        if math.hypot(x, y) < RC: continue
+        if math.hypot(x, y) < RC or e['id'] in gadehuse.INGENTRAE: continue
         trees.append((x, y, gadehuse.TREES.get(e['id'], 0.75 + 0.55 * h(e['id']))))
 for e in tagged('natural', ('tree_row',), ('way',)):
     ln = LineString([xy(p) for p in e['geometry']]); d = 0

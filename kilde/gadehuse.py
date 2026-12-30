@@ -2265,12 +2265,9 @@ def frisegade():
     for q in (f, k, g): q.box(0, q.L, 3.55, 3.7, TP, .1); q.box(0, q.L, 3.7, 3.78, TP, .2); q.box(0, q.L, 6.75, 7.0, (.16, .165, .17), .32, .05); q.rect(0, q.L, 0, .25, (.40, .40, .40), .03)
     [(ram(f, X(s), .95, 2.75, 1.05, 2, TP), ram(f, X(s), 4.3, 6.1, 1.0, 2, TP)) for s in (.95, 3.45)]; ram(k, k.L / 2, .95, 2.75, 1.65, 3, TP); ram(k, k.L / 2, 4.3, 6.0, 1.65, 3, TP)
     for s in (1.7, 4.7, 7.0, 9.7, 12.6, 15.2, 18.1): ram(g, s, 4.2, 5.75, 1.0, 2, TP)
-    for s in (1.9, 7.2, 9.6, 15.1, 17.8): ram(g, s, .95, 2.45, 1.0, 2, TP)
+    for s in (1.9, 7.2, 9.6, 15.1): ram(g, s, .95, 2.45, 1.0, 2, TP)
     for s in (4.5, 12.5): g.rect(s - .68, s + .68, 0, 2.75, TP, .05); g.box(s - .8, s + .8, 2.75, 2.88, TP, .18); g.rect(s - .5, s + .5, .1, 2.6, (.36, .37, .36), .065); [g.rect(s + u - .17, s + u + .17, .95, 2.05, GLASS, .08) for u in (-.22, .22)]; g.rect(s - .42, s + .42, 2.2, 2.5, GLASS, .08)
     pipe(f, .08, 6.8); pipe(g, 8.4, 6.8); g.label(.55, 3.3, .75, .2, .05, 'Brogade', '#ffffff', '#1d3f8e')
-    # ---- the house next to it in Brogade: gateway, dark brick with white window frames, dormers (seen from Frisegade only)
-    a, b = at(BG_, 20.2), at(BG_, 30.65); h = house('Brogade 1', [a, b], [P(dorm=[kv([.2, .5, .8], 1.3, 1.5)])], D=9.2, e=7.9, r=3.4, wall=B(.20, .085, .065), roof=TILEB, side=B(.20, .085, .065)); H.append(h); g = h.face(a, b)
-    [ram(g, s, z0, z1, .95, 2, HV) for s in (1.6, 4.2, 6.6, 9.0) for z0, z1 in ((4.0, 5.4), (6.1, 7.3)) if z1 < 7.4]; [ram(g, s, 1.0, 2.5, .95, 2, HV) for s in (4.2, 6.6, 9.0)]; g.rect(.3, 2.9, 0, 2.7, (.05, .05, .052), .04); [g.rect(.3 + i * .2, .33 + i * .2, 0, 2.6, (.12, .10, .08), .05) for i in range(14)]; g.box(0, g.L, 7.6, 7.9, (.16, .165, .17), .3, .05)
     # ---- yellow brick terrace down to Trollestraede: windows in pairs between the downpipes
     GB, SB = B(.43, .29, .145), (.33, .33, .32); S0 = 4.75; S1 = _FS.length; a, b, c, d = (-3.3, -289.2), (4.6, -287.1), (5.5, -286.0), at(_FS, S0); h = house('Frisegade 12A-F', [a, b, c, d], [P(), P(cham=True), P(dorm=[kv([(S1 - s) / (S1 - S0) for s in (8.0, 14.6, 20.4, 27.0)], 1.7, 1.75, .75)])], D=8.4, e=7.1, r=3.9, wall=GB, roof=TILE, side=GB); H.append(h); g, k, f = h.face(a, b), h.face(b, c), h.face(c, d); X = lambda s: S1 - s
     for q in (g, k, f): q.rect(0, q.L, 0, .48, (.44, .44, .43), .05); q.box(0, q.L, 6.62, 6.76, B(.25, .14, .08), .08); q.box(0, q.L, 6.88, 7.12, (.11, .13, .14), .34, .1); q.rect(0, q.L, 3.62, 3.67, B(.24, .15, .075), .02)
@@ -2535,13 +2532,7 @@ def havnepladsen():
     vin(f, (.95, 2.65, 4.3), 3.75, 5.1, 1.05, 2, 2); vin(s, (1.2, 3.4, 5.6, 7.8), 3.75, 5.1, 1.1, 2, 2); k.window(k.L / 2, 3.75, 5.1, 1.0, 2, 2, WHITE); [kvist(h, s, x, 6.3, 1.5, 1.4, 1.4, W, SLATE, -.35) for x in (2.0, 4.9, 7.8)]; [kvist(h, f, x, 6.3, 1.4, 1.4, 1.4, W, SLATE, -.35) for x in (2.6,)]; [g.label(g.L / 2, 2.8, w_, .3, .05, 'JKE Design', '#2a2a2a') for g, w_ in ((f, 1.9), (s, 2.0), (k, 1.5))]
     slut(h, ('JKE Design Nykøbing F.', 'butik', 'kitchen', k.p(k.L / 2, 0, 2)[:2]))
     # ---- south corner of Brogade: white shop building with a round glazed roof, and the white and red warehouse
-    h = ny('Havnepladsen, hvid bygning'); q = Q((-124.1, -283.7), (-113.0, -313.4)); GC, OX = (.42, .43, .43), (.115, .026, .021); X0 = 11.5; f, r, b, l = mur(h, q, 0, X0, 0, 16.3, 0, 4.3, W); fladt(h, (f, r, b, l), 4.4, W)
-    for g in (f, l, b): g.box(0, g.L, 3.55, 3.75, GC, .14, 0); g.rect(0, g.L, 0, .35, GC, .03)
-    vin(f, (.95, 3.1, 5.6, 8.0), .85, 2.45, 1.35, 2, 2, W, .08, GC); vin(l, (3.0, 6.0, 9.0), .85, 2.45, 1.35, 2, 2, W, .08, GC); l.rect(11.2, 12.3, .1, 2.4, W, .04); l.rect(11.35, 12.15, .9, 2.2, GLASS, .055)
-    for i in range(8):                                            # the vaulted glass roof
-        a, a2 = math.pi * i / 8, math.pi * (i + 1) / 8; u, v = [(5.0 + 2.9 * math.cos(t), 4.4 + 1.9 * math.sin(t)) for t in (a, a2)]; h.quad([(*q(.8, u[0]), u[1]), (*q(4.4, u[0]), u[1]), (*q(4.4, v[0]), v[1]), (*q(.8, v[0]), v[1])][::-1], (.40, .47, .50), True); h.quad([(*q(.8, u[0]), u[1]), (*q(4.4, u[0]), u[1]), (*q(4.4, v[0]), v[1]), (*q(.8, v[0]), v[1])], (.40, .47, .50), True)
-    for x, a, b_ in ((.8, 7.9, 2.1), (4.4, 2.1, 7.9)): g = h.face(q(x, b_), q(x, a)) if x > 2 else h.face(q(x, a), q(x, b_)); g = h.face(q(x, 7.9), q(x, 2.1)) if x < 2 else h.face(q(x, 2.1), q(x, 7.9)); g.poly([(2.9 + 2.9 * math.cos(math.pi * i / 10), 4.4 + 1.9 * math.sin(math.pi * i / 10)) for i in range(11)], (.40, .47, .50)); [g.rect(2.9 + y - .04, 2.9 + y + .04, 4.4, 4.4 + 1.9 * math.sqrt(max(0, 1 - (y / 2.9) ** 2)), W, .03) for y in (-1.9, -.65, .65, 1.9)]
-    slut(h)
+    q = Q((-124.1, -283.7), (-113.0, -313.4)); GC, OX = (.42, .43, .43), (.115, .026, .021); X0 = 11.5         # the white building on the corner itself is Brogade 14, in brogade.py
     h = ny('Havnepladsen, hvidt og rødt pakhus'); LW = 31.7; f, r, b, l = mur(h, q, X0, LW, 0, 13.8, 0, 7.0, W); sadel(h, q, X0, LW, 0, 13.8, 7.0, 3.2, (.30, .30, .30), 's', OX, .3, (.10, .10, .10))
     for g in (f, r, l): g.rect(0, g.L, 5.0, 7.0, OX, .05); linjer(g, 0, g.L, 5.0, 6.98, .22, (.07, .016, .013), .06)
     [linjer(r, x, x + 1.2, 7.0, 7.0 + 3.2 * (1 - abs(x + .6 - 6.9) / 6.9) - .3, .3, (.07, .016, .013), .02) for x in (2.4, 3.6, 4.8, 6.0, 7.2, 8.4, 9.6)]
@@ -3199,6 +3190,8 @@ import skolegade                                          # Skolegade and Realsk
 HOUSES += skolegade.HOUSES; CLEAR += skolegade.CLEAR; PAVED += skolegade.YARDS; LAWNS += skolegade.LAWNS; ASFALT += [skolegade.YARD]; ASFSTI |= {553338670, 553435451}
 import strandgade                                         # Strandgade with the corners of Brogade, in its own file
 HOUSES += strandgade.HOUSES; CLEAR += strandgade.CLEAR; LANES += strandgade.LANES; YARDS += strandgade.YARDS; LAWNS += strandgade.LAWNS
+import brogade                                            # the rest of Brogade, Bastebrostraede and the Toldbod Bar corner, in their own file
+HOUSES += brogade.HOUSES; CLEAR += brogade.CLEAR; LANES += brogade.LANES; YARDS += brogade.YARDS; PAVED += brogade.PAVED; KLASSE, INGENTRAE = brogade.KLASSE, brogade.INGENTRAE
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
