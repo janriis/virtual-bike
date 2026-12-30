@@ -96,3 +96,5 @@ Bussernes folie er `kilde/bus/folie.jpg`. Den tegnes af `node kilde/bus/folie.mj
 **Højder og broer:** Veje, der skal hæves på en bro, står i `BRIDGES` i `kilde/prep_by.py`. Tagparkeringen ved Kvickly er en cykelflade (`deck`) med vægge (`dwall`), der kun spærrer i deres egen højde; de beskrives i `kilde/huse.py` sammen med Kvickly, banegården og banelegemet.
 
 **Underføringen på Vesterskovvej:** Jorden er ellers flad i højde 0, men her er vejen gravet ned under banen og Søvej. Forløb, dybde, vægge og trapper står i `kilde/underfoering.py`, som skærer hullet i jorden og leverer tværsnittene; `kilde/web/underpass.js` bygger dem og svarer på højde, spærringer og kameraets plads.
+
+Andre steder, hvor vejen går ned under banen (Overgade, Enighedsvej, Stubbekøbingvej, Omfartsvejen og Prinsholmvej), ligger i `kilde/grave.py`: én `Cut` pr. sted med dybde, bredder og broer. Banen over Brovejen og Engmosevej hæves med `RAILUP` i `prep_by.py`, og vejbroer over andre veje står i `BRIDGES` samme sted.
