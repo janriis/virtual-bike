@@ -75,8 +75,8 @@ export function makeBud({ st, D, NAV, DEMO, TRAFFIC, TOWN, scene, front, toast, 
   const room = o => used() + SIZE[o.k] <= ROOM, can = o => o.on || room(o);
   function aim(o) { G.cur = o ? o.id : 0; if (!o) { if (NAV.goal) NAV.clear(); return; } const p = goal(o); if (!NAV.go({ street: p.street, label: p.priv ? `${p.n}, ${p.label}` : p.n, x: p.x, y: p.y, snapAs: p.label })) { NAV.clear(); toast(t('noway')); } }
   function next() { const l = G.mine.filter(can).sort((a, b) => dist(goal(a), st.x, st.y) - dist(goal(b), st.x, st.y)); aim(l[0] || null); }
-  function take(o) { if (!G || !G.board.includes(o)) return; if (G.mine.length >= MAXO) { toast(t('many')); return; } G.board.splice(G.board.indexOf(o), 1); G.mine.push(o); G.wait = Math.min(G.wait, 5); if (!G.cur) aim(o); if (innerWidth <= 700) fold(true); show(); }
-  function no(o) { if (!G || !G.board.includes(o)) return; G.board.splice(G.board.indexOf(o), 1); G.wait = Math.min(G.wait, 3); show(); }
+  function take(o) { if (!G || !G.board.includes(o)) return; if (G.mine.length >= MAXO) { toast(t('many')); return; } G.board.splice(G.board.indexOf(o), 1); G.mine.push(o); G.wait = 4; if (!G.cur) aim(o); if (innerWidth <= 700) fold(true); show(); }
+  function no(o) { if (!G || !G.board.includes(o)) return; G.board.splice(G.board.indexOf(o), 1); G.wait = 3; show(); }
   function drop(o) { if (!G || o.on) return; G.mine.splice(G.mine.indexOf(o), 1); if (G.cur === o.id) next(); show(); }
   function here(o) { const p = goal(o), w = t('g')[o.w];
     if (!o.on) { o.on = 1; o.t0 = G.t; toast(t('got')(w, o.to.n), 4); tm = 4; } else { const tip = tipNow(o), s = t('say'), late = tip < o.tip * .35; G.kr += o.pay + tip; G.tips += tip; G.n++; G.mine.splice(G.mine.indexOf(o), 1); toast(t('done')(p.n, o.pay + tip, pick(late ? s.late : s[o.k] && Math.random() < .6 ? s[o.k] : s.x)), 5); tm = 5; }
