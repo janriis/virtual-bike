@@ -435,10 +435,10 @@ for ids, brs, zt, run in RAILUP:
     for s_ in spans:      # pairs of pillars along the edges of the carriageways, never in a lane or on a path
         uw = [(LineString([xy(p) for p in e['geometry']]), {'primary': 5.0}.get(e['tags']['highway'], 2.2)) for e in tagged('highway', None, ('way',)) if len(e['geometry']) > 1 and e['id'] not in UPID]; last = s_[0] - 3; uw = [(l, w) for l, w in uw if l.distance(substring(ln, *s_)) < 6]
         for k in range(int(s_[0] * 5) + 20, int(s_[1] * 5) - 20):
-            q = k / 5; p_, t_ = ln.interpolate(q), ln.interpolate(q + .5); d_ = ((t_.x - p_.x) * 2, (t_.y - p_.y) * 2); f_ = huse.frame((p_.x, p_.y), d_); c2 = [f_(0, -1.5), f_(0, 1.5)]
-            if q - last < 8 or any(l.distance(Point(c_)) < w + .5 for l, w in uw for c_ in c2): continue
+            q = k / 5; p_, t_ = ln.interpolate(q), ln.interpolate(q + .5); d_ = ((t_.x - p_.x) * 2, (t_.y - p_.y) * 2); f_ = huse.frame((p_.x, p_.y), d_); free = lambda C: not any(l.distance(Point(c_)) < w + .5 for l, w in uw for c_ in C); c2 = (-1.5, 1.5) if free([f_(0, -1.5), f_(0, 1.5)]) else (0,)      # a single pillar where there is only room for one
+            if q - last < 8 or not free([f_(0, y_) for y_ in c2]): continue
             last = q
-            for y_ in (-1.5, 1.5): r_ = [f_(-.45, y_ - .45), f_(.45, y_ - .45), f_(.45, y_ + .45), f_(-.45, y_ + .45)]; h_ = huse.House(0, 'bropille'); h_.foot = Polygon(r_); h_.block(r_, 0, zt - .8, (.36, .355, .34)); hand.append(h_.out()); dwall.append(dict(p=r_, z=[0] * 8))
+            for y_ in c2: r_ = [f_(-.45, y_ - .45), f_(.45, y_ - .45), f_(.45, y_ + .45), f_(-.45, y_ + .45)]; h_ = huse.House(0, 'bropille'); h_.foot = Polygon(r_); h_.block(r_, 0, zt - .8, (.36, .355, .34)); hand.append(h_.out()); dwall.append(dict(p=r_, z=[0] * 8))
             print('rail pier', round(q - s_[0], 1))
 tails = []
 for bid, hw_, c_, zt, run in BRIDGES:

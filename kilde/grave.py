@@ -34,7 +34,7 @@ class Cut:
         c.DECK = unary_union([Polygon([c.pt(a, -25), c.pt(b, -25), c.pt(b, 25), c.pt(a, 25)]) for a, b in c.decks])
         c.lo, c.foot, c.stair, c.signs = lo, foot, [list(q) for q in stair], [list(q) for q in signs]
         c.trees = [(*c.pt(s, o), k) for s, o, k in trees]
-        m = [s for a, b in c.decks for s in ([a + 1.3, b - 1.3] if b - a > 5 else [(a + b) / 2])]; e_ = edge or road; c.posts = [[s, o, .42] for s in m for o in (-tab(e_, s) - .5, tab(e_, s) + .5)]
+        m = [s for a, b in c.decks for s in ([a + 1.3, b - 1.3] if b - a > 5 else [(a + b) / 2])]; e_ = edge or road; c.posts = [[s, o, .36] for s in m for o in (-tab(e_, s) - .3, tab(e_, s) + .3)]
         c.strips = UF._strip_in(ids, c.CUT, rw, kind, ASF)
         for i_ in paths: c.strips += UF._strip_in([i_], c.CUT, 2.6, 0, UF.PATH)
         for q in UF._strip_in(ids, c.CUT, .14, 6, WHITE):
@@ -66,7 +66,7 @@ OVERGADE = Cut('Overgade', [25510474], 46045266, 46, 316, 4.2, depth=[(56, 0), (
                                       (252, -10.6, 1.1), (259, 11.4, 1.1), (266, -8.8, 1.0), (273, 10.4, 1.15), (281, -9.4, .9), (289, 9.0, 1.0), (298, -7.8, .9), (306, 8.2, .8))])
 # Enighedsvej (Street View, October 2025): white edge lines, raised pavements with railings behind low concrete walls on both sides, a slim concrete bridge.
 ENIGHEDSVEJ = Cut('Enighedsvej', [25334551, 666321991, 666321989], 46045269, 558, 764, 4.6, depth=[(565, 0), (670, -4.6), (682, -4.6), (757, 0)],
-    road=[(558, 3.9), (585, 4.3), (735, 4.3), (764, 3.9)], right=[(558, 1.8), (640, 1.8), (662, 2.5), (690, 2.5), (712, 1.8), (764, 1.8)], left=[(558, 1.8), (640, 1.8), (662, 2.5), (690, 2.5), (712, 1.8), (764, 1.8)], rise_r=[(572, .12), (630, 1.1), (712, 1.1), (752, .12)], rise_l=[(572, .12), (630, 1.1), (712, 1.1), (752, .12)],
+    road=[(558, 3.9), (585, 4.3), (735, 4.3), (764, 3.9)], right=[(558, 1.8), (640, 1.8), (660, 2.8), (692, 2.8), (712, 1.8), (764, 1.8)], left=[(558, 1.8), (640, 1.8), (660, 2.8), (692, 2.8), (712, 1.8), (764, 1.8)], rise_r=[(572, .12), (630, 1.1), (712, 1.1), (752, .12)], rise_l=[(572, .12), (630, 1.1), (712, 1.1), (752, .12)],
     bank=1.25, reach=lambda s: (tab([(614, 6.2), (640, 12.6), (725, 12.6), (745, 8)], s),) * 2, lo=-.62, foot=.45, stair=[(655, 1.0, 1), (715, 1.0, 1)], signs=[(-1, 1.2, '4,1 m'), (1, -1.2, '4,1 m')], lines=(2.95, -2.95), rw=8.5,
     trees=[(s, o, k) for s, o, k in ((636, 11.4, .7), (646, -11.6, .9), (696, -11.4, .8), (704, 11.6, .9), (724, 10.8, .7))])
 
