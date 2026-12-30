@@ -17,6 +17,8 @@ canvas{display:block}
 kbd{display:inline-block;border:1px solid #fff6;border-radius:4px;padding:0 5px;margin:0 1px;font:inherit;font-size:11.5px}
 #map{position:fixed;right:14px;top:14px;width:210px;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px #0008;border:1px solid #fff2}
 #map.big{width:min(520px,70vmin)}#mapc{display:block;width:100%;height:auto}
+#compass{position:fixed;right:236px;top:14px;width:64px;height:64px;filter:drop-shadow(0 3px 10px #0008)}#compass svg{display:block;width:100%;height:100%}#compass text{font:700 11px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#f1f3f4;text-anchor:middle;dominant-baseline:central}#compass text:first-of-type{fill:#ff6b57}
+#map.big+#compass{right:calc(min(520px,70vmin) + 24px)}
 #wx{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#12181cc8;border-radius:10px;padding:5px 6px 5px 12px;font-size:13px}
 #wx span{opacity:.8;margin-right:6px}#wx button{white-space:nowrap;background:none;color:#fff;border:1px solid transparent;border-radius:7px;padding:5px 10px;font:inherit;cursor:pointer}#wx button:hover{border-color:#fff5}#wx i{width:1px;height:18px;background:#fff3;margin:0 4px}#wx button.off{opacity:.65}#wx button.on{background:#ffb23e;color:#16110a;font-weight:600}
 @media (max-width:700px){#wx{top:auto;bottom:74px;width:max-content;max-width:calc(100vw - 36px);flex-wrap:wrap;justify-content:center;padding:5px 6px}#wx i{display:none}#wx span{display:none}}
@@ -37,12 +39,13 @@ kbd{display:inline-block;border:1px solid #fff6;border-radius:4px;padding:0 5px;
 #pad{position:fixed;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}
 #pad button{background:#12181cc8;color:#fff;border:1px solid #fff5;border-radius:12px;font-size:22px;touch-action:none}
 @media (pointer:coarse){#pad{display:grid}#keys{display:none}}@media (pointer:coarse) and (max-width:700px){#pad{bottom:160px}}
-@media (max-width:700px){#keys{display:none}#map{width:130px}}
+@media (max-width:700px){#keys{display:none}#map{width:130px}#compass{right:152px;width:46px;height:46px}#compass text{font-size:13px}#top{max-width:calc(100vw - 222px)}#street{font-size:21px}}
 #coord{position:fixed;right:14px;bottom:62px;background:#12181cd9;border-radius:10px;padding:9px 11px;color:#fff;font-size:12px;max-width:270px}#coord pre{margin:0 0 7px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;user-select:text}#coord button{background:#ffb23e;color:#1b2228;border:0;border-radius:6px;padding:4px 10px;font:600 12px inherit;cursor:pointer;margin-right:8px}#coord small{opacity:.75}@media (max-width:700px){#coord{display:none}}
 #credit{position:fixed;right:14px;bottom:5px;font-size:10.5px;opacity:.8;text-shadow:0 1px 4px #000}#credit a{color:#fff;text-decoration:none}
 </style></head><body>
 <div id="top"><small>Nykøbing Falster · <span id="wlabel"></span></small><div id="street"></div><div id="near"></div></div>
 <div id="map" title="M: stort/lille kort"><canvas id="mapc" width="420" height="420"></canvas></div>
+<div id="compass" role="img"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#12181cd9" stroke="#fff3"/><g id="cp_r"><path d="M32 32 45 19 36 32 45 45 32 36 19 45 28 32 19 19 32 28Z" fill="#7d8a94"/><path d="M32 15 37 32H27Z" fill="#ff6b57"/><path d="M32 49 27 32H37Z" fill="#dfe4e8"/><path d="M15 32 32 28V36ZM49 32 32 36V28Z" fill="#aab4bc"/><circle cx="32" cy="32" r="2.5" fill="#12181c"/></g><g id="cp_l"><text></text><text></text><text></text><text></text></g></svg></div>
 <div id="spd"><b id="speed">0</b><span id="unit">km/t</span></div>
 <div id="keys"><kbd>↑</kbd> træd · <kbd>↓</kbd> brems/bak · <kbd>←</kbd><kbd>→</kbd> styr · <kbd>C</kbd> kamera · <kbd>M</kbd> kort · <kbd>R</kbd> til nærmeste vej · musehjul zoom · træk med musen for at se dig omkring</div>
 <div id="pad"><button id="back" aria-label="Til nærmeste vej">↺</button><button data-k="f" aria-label="Træd">▲</button><span></span><button data-k="l" aria-label="Venstre">◀</button><button data-k="b" aria-label="Brems">▼</button><button data-k="r" aria-label="Højre">▶</button></div>
