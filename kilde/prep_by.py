@@ -440,7 +440,7 @@ def add_line(ln, cls, name):
 road_lines = []
 for e in tagged('highway', None, ('way',)):
     t = e['tags']
-    if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND or e['id'] in (830219522, 1076528798, 1076528797, 874891188): continue
+    if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND or e['id'] in (698045410, 830219522, 1076528798, 1076528797, 874891188): continue
     ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else CLS[t['highway']]) + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
 for ln_, c_, n_ in tails: add_line(ln_, c_, n_)
 for p_, w_ in gadehuse.LANES: add_line(LineString(p_), 10, '')

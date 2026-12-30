@@ -406,11 +406,18 @@ def oestergaagade():
     add(ogrow(E_, 78.7, 85.3, 'teglhus med karnap', P(win=[([.76], 1.9, *W1, 3, 2, P(s='sur', c=STONE)), ([.76], 1.9, *W2, 3, 2, P(s='sur', c=STONE))], bay=[(.32, 2.6, 3.9, 9.4, RED, P(d=.9, fl=[4.5, 7.3], h=1.6, cap=2.2, top=TILE))], band=[(3.55, .2, STONE), (9.3, .3, B(.30, .10, .07))], dorm=[([.76], 1.5, 1.5, 'flat', WHITE)],
         shop=[(.03, .97, *T('toj', None, fr=(.05, .05, .052), base=.3, door=.5, awn=(.02, .15, .11), fas=ORED[:3]))]), e=9.6, r=3.4, wall=RED, roof=TILE))
     cc = (.52, .52, .51)
-    add(ogrow(E_, 85.3, 92.3, 'glashus', P(frame=(.60, .61, .62), pil=[([0, 1], .55, 0, 8.6, cc), ([.5], .5, 0, 8.3, (.62, .62, .64))], win=[([.27], 2.6, 3.7, 8.2, 4, 5, P(c=cc)), ([.74], 2.6, 4.4, 8.2, 4, 4, P(c=cc))], band=[(8.4, .5, cc, .3), (3.35, .55, (.72, .72, .71), .25)],
-        shop=[(.08, .47, *T('toj', None, fr=(.60, .61, .62), base=.15, top=3.1, door=None, pane=1.3)), (.53, .92, *T('toj', None, fr=(.60, .61, .62), base=.15, top=3.1, door=.5))], text=[(.5, 3.62, 2.6, .42, .4, 'MetteF', '#1c1f22', '#d8d8d6')]), kind='flat', e=9.0, wall=cc), poi('MetteF', 'toj', 90, E_))
+    g_ = ogrow(E_, 85.3, 92.3, 'glashus', P(port=[(.43, .943, 8.1)], frame=LGREY), D=7.0, kind='flat', e=9.0, wall=cc); add(g_, poi('MetteF', 'toj', 90, E_)); f = g_.face(F(85.3, E_), F(92.3, E_)); fr_ = (.62, .63, .64)      # glass front up through the storeys, with the passage to the car park on its right
+    f.rect(0, .5, 0, 8.6, cc, .1); f.box(6.6, 7.0, 0, 8.6, cc, .12, 0); f.box(0, 7.0, 8.1, 8.75, cc, .3, 0); f.rect(.5, 2.85, 2.9, 8.1, GLASS, .02); shop(g_, f, .5, 2.85, 'toj', fr=fr_, base=.12, top=2.9, door=None, pane=1.2)
+    [f.box(.5, 2.85, z, z + .09, fr_, .12, .02) for z in (.05, 1.0, 1.95, 2.95, 4.2, 5.5, 6.8, 8.02)]; [f.box(x, x + .08, .05, 8.1, fr_, .12, .02) for x in (.5, 1.25, 2.0, 2.77)]; f.label(.95, 2.45, .75, .2, .13, 'METTE F', '#2b2e31')
+    c_ = f.p(2.98, 0, .1)[:2]; q_ = [(c_[0] + .17 * math.cos(t * math.pi / 5), c_[1] + .17 * math.sin(t * math.pi / 5)) for t in range(10)]; g_.block(q_, 0, 8.1, fr_)
+    v_ = g_.face(f.p(2.95, 0, -.1)[:2], f.p(3.2, 0, -3.0)[:2]); v_.rect(0, v_.L, .1, 8.0, GLASS, .02); [v_.box(0, v_.L, z, z + .08, fr_, .08, .02) for z in (.05, 1.0, 2.1, 2.95, 4.2, 5.5, 6.8)]; [v_.box(x, x + .07, .05, 8.0, fr_, .08, .02) for x in (.0, .95, 1.9, 2.8)]
+    for d_, a_, b_ in ((3.0, f.p(2.9, 0, -3)[:2], f.p(6.6, 0, -3)[:2]), (6.9, f.p(2.9, 0, -6.9)[:2], f.p(6.6, 0, -6.9)[:2])):          # glazed screens above the way through
+        for y_ in (g_.face(a_, b_), g_.face(b_, a_)): y_.rect(0, y_.L, 3.1, 8.1, GLASS, .02); [y_.box(0, y_.L, z, z + .09, fr_, .07, .02) for z in (3.02, 4.6, 6.4)]; [y_.box(x, x + .07, 3.1, 8.1, fr_, .07, .02) for x in (0, 1.2, 2.4, 3.6)]
+    g_.parts = [Polygon([f.p(0, 0, 0)[:2], f.p(2.8, 0, 0)[:2], f.p(2.8, 0, -7)[:2], f.p(0, 0, -7)[:2]])]             # the slim pier on the right is left out, so that the bike does not catch on it
+    f.box(2.95, 6.9, 2.75, 3.1, (.70, .71, .72), .42, .1); [g_.quad(p_, (.55, .56, .57)) for p_ in ([f.p(2.95, 2.75, .1), f.p(6.9, 2.75, .1), f.p(6.9, 2.75, .42), f.p(2.95, 2.75, .42)], [f.p(2.95, 2.75, .42), f.p(6.9, 2.75, .42), f.p(6.9, 2.75, .1), f.p(2.95, 2.75, .1)])]
     wc = (.76, .76, .75); bk = (.045, .045, .05)
     add(ogrow(E_, 92.3, 98.8, 'huset med søjlerne', P(area=[(.04, .96, 4.6, 6.4, (.60, .60, .58))], pil=[([.05, .23, .41, .59, .77, .95], .24, 4.6, 6.4, wc)], band=[(4.2, .4, bk, .3), (6.4, .55, bk, .3), (7.25, .1, bk, .25)], win=[(5, .55, 6.98, 7.22, 5, 1, P(c=bk, f=wc))],
-        shop=[(.02, .98, *T('toj', None, fr=bk, base=.3, door=.5, fas=(.74, .74, .73), awn=(.03, .03, .032)))], text=[(.5, 6.68, 1.3, .3, .34, 'MCMXV', '#b9a064', '#0c0c0d')]), kind='flat', e=7.4, wall=bk))
+        shop=[(.02, .98, *T('toj', 'CREME FRAICHE', fr=bk, base=.3, door=.5, fas=(.74, .74, .73), awn=(.03, .03, .032), fg='#1b1c1e', tw=4.2))], text=[(.5, 6.68, 1.3, .3, .34, 'MCMXV', '#b9a064', '#0c0c0d')]), kind='flat', D=5.6, e=7.4, wall=bk), poi('Creme Fraiche', 'toj', 95.5, E_))
     add(ogrow(E_, 98.8, 108.4, 'Unik', P(win=[(4, 1.15, 4.4, 6.0, 2, 2, P(s='sur', c=wc)), (4, 1.15, 7.3, 8.7, 2, 2, P(s='sur', c=wc))], band=[(3.75, .3, wc), (6.75, .2, wc), (9.2, .35, wc)], shop=[(.02, .98, *T('sko', 'UNIK', fr=(.05, .06, .06), base=.25, door=.55, fas=(.04, .04, .042), pane=2.5, tw=1.6))]), e=9.6, r=3.2, wall=ORED, roof=TILEB), poi('Unik', 'sko', 103.5, E_))
     tb = (.17, .22, .25)
     add(ogrow(E_, 108.4, (110.8, -117.3), 'Norlys', P(gf=(3.8, tb), win=[([.16, .45], 1.25, 4.4, 5.9, 2, 4), ([.79], 2.4, 4.4, 5.9, 4, 4), ([.16, .45], 1.25, 7.3, 8.7, 2, 4), ([.79], 2.4, 7.3, 8.7, 4, 4)], band=[(3.75, .14, tb), (9.2, .3, B(.24, .08, .06))],
@@ -2158,10 +2165,273 @@ def klosterstraede2():
     for x in (0.05, 1.5, 4.0, 6.4, f.L - .1): p = f.p(x, 0, -.35)[:2]; h.block([(p[0] - .05, p[1] - .05), (p[0] + .05, p[1] - .05), (p[0] + .05, p[1] + .05), (p[0] - .05, p[1] + .05)], 0, 2.15, (.07, .055, .045))
     h.trees = [(*f.p(5.3, 0, -3.0)[:2], .85), (143.5, -366.5, .5)]; return H
 
+_FW = LineString([(-15.6, -190.2), (-12.9, -202.5), (-10.2, -220), (-9.8, -223), (-8.6, -230.1), (-6.6, -242.7)]); _FS = LineString([(-1.8, -255.9), (5.5, -286)]); _FE = LineString([(-1.4, -217.8), (1.6, -230.1), (4.8, -241.9), (6.4, -245.2), (8.1, -251.9), (16.6, -284.8)])
+def frisegade():
+    """Frisegade from Store Kirkestraede to Trollestraede and Lille Kirkestraede. Street View by Google, September and October 2025; the corner shop at no. 2 also from visitors' pictures (2018, compared with 2025) and its photo on Google Maps.
+    Guessed: courtyard sides, the far part of the Brogade fronts, and the gable of no. 11 in Lille Kirkestraede"""
+    H = []; W = (.72, .72, .70); GR = (.20, .22, .24); LEAD = (.21, .235, .26); at = lambda l, s: l.interpolate(s).coords[0]
+    def vest(l, s0, s1, name, seg, **kw): h = house(name, [at(l, s1), at(l, s0)], [seg], **kw); H.append(h); return h, h.face(at(l, s1), at(l, s0)), lambda s: (s1 - s) * math.dist(at(l, s1), at(l, s0)) / (s1 - s0)
+    def oest(s0, s1, name, seg, **kw): h = house(name, [at(_FE, s0), at(_FE, s1)], [seg], **kw); H.append(h); return h, h.face(at(_FE, s0), at(_FE, s1)), lambda s: (s - s0) * math.dist(at(_FE, s1), at(_FE, s0)) / (s1 - s0)
+    def pipe(f, x, z, c=(.30, .33, .36)): f.box(x - .055, x + .055, .05, z, c, .15)
+    def win(f, x, z0, z1, w=1.0, nx=2, fr=W, sill=(.20, .20, .20), nz=2): f.rect(x - w / 2 - .08, x + w / 2 + .08, z0 - .13, z0 - .02, sill, .09); f.window(x, z0, z1, w, nx, nz, fr, .085, .045)
+    def ram(f, x, z0, z1, w, nx, c, fr=W, t=.17, cap=True): f.rect(x - w / 2 - t, x + w / 2 + t, z0 - .16, z1 + t, c, .05); cap and f.box(x - w / 2 - t - .06, x + w / 2 + t + .06, z1 + t, z1 + t + .1, c, .13); f.box(x - w / 2 - t - .05, x + w / 2 + t + .05, z0 - .26, z0 - .14, c, .13); f.window(x, z0, z1, w, nx, 2, fr, .08, .07)
+    def fransk(f, x, z0, z1, w=1.2, rail=1.0):              # tall window with an iron rail
+        f.rect(x - w / 2 - .06, x + w / 2 + .06, z0, z1 + .05, W, .04); [f.rect(x + a - w * .19, x + a + w * .19, z0 + .12, z1 - .1, GLASS, .055) for a in (-w * .24, w * .24)]
+        [f.box(x - w / 2 - .1, x + w / 2 + .1, z, z + .04, GR, .16, .11) for z in (z0 + .06, z0 + rail)]; n = round(w / .12); [f.rect(x - w / 2 - .08 + i * (w + .14) / n, x - w / 2 - .06 + i * (w + .14) / n, z0 + .06, z0 + rail, GR, .15) for i in range(n + 1)]
+    def tand(f, x0, x1, z, c, d=.24, st=.34): f.box(x0, x1, z, z + .2, c, d, 0); under(f, x0, x1, z, d, c); [f.box(x0 + .06 + i * st, x0 + .06 + i * st + .16, z - .16, z, c, d * .7, 0) for i in range(int((x1 - x0) / st))]
+    def under(f, x0, x1, z, o, c, o0=0): f.h.quad([f.p(x0, z, o0), f.p(x1, z, o0), f.p(x1, z, o), f.p(x0, z, o)], tuple(v * .6 for v in c[:3]))
+    def spir(h, f, x, t, z): p = f.p(x, 0, -t)[:2]; h.block([(p[0] - .04, p[1] - .04), (p[0] + .04, p[1] - .04), (p[0] + .04, p[1] + .04), (p[0] - .04, p[1] + .04)], z, z + .42, LEAD)
+    def fuge(f, x0, x1, z0, z1, c, st=.42): [f.rect(x0, x1, z0 + i * st, z0 + i * st + .025, c, .045) for i in range(1, int((z1 - z0) / st) + 1)]
+    kv = lambda xs, w=1.25, hh=1.55, t=.7, k='tri': (xs, w, hh, k, LEAD, P(t=t, cheek=(.55, .56, .56), rc=LEAD, cap=LEAD))
+    # ---- no. 2, Marius Mortensens Eftf.: ochre over a panelled shop front in brown, green and dark red, door on the cut corner
+    OC, BR, DR, GN, GD = (.68, .46, .20), (.095, .042, .03), (.24, .022, .022), (.022, .07, .042), '#d9b45c'; a, c, b, d = at(_FW, 11.7), (-15.6, -190.2), (-16.9, -189.5), (-26.8, -190.85)
+    h = house('Marius Mortensens Eftf.', [a, c, b, d], [P(), P(cham=True), P()], D=9.4, e=6.7, r=4.0, wall=OC, roof=TILEB, side=OC); H.append(h); f, k, g = h.face(a, c), h.face(c, b), h.face(b, d); L = f.L; q3 = 4.3
+    for i in range(6): win(f, 1.15 + i * 1.98, 4.45, 6.05, 1.1, 2, W, (.40, .27, .12), 3)
+    win(k, k.L / 2, 4.4, 6.05, 1.05, 2, W, (.40, .27, .12), 3); [win(g, x, 4.45, 6.0, .95, 2, W, (.40, .27, .12), 3) for x in (1.4, 3.6, 5.8, 8.0)]
+    for q, x0, x1 in ((f, .15, L), (k, 0, k.L), (g, 0, q3)):
+        q.rect(x0, x1, 0, .5, (.30, .29, .27), .06); q.rect(x0, x1, .5, 3.05, BR, .06); q.box(x0, x1, 3.05, 3.85, DR, .2); q.box(x0, x1, 3.85, 4.0, BR, .32); q.box(x0, x1, 2.98, 3.08, BR, .26)
+    for x0, x1, dr in ((.35, 2.35, 0), (2.65, 3.65, 1), (3.95, 6.0, 0), (6.7, 8.75, 0), (9.05, 11.2, 0)):
+        x1 = min(x1, L - .25)
+        if dr: f.rect(x0, x1, .15, 3.0, GN, .075); f.rect(x0 + .22, x1 - .22, .95, 2.2, GLASS, .09); f.rect(x0 + .1, x1 - .1, 2.4, 2.92, GLASS, .09); continue
+        f.rect(x0, x1, .6, 3.0, GN, .075); f.rect(x0 + .08, x1 - .08, 2.35, 2.95, (.05, .13, .105), .09); m = (x0 + x1) / 2; q = lambda s, z: f.p(s, z, .095); h.glass([q(x0 + .1, .72), q(x1 - .1, .72), q(x1 - .1, 2.28), q(x0 + .1, 2.28)], 'madvarer', (.13, .15, 1.55, .73))
+    for x in (2.5, 3.8, 6.35, 8.9): f.box(x - .13, x + .13, .5, 3.05, BR, .16)
+    f.rect(6.15, 6.55, .7, 2.9, GN, .17)
+    f.label(L / 2, 3.45, 4.2, .42, .23, 'Marius Mortensens Eftf.', GD); f.label(1.6, 3.45, 2.4, .36, .23, 'Vin Piber Tobak', GD); f.label(L - 1.55, 3.45, 2.4, .36, .23, 'Vin Piber Tobak', GD); g.label(q3 / 2, 3.45, 2.6, .42, .23, 'Vin & Tobak', GD)
+    m = k.L / 2; k.box(-.05, k.L + .05, 3.05, 4.2, DR, .24); k.poly([(-.05, 4.2), (k.L + .05, 4.2)] + [(m + (m + .05) * math.cos(t), 4.2 + .3 * math.sin(t)) for t in [math.pi * i / 8 for i in range(1, 8)]], BR, .25); k.label(m, 3.72, .95, .5, .27, 'MM 1865', GD); k.label(m, 2.78, .8, .3, .1, 'Frisegade 2', GD, '#4d0b0b'); k.rect(m - .42, m + .42, .15, 2.5, GLASS, .08)
+    for x in (.12, k.L - .12): k.rect(x - .09, x + .09, .6, 2.95, DR, .09)
+    g.rect(.25, 2.2, .7, 2.95, DR, .08); g.rect(.3, 2.15, 1.9, 2.9, (.05, .13, .105), .09); g.label(1.22, 1.35, .9, .5, .1, 'BORN 1865', GD); g.rect(2.45, 3.9, .7, 2.95, GN, .08); g.rect(2.6, 3.75, .85, 2.2, GLASS, .09)
+    g.rect(5.0, 6.0, .25, 2.7, W, .05); g.rect(5.12, 5.88, 2.2, 2.6, GLASS, .065); g.rect(0, g.L, 0, .35, (.14, .14, .14), .035); win(g, 7.9, 1.2, 2.6, .95, 2, W, (.40, .27, .12), 3); pipe(g, 4.45, 6.6); [q.box(0, q.L, 6.5, 6.68, (.12, .12, .12), .3, .1) for q in (f, k, g)]
+    h.block([k.p(x, 0, o)[:2] for x, o in ((-.1, .06), (-.1, .5), (k.L + .1, .5), (k.L + .1, .06))][::-1], 0, .15, (.42, .41, .38))
+    # ---- no. 4, Thea: pale grey with blue-grey trim, smooth blocks round the shop windows, panelled gate
+    PG, TR, SP = (.55, .56, .56), (.115, .125, .145), (.63, .63, .62); h, f, X = vest(_FW, 11.7, 25.4, 'Thea', P(), D=9.6, e=7.0, r=4.1, wall=PG, roof=TILEB); L = f.L
+    f.rect(0, L, 0, 3.55, SP, .03); [f.rect(0, L, z, z + .022, (.36, .36, .36), .04) for z in (.55, .98, 1.41, 1.84, 2.27, 2.7, 3.12)]; f.box(0, L, 3.55, 3.72, TR, .13); f.box(0, L, 3.72, 3.86, TR, .24); tand(f, 0, L, 6.72, TR, .34)
+    ram(f, X(24.2), 4.55, 6.15, 1.75, 3, TR, W); [ram(f, X(s), 4.55, 6.1, 1.0, 2, TR, W) for s in (21.5, 19.4, 17.25, 15.15, 13.05)]
+    def thea(s0, s1, dr):                                   # three panes with slim fluted columns, small panes on top; the middle one is the door
+        x0, x1 = X(s1), X(s0); w = x1 - x0; f.rect(x0 - .06, x1 + .06, 0, 3.12, TR, .05); f.rect(x0, x1, 0, .5, (.42, .43, .43), .06); y = [x0 + .05, x0 + w * .385, x0 + w * .615, x1 - .05]
+        for i in range(3):
+            u, v = y[i] + .1, y[i + 1] - .1; n = 3 if i == 1 else 4; [f.rect(u + j * (v - u) / n + .025, u + (j + 1) * (v - u) / n - .025, 2.5, 3.02, GLASS, .065) for j in range(n)]
+            if i == 1 and dr: f.rect(u, v, .12, 2.42, (.30, .31, .32), .065); f.rect(u + .14, v - .14, .55, 2.25, GLASS, .08); f.label((u + v) / 2, 1.85, .5, .3, .085, 'Thea', GD)
+            else: q = lambda s, z: f.p(s, z, .065); h.glass([q(u, .6), q(v, .6), q(v, 2.42), q(u, 2.42)], 'gave' if i else 'cafe', (.13, .15, 1.55 if v - u > 1 else .8, .73)); f.label((u + v) / 2, 2.12, min(.9, v - u - .1), .4, .085, 'Thea', GD)
+        for z in y[1:3]: f.box(z - .08, z + .08, .3, 3.1, W, .14)
+    thea(17.8, 22.25, True); thea(12.65, 17.0, False); a, b = X(25.05), X(23.0); f.poly([(a - .12, 0), (b + .12, 0), (b + .12, 2.95)] + [((a + b) / 2 + (b - a + .24) / 2 * math.cos(t), 2.95 + .26 * math.sin(t)) for t in [math.pi * i / 8 for i in range(1, 8)]] + [(a - .12, 2.95)], (.44, .45, .45), .05)
+    [f.rect(a + .22 + i * .27, a + .44 + i * .27, 2.62, 3.0, GLASS, .065) for i in range(6)]; f.box(a, b, 2.4, 2.52, W, .16); f.rect(a, b, 0, 2.4, (.115, .125, .145), .06); m = (a + b) / 2; f.rect(m - .07, m + .07, 0, 2.4, W, .09)
+    for u in (-.75, -.33, .33, .75): [f.rect(m + u - .15, m + u + .15, z0, z1, (.48, .49, .49), .08) for z0, z1 in ((.15, .75), (.88, 1.45), (1.58, 2.0), (2.1, 2.32))]
+    f.box(X(19.55) - .02, X(19.55) + .02, 3.3, 3.36, BLACK, 1.0, 0); m = X(19.55); h.quad([f.p(m, 2.75, .3), f.p(m, 2.75, 1.0), f.p(m, 3.3, 1.0), f.p(m, 3.3, .3)], BLACK); h.quad([f.p(m, 2.75, 1.0), f.p(m, 2.75, .3), f.p(m, 3.3, .3), f.p(m, 3.3, 1.0)], BLACK)
+    for u in (1, -1): p, q = (f.p(m + .02 * u, 0, .3)[:2], f.p(m + .02 * u, 0, 1.0)[:2]); y = h.face(p, q) if u > 0 else h.face(q, p); y.label(.35, 3.03, .62, .4, .01, 'Thea', '#ffffff', '#0d0d0d')
+    f.rect(X(21.2), X(15.4), 7.55, 9.0, (.055, .058, .062), -.9); [f.window(X(21.2) + .55 + i * .81, 8.15, 8.85, .7, 1, 1, W, .07, -.87) for i in range(7)]; f.box(X(21.2) - .15, X(15.4) + .15, 9.0, 9.14, (.055, .058, .062), -.65, -3.6); under(f, X(21.2) - .15, X(15.4) + .15, 9.0, -.65, (.055, .058, .062), -3.6)          # the wide flat dormer
+    for x, s in ((X(21.2), 1), (X(15.4), -1)): q = [f.p(x, 7.5, -.9), f.p(x, 9.0, -.9), f.p(x, 9.0, -3.0), f.p(x, 7.5, -1.0)]; h.quad(q if s > 0 else q[::-1], (.055, .058, .062))
+    pipe(f, .06, 6.9, (.62, .63, .62)); pipe(f, L - .06, 6.9, (.62, .63, .62)); h.pois = [('Thea', 'mad', 'cafe', f.p(X(19.6), 0, 2.5)[:2])]
+    # ---- nos. 6-8, Boligselskabet Fjordparken: yellow-brown brick from the 1980s, two bays clad with boards, low arches over the windows
+    YB, CO, BD, BD2 = B(.40, .255, .145), (.60, .595, .56), (.33, .30, .265), (.62, .63, .62); S0, S1 = 25.4, 47.45; h, f, X = vest(_FW, S0, S1, 'Fjordparken', P(), D=9.8, e=6.85, r=3.9, wall=YB, roof=TILE); L = f.L
+    f.rect(0, L, 0, .22, (.40, .39, .37), .035); f.box(0, L, 2.72, 3.12, CO, .05); f.box(0, L, 6.72, 6.9, (.20, .22, .235), .34, .1)
+    def bue(a, b, c=YB): m = (a + b) / 2; f.poly([(a, 2.55), (b, 2.55)] + [(m + (b - a) / 2 * math.cos(t), 2.6 + .24 * math.sin(t)) for t in [math.pi * i / 8 for i in range(9)]], c, .058)
+    for s0, s1 in ((29.6, 32.15), (33.1, 35.85), (36.45, 39.55), (40.1, 42.6)):
+        a, b = X(s1), X(s0); bue(a, b); f.rect(a, b, .2, 2.58, W, .06); [f.rect(a + .1, b - .1, z0, z1, GLASS, .075) for z0, z1 in ((.3, .62), (.74, 2.12), (2.24, 2.5))]; f.rect(a + .14, b - .14, .8, 1.55, (.30, .33, .34), .08); s0 < 39 and f.label((a + b) / 2, 1.3, 1.7, .34, .09, 'Fjordparken', '#1d2c4d', '#aab2b4')
+    a, b = X(28.6), X(25.75); bue(a, b); f.rect(a, b, .1, 2.58, W, .06); f.rect(a + .12, a + .85, .25, 2.4, GLASS, .075); [f.rect(a + 1.05, b - .1, z0, z1, GLASS, .075) for z0, z1 in ((.3, .62), (.74, 2.12), (2.24, 2.5))]; f.label(a - .22, 2.35, .16, .24, .06, '6', '#111111')
+    f.label(X(27.0), 3.62, 2.3, .42, .06, 'Fjordparken', '#161616'); f.poly([(X(28.2), 3.7), (X(28.0), 3.7), (X(27.75), 4.02), (X(27.35), 3.78), (X(27.35), 3.88), (X(27.75), 4.15)], BLACK, .06)
+    a, b = X(46.25), X(43.8); bue(a, b, (.05, .05, .05)); f.rect(a, b, 0, 2.6, (.05, .05, .052), .055); f.rect(a + .1, b - .1, .5, 1.7, (.21, .21, .2), .057)          # closed iron gate, daylight behind it
+    [f.box(a, b, z, z + .05, (.45, .46, .46), .13, .08) for z in (.12, 1.05, 2.15)]; [f.rect(a + i * .136, a + i * .136 + .03, .08, 2.35, (.45, .46, .46), .12) for i in range(18)]; [_ring(f, (a + b) / 2 + u, 1.45, .2, (.45, .46, .46), .135) for u in (-.6, .6)]; f.box((a + b) / 2 - .05, (a + b) / 2 + .05, 0, 2.4, (.45, .46, .46), .14)
+    for s, z0, w in ((26.5, 4.65, .95), (28.0, 4.0, .75), (33.65, 4.6, .95), (35.2, 4.0, .8), (40.65, 4.0, .8), (42.4, 4.0, .8), (44.25, 4.0, .8), (45.95, 4.55, .95)): win(f, X(s), z0, 5.5, w, 1, W, (.25, .22, .19), 1 if z0 > 4.2 else 2)
+    for s0, s1 in ((30.15, 33.0), (36.85, 39.6)):           # the bays
+        a, b = X(s1), X(s0); q0, q1, w0, w1 = (f.p(x, 0, o)[:2] for x, o in ((a, .75), (b, .75), (a, -.5), (b, -.5))); m, l_, r_ = h.face(q0, q1), h.face(w0, q0), h.face(q1, w1)
+        for y, c in ((m, BD), (l_, BD2), (r_, BD2)): y.rect(0, y.L, 3.05, 6.95, c); [y.rect(0, y.L, 3.05 + i * .27, 3.08 + i * .27, tuple(v * .7 for v in c), .012) for i in range(1, 15)]; y.box(-.05, y.L + .05, 6.85, 7.0, (.20, .22, .235), .1)
+        h.quad([(*w0, 3.05), (*w1, 3.05), (*q1, 3.05), (*q0, 3.05)], (.4, .39, .37)); win(m, m.L / 2, 4.2, 5.95, 2.1, 2, W, BD2); [win(y, y.L * .62, 4.2, 5.95, .55, 1, W, BD2) for y in (l_, r_)]; h.slope([(*q0, 6.98), (*q1, 6.98), f.p(b, 7.6, -1.4), f.p(a, 7.6, -1.4)], (.20, .22, .235)); [h.quad(p + p[2:], (.20, .22, .235)) for p in ([(*q1, 6.95), f.p(b, 6.95, -1.4), f.p(b, 7.6, -1.4)], [f.p(a, 6.95, -1.4), (*q0, 6.95), f.p(a, 7.6, -1.4)])]
+    [pipe(f, X(s), 6.8, (.5, .52, .52)) for s in (33.05, 36.8)]
+    q = f.p(X(43.2), 0, .35)[:2]; h.block([(q[0] - .35, q[1] - .2), (q[0] + .35, q[1] - .2), (q[0] + .35, q[1] + .2), (q[0] - .35, q[1] + .2)], 0, 1.2, (.12, .125, .05))
+    # ---- no. 10, Alexander den Store: white and cream corner house with stucco blocks, cut corner, long front towards Brogade
+    CR, HV = (.62, .59, .51), (.76, .76, .74); G = LineString([(-7.7, -244.5), (-55.1, -256.3)]); a, b, c, d = at(G, 12.8), (-7.7, -244.5), (-6.6, -242.7), at(_FW, 47.45); h = house('Alexander den Store', [a, b, c, d], [P(), P(cham=True), P()], D=9.2, e=6.85, r=3.7, wall=CR, roof=TILE, side=CR); H.append(h); g, k, f = h.face(a, b), h.face(b, c), h.face(c, d); Y = lambda s: g.L - s; X = lambda s: 52.35 - s
+    def pille(q, x0, x1, z0, z1): q.rect(x0, x1, z0, z1, HV, .06); fuge(q, x0, x1, z0, z1, (.40, .40, .385), .38)
+    for q in (g, k, f): q.rect(0, q.L, 0, .4, (.42, .41, .38), .07); q.box(0, q.L, 3.72, 3.95, HV, .2); q.box(0, q.L, 3.95, 4.05, HV, .3); q.box(0, q.L, 2.78, 2.86, HV, .1); q.box(0, q.L, 6.35, 6.6, HV, .16); q.box(0, q.L, 6.6, 6.85, HV, .32); under(q, 0, q.L, 6.6, .32, HV); under(q, 0, q.L, 3.95, .3, HV)
+    def butik(q, x0, x1, t=None, base=.45):
+        q.rect(x0, x1, base, 2.72, HV, .065); n = max(2, round((x1 - x0) / .45)); [q.rect(x0 + .06 + i * (x1 - x0 - .12) / n + .02, x0 + .06 + (i + 1) * (x1 - x0 - .12) / n - .02, 2.12, 2.64, GLASS, .08) for i in range(n)]; p = lambda s, z: q.p(s, z, .08); h.glass([p(x0 + .08, base + .08), p(x1 - .08, base + .08), p(x1 - .08, 2.04), p(x0 + .08, 2.04)], 'restaurant', (.13, .15, 1.0, .73)); t and q.label((x0 + x1) / 2, t[1], x1 - x0 - .2, t[2], .1, t[0], t[3], *t[4:])
+    def ov(q, x, w=1.05, nx=2): q.rect(x - w / 2 - .16, x + w / 2 + .16, 4.1, 6.05, HV, .06); q.box(x - .13, x + .13, 5.95, 6.25, HV, .16); q.window(x, 4.3, 5.9, w, nx, 2, HV, .08, .075)
+    ov(f, X(48.7)); ov(f, X(50.85)); ov(k, k.L / 2, .8); f.rect(X(49.95), X(49.6), 4.15, 6.0, HV, .06); f.rect(.95, f.L - .65, 2.95, 3.6, tuple(v * .94 for v in CR), .045)
+    pille(f, 0, .75, .4, 2.75); pille(f, X(50.05), X(49.35), .4, 2.75); pille(f, X(48.05), f.L, .4, 2.75); pille(f, 0, .6, 4.1, 6.3); pille(f, f.L - .35, f.L, 4.1, 6.3); LB = '#f0f2ee'
+    for u, v in ((X(51.55), X(50.1)), (X(49.3), X(48.1))): butik(f, u, v, ('ALEXANDER', 1.35, .26, '#25306e', '#a9b3a5')); f.label((u + v) / 2, 1.08, .8, .18, .1, 'DEN STORE', '#25306e', '#a9b3a5')
+    k.rect(0, k.L, .4, 3.7, HV, .06); m = k.L / 2; k.rect(m - .5, m + .5, .3, 2.6, (.60, .61, .60), .075); k.rect(m - .38, m + .38, .5, 2.5, GLASS, .09); k.label(m, 3.22, 1.5, .3, .1, 'ALEXANDER', '#25306e', '#e9e6dc'); k.label(m, 2.98, .9, .16, .1, 'DEN STORE', '#b08a2e', '#e9e6dc'); tr = [k.p(m + 1.0 * math.cos(t), 0, .05 + .75 * math.sin(t))[:2] for t in [math.pi * i / 6 for i in range(7)]][::-1]; h.block(tr, 0, .28, (.46, .45, .42)); h.lid(tr, .28, (.46, .45, .42), True)
+    for i, s in enumerate((1.2, 2.6, 4.0, 5.5, 7.0, 8.7)): ov(g, Y(s), .95 if s > 1 else 1.05)
+    for i, s in enumerate((1.15, 2.7, 4.15, 5.55, 7.05, 8.65)): butik(g, Y(s) - .5, Y(s) + .5, [('TAKE-AWAY', .85, .2, LB), None, ('GRÆSK GRILL', .85, .2, LB), None, None, None][i])
+    for s0, s1 in ((0, .55), (1.75, 2.1), (3.3, 3.55), (4.75, 4.95), (6.15, 6.45), (7.65, 8.05), (9.25, 9.7), (12.3, 12.8)): pille(g, Y(s1), Y(s0), .4, 2.75)
+    a, b = Y(12.2), Y(9.9); q0, q1, w0, w1 = (g.p(x, 0, o)[:2] for x, o in ((a + .45, .6), (b - .45, .6), (a, 0), (b, 0)))                     # bay at the far end
+    for u, v in ((w0, q0), (q0, q1), (q1, w1)): y = h.face(u, v); y.rect(0, y.L, 3.6, 6.85, HV); y.window(y.L / 2, 4.3, 5.9, min(.95, y.L - .2), 2 if y.L > 1 else 1, 2, HV, .08, .02); y.box(-.05, y.L + .05, 6.6, 6.9, HV, .12); y.box(-.05, y.L + .05, 3.75, 4.0, HV, .1)
+    h.quad([(*w0, 3.6), (*w1, 3.6), (*q1, 3.6), (*q0, 3.6)], HV); h.lid([w0, q0, q1, w1], 6.9, LEAD, True); g.rect(a + .5, b - .5, .4, 2.7, HV, .065); g.rect(a + .62, b - .62, .5, 2.55, GLASS, .08)
+    [g.window(Y(s), .02, .34, .8, 1, 1, HV, .05, .08) for s in (2.7, 4.15, 5.55, 7.05)]; pipe(f, f.L - .06, 6.8, (.6, .61, .6))
+    p = g.p(Y(2.3), 0, .55)[:2]; m = h.face(g.p(Y(3.1), 0, .55)[:2], g.p(Y(1.5), 0, .55)[:2]); BL = (.02, .045, .24); m.box(0, 1.6, .42, .48, BL, .22, -.2); m.box(0, 1.6, .6, .95, BL, -.22, -.27); [m.box(x, x + .08, 0, .45, BL, .2, -.2) for x in (.08, 1.44)]; h.pois = [('Alexander den Store', 'mad', 'restaurant', k.p(k.L / 2, 0, 2.5)[:2])]          # the blue bench
+    # ---- corner south of Brogade: grey-white plaster, two storeys, moulded window frames
+    GW, TP = (.58, .59, .60), (.63, .64, .645); BG_ = LineString([(-6.2, -253.2), (-35.9, -260.9)]); a, b, c, d = at(_FS, 4.75), (-1.8, -255.9), (-6.2, -253.2), at(BG_, 20.2); h = house('Frisegade 12', [a, b, c, d], [P(), P(cham=True), P()], D=9.2, e=7.0, r=3.9, wall=GW, roof=TILEB, side=GW); H.append(h); f, k, g = h.face(a, b), h.face(b, c), h.face(c, d); X = lambda s: f.L - s
+    for q in (f, k, g): q.box(0, q.L, 3.55, 3.7, TP, .1); q.box(0, q.L, 3.7, 3.78, TP, .2); q.box(0, q.L, 6.75, 7.0, (.16, .165, .17), .32, .05); q.rect(0, q.L, 0, .25, (.40, .40, .40), .03)
+    [(ram(f, X(s), .95, 2.75, 1.05, 2, TP), ram(f, X(s), 4.3, 6.1, 1.0, 2, TP)) for s in (.95, 3.45)]; ram(k, k.L / 2, .95, 2.75, 1.65, 3, TP); ram(k, k.L / 2, 4.3, 6.0, 1.65, 3, TP)
+    for s in (1.7, 4.7, 7.0, 9.7, 12.6, 15.2, 18.1): ram(g, s, 4.2, 5.75, 1.0, 2, TP)
+    for s in (1.9, 7.2, 9.6, 15.1, 17.8): ram(g, s, .95, 2.45, 1.0, 2, TP)
+    for s in (4.5, 12.5): g.rect(s - .68, s + .68, 0, 2.75, TP, .05); g.box(s - .8, s + .8, 2.75, 2.88, TP, .18); g.rect(s - .5, s + .5, .1, 2.6, (.36, .37, .36), .065); [g.rect(s + u - .17, s + u + .17, .95, 2.05, GLASS, .08) for u in (-.22, .22)]; g.rect(s - .42, s + .42, 2.2, 2.5, GLASS, .08)
+    pipe(f, .08, 6.8); pipe(g, 8.4, 6.8); g.label(.55, 3.3, .75, .2, .05, 'Brogade', '#ffffff', '#1d3f8e')
+    # ---- the house next to it in Brogade: gateway, dark brick with white window frames, dormers (seen from Frisegade only)
+    a, b = at(BG_, 20.2), at(BG_, 30.65); h = house('Brogade 1', [a, b], [P(dorm=[kv([.2, .5, .8], 1.3, 1.5)])], D=9.2, e=7.9, r=3.4, wall=B(.20, .085, .065), roof=TILEB, side=B(.20, .085, .065)); H.append(h); g = h.face(a, b)
+    [ram(g, s, z0, z1, .95, 2, HV) for s in (1.6, 4.2, 6.6, 9.0) for z0, z1 in ((4.0, 5.4), (6.1, 7.3)) if z1 < 7.4]; [ram(g, s, 1.0, 2.5, .95, 2, HV) for s in (4.2, 6.6, 9.0)]; g.rect(.3, 2.9, 0, 2.7, (.05, .05, .052), .04); [g.rect(.3 + i * .2, .33 + i * .2, 0, 2.6, (.12, .10, .08), .05) for i in range(14)]; g.box(0, g.L, 7.6, 7.9, (.16, .165, .17), .3, .05)
+    # ---- yellow brick terrace down to Trollestraede: windows in pairs between the downpipes
+    GB, SB = B(.43, .29, .145), (.33, .33, .32); S0 = 4.75; S1 = _FS.length; a, b, c, d = (-3.3, -289.2), (4.6, -287.1), (5.5, -286.0), at(_FS, S0); h = house('Frisegade 12A-F', [a, b, c, d], [P(), P(cham=True), P(dorm=[kv([(S1 - s) / (S1 - S0) for s in (8.0, 14.6, 20.4, 27.0)], 1.7, 1.75, .75)])], D=8.4, e=7.1, r=3.9, wall=GB, roof=TILE, side=GB); H.append(h); g, k, f = h.face(a, b), h.face(b, c), h.face(c, d); X = lambda s: S1 - s
+    for q in (g, k, f): q.rect(0, q.L, 0, .48, (.44, .44, .43), .05); q.box(0, q.L, 6.62, 6.76, B(.25, .14, .08), .08); q.box(0, q.L, 6.88, 7.12, (.11, .13, .14), .34, .1); q.rect(0, q.L, 3.62, 3.67, B(.24, .15, .075), .02)
+    for s in (6.9, 9.75, 13.2, 16.0, 19.5, 22.4, 26.0, 28.8): win(f, X(s), 1.15, 2.7, 1.12, 2, W, SB, 1); win(f, X(s), 4.35, 5.65, 1.05, 2, W, SB, 1)
+    [pipe(f, X(s), 6.9, (.24, .29, .32)) for s in (11.35, 17.85, 24.5)]; [win(q, x, z0, z1, w, n, W, SB, 1) for q, x, w, n in ((k, k.L / 2, .7, 1), (g, 2.2, 1.05, 2), (g, 5.6, 1.05, 2)) for z0, z1 in ((1.15, 2.7), (4.35, 5.65))]
+    # ---- no. 3: low house over a cellar, white window frames, grey stone foot, wooden gate at the south end
+    LG, SG = (.33, .325, .305), (.185, .175, .17); h, f, X = oest(.05, 11.4, 'Frisegade 3', P(dorm=[kv([.158, .44, .70], 1.45, 1.6)]), D=9.5, e=4.05, r=4.2, wall=LG, roof=TILE); L = f.L
+    f.rect(0, X(7.85), 0, 1.22, SG, .05); f.box(0, X(7.85), 1.22, 1.3, (.36, .35, .34), .09); f.rect(X(7.6), X(8.0), 0, 1.0, SG, .06); f.rect(X(9.75), L, 0, 1.0, SG, .06); tand(f, 0, L, 3.75, (.58, .575, .55), .22)
+    [ram(f, X(s), 1.95, 3.25, .98, 2, (.62, .61, .59), cap=False) for s in (1.05, 2.45, 3.8, 5.35, 6.85)]; [(f.rect(X(s) - .62, X(s) + .62, .28, 1.0, W, .065), f.rect(X(s) - .54, X(s) + .54, .36, .93, (.30, .32, .30), .075)) for s in (1.0, 2.45, 5.4, 6.85)]
+    f.rect(X(3.75) - .52, X(3.75) + .52, 0, 1.5, (.40, .40, .38), .07); f.rect(X(3.75) - .32, X(3.75) + .32, .2, 1.3, GLASS, .085); [bar(h, f.p(X(3.75) + u, 0, .1)[:2], f.p(X(3.75) + u, 0, .9)[:2], .04, .95, BLACK, solid=False) for u in (-.75, .75)]
+    a, b = X(8.0), X(9.75); f.rect(a, b, 0, 2.2, (.055, .035, .028), .04); [f.rect(a + i * .115, a + i * .115 + .035, .04, 2.15, (.15, .095, .075), .055) for i in range(16)]; f.box(a - .1, b + .1, 2.2, 2.42, (.55, .545, .52), .1); f.poly([(a, 2.6), (b, 2.6), (b, 3.2)] + [((a + b) / 2 + (b - a) / 2 * math.cos(t), 3.2 + .25 * math.sin(t)) for t in [math.pi * i / 8 for i in range(1, 8)]] + [(a, 3.2)], (.29, .285, .265), .02); pipe(f, L - .1, 4.0); f.label((a + b) / 2, 2.31, .14, .16, .12, '3', '#111111')
+    [spir(h, f, L * t, 1.0, 5.75) for t in (.158, .44, .70)]
+    q = h.face(f.p(1.9, 0, 1.2)[:2], f.p(2.8, 0, 1.2)[:2]); BU = (.03, .20, .42); [q.box(x, x + .04, 0, .55, BU, .02, -.02) for x in (0, .3, .6, .9)]; q.box(0, .94, 0, .05, BU, .02, -.3); [q.poly([(.47 + a * .24, 1.35), (.47 + a * .1, .5), (.47 + a * .1 + .05, .5), (.47 + a * .24 + .05, 1.35)] if a > 0 else [(.47 - .24, 1.35), (.47 - .1, .5), (.47 - .05, .5), (.47 - .19, 1.35)], BU, 0) for a in (-1, 1)]; q.rect(.2, .78, 1.1, 1.4, BU, .01)          # the blue bicycle stand
+    # ---- no. 5: pale plaster, five windows wide, glazed white door
+    BE = (.40, .375, .33); h, f, X = oest(11.4, 24.0, 'Frisegade 5', P(dorm=[kv([(s - 11.4) / 12.6 for s in (13.1, 14.8, 18.0, 20.6)], 1.35, 1.55)]), D=9.0, e=5.45, r=4.1, wall=BE, roof=TILE); L = f.L
+    f.rect(0, L, 0, .3, BLACK, .04); f.box(0, L, 2.68, 2.78, (.66, .65, .62), .09); tand(f, 0, L, 5.15, (.66, .65, .62), .22)
+    for s, w, n in ((12.9, 1.0, 2), (14.8, 1.0, 2), (16.8, 1.0, 2), (18.9, 1.0, 2), (21.6, 1.45, 3)): win(f, X(s), 3.2, 4.6, w, n); s != 16.8 and win(f, X(s), 1.0, 2.25, w, n)
+    f.rect(X(16.8) - .56, X(16.8) + .56, .05, 2.4, W, .06); f.rect(X(16.8) - .4, X(16.8) + .4, 1.0, 1.95, GLASS, .075); f.rect(X(16.8) - .45, X(16.8) + .45, 2.08, 2.3, GLASS, .075); [spir(h, f, X(s), 1.1, 7.15) for s in (13.1, 14.8, 18.0, 20.6)]; pipe(f, L - .05, 5.4)
+    # ---- no. 7: gabled middle, open gateway to the car park behind
+    PL = (.375, .365, .335); s0, s1 = 24.0, 36.2; F = lambda s: (s - s0) / (s1 - s0); h, f, X = oest(s0, s1, 'Frisegade 7', P(dorm=[kv([F(26.3), F(34.3)], 1.2, 1.45)], port=[(F(32.0), F(35.55), 2.65)], portc=LEAD), D=8.6, e=6.05, r=4.0, wall=PL, roof=TILE); L = f.L
+    def gavl(h, f, x0, x1, ze, za, wall, wins, roof=TILE):   # wide flush gable through the eaves with its own roof
+        m = (x0 + x1) / 2; f.poly([(x0, h.e_), (x1, h.e_), (x1, ze), (m, za), (x0, ze)], wall, .03); bk = 4.2
+        for x, u in ((x0, -1), (x1, 1)): q = [f.p(x, h.e_ - .3, .03), f.p(x, ze, .03), f.p(x, ze, -bk), f.p(x, h.e_ - .3, -.3)]; h.quad(q if u < 0 else q[::-1], wall); h.slope([f.p(x + u * .25, ze - .12, .3), f.p(m, za + .06, .3), f.p(m, za + .06, -bk), f.p(x + u * .25, ze - .12, -bk)], roof)
+        for (ax, az), (bx, bz) in (((x0 - .25, ze - .12), (m, za + .06)), ((m, za + .06), (x1 + .25, ze - .12))): f.poly([(ax, az - .3), (bx, bz - .3), (bx, bz), (ax, az)], (.66, .65, .62), .3)
+        bkf = h.face(f.p(x1, 0, -bk)[:2], f.p(x0, 0, -bk)[:2]); bkf.poly([(0, h.e_), (x1 - x0, h.e_), (x1 - x0, ze), ((x1 - x0) / 2, za), (0, ze)], tuple(v * .9 for v in wall[:3]))
+        for s, z0, z1, w, n, r_ in wins: fransk(f, s, z0, z1, w) if r_ else win(f, s, z0, z1, w, n)
+    h.e_ = 6.05; gavl(h, f, X(27.55), X(33.1), 8.0, 9.7, PL, [(X(28.7), 6.2, 7.85, 1.0, 2, 1), (X(30.3), 6.75, 7.75, .95, 2, 0), (X(31.85), 6.2, 7.85, 1.0, 2, 1)])
+    a, b = X(32.0), X(35.55); f.rect(0, a - .28, 0, .32, BLACK, .04); [win(f, X(s), 4.05, 5.45, 1.0, 2) for s in (25.25, 26.95, 28.7, 30.3, 31.85)]; [win(f, X(s), 1.05, 2.5, 1.0, 2) for s in (25.25, 26.95, 28.7, 30.3)]; fransk(f, X(34.2), 3.2, 5.4, 1.15); [f.box(u, v, 5.8, 6.03, (.66, .65, .62), .2, 0) for u, v in ((0, X(27.4)), (X(33.3), L))]; f.label(X(31.2), 1.95, .42, .42, .05, 'P', '#b3262a', '#eceae4'); pipe(f, L - .05, 6.0); spir(h, f, X(30.33), 0, 9.7)
+    LANE7 = [f.p(X(33.78), 0, 3.0)[:2], f.p(X(33.78), 0, -9.0)[:2]]
+    # ---- no. 9: old rose plaster, gable with three openings, white band, three tall windows with rails
+    RO, LI = (.33, .235, .21), (.70, .69, .67); s0, s1 = 36.2, 53.3; F = lambda s: (s - s0) / (s1 - s0); h, f, X = oest(s0, s1, 'Frisegade 9', P(dorm=[kv([F(39.3), F(50.0)], 1.7, 1.5)]), D=8.6, e=7.55, r=4.2, wall=RO, roof=TILE); L = f.L; h.e_ = 7.55
+    gavl(h, f, X(41.2), X(48.15), 9.75, 11.6, RO, [(X(42.5), 7.7, 9.3, 1.05, 2, 1), (X(44.7), 8.0, 9.3, 1.45, 3, 0), (X(46.95), 7.7, 9.3, 1.05, 2, 1)]); f.box(X(44.7) - .85, X(44.7) + .85, 7.72, 7.88, LI, .16); [f.box(u, v, 7.2, 7.53, LI, .24, 0) for u, v in ((0, X(41.0)), (X(48.35), L))]
+    f.rect(0, L, 0, .34, BLACK, .04); xs = (38.0, 44.75, 51.3); y = [0] + [X(s) + u for s in xs for u in (-.68, .68)] + [L]; [(f.box(y[i], y[i + 1], 4.25, 4.42, LI, .1), f.box(y[i], y[i + 1], 4.42, 4.65, LI, .05)) for i in (0, 2, 4, 6)]
+    [fransk(f, X(s), 4.1, 6.35, 1.2) for s in xs]; [win(f, X(s), 1.5, 3.05, 1.5, 3) for s in xs]; [(win(f, X(s), 1.5, 3.05, 1.0, 2), win(f, X(s), 4.85, 6.35, .98, 2)) for s in (40.7, 42.4, 47.05, 48.85)]; pipe(f, L - .06, 7.4)
+    # ---- no. 11: worn grey plaster over a cellar, low arches over the windows, blue-grey door in an arched niche; gable towards Lille Kirkestraede
+    WG, WL = (.215, .205, .19), (.285, .275, .255); s0, s1 = 53.3, 68.3; F = lambda s: (s - s0) / (s1 - s0); h, f, X = oest(s0, s1, 'Frisegade 11', P(dorm=[kv([F(60.3)], 1.9, 1.6, .5)]), D=8.4, e=8.0, r=3.8, wall=WG, roof=TILEB); L = f.L; DB = (.17, .225, .285)
+    def bu(f, x, z0, z1, w=1.05): f.poly([(x - w / 2, z0), (x + w / 2, z0)] + [(x + w / 2 * math.cos(t), z1 - .14 + .14 * math.sin(t)) for t in [math.pi * i / 6 for i in range(7)]], W, .045); [f.rect(x + u * w * .24 - w * .19, x + u * w * .24 + w * .19, a, b, GLASS, .06) for u in (-1, 1) for a, b in ((z0 + .09, z0 + (z1 - z0) * .6), (z0 + (z1 - z0) * .66, z1 - .17))]; f.rect(x - w / 2 - .1, x + w / 2 + .1, z0 - .12, z0, (.17, .165, .155), .1)
+    f.rect(X(56.1), L, 0, 1.3, (.245, .24, .225), .04); f.box(X(56.1), L, 1.3, 1.38, (.25, .245, .23), .1); f.box(0, L, 7.75, 8.0, (.12, .125, .13), .3, .05); f.rect(0, L, 4.3, 4.34, (.22, .215, .2), .015)
+    for x0, x1, z0, z1 in ((X(53.4), X(54.6), 6.1, 7.4), (X(58.6), X(60.0), 6.9, 7.6), (X(62), X(64.4), 4.5, 5.1), (X(57.8), X(59.4), 1.5, 2.2)): f.poly([((x0 + x1) / 2 + (x1 - x0) / 2 * math.cos(t) * (1 if i % 2 else .8), (z0 + z1) / 2 + (z1 - z0) / 2 * math.sin(t) * (1 if i % 2 else .85)) for i, t in enumerate([math.pi * j / 6 for j in range(12)])], WL, .012)          # patched plaster
+    S_ = (55.05, 57.15, 59.3, 61.4, 63.5, 65.65); [bu(f, X(s), 5.25, 6.95) for s in S_]; [bu(f, X(s), 2.15, 3.8) for s in S_[1:]]; [win(f, X(s), .15, .9, .95, 2, W, (.17, .165, .155), 1) for s in S_[1:4]]; f.rect(X(65.1), X(66.3), 0, 1.05, (.05, .05, .05), .05)
+    a, b = X(54.25), X(55.9); m = (a + b) / 2; f.poly([(a, 0), (b, 0), (b, 3.55)] + [(m + (b - a) / 2 * math.cos(t), 3.55 + .24 * math.sin(t)) for t in [math.pi * i / 8 for i in range(1, 8)]] + [(a, 3.55)], DB, .045); f.rect(a + .1, b - .1, 2.75, 3.5, GLASS, .06); [f.rect(a + .1 + i * .24, a + .13 + i * .24, 2.75, 3.5, DB, .07) for i in range(1, 6)]; f.box(a, b, 2.55, 2.72, DB, .14); [f.box(x - .1, x + .1, .15, 2.55, DB, .12) for x in (a + .12, b - .12)]
+    for u in (-.33, .33): f.rect(m + u - .29, m + u + .29, .2, 2.5, (.20, .26, .325), .06); f.rect(m + u - .19, m + u + .19, 1.35, 2.3, GLASS, .075); f.rect(m + u - .19, m + u + .19, .4, 1.15, (.15, .20, .255), .07)
+    trappe(h, f, m, 1.7, .15, 1, (.42, .41, .39)); pipe(f, .1, 7.8, (.5, .51, .5)); pipe(f, L - .08, 7.8, (.5, .51, .5)); g = h.face(f.p(L, 0, 0)[:2], f.p(L, 0, -8.4)[:2]); g.rect(0, g.L, 0, 1.3, (.245, .24, .225), .03); [win(g, x, z, z + 1.1, .7, 2, W, (.17, .165, .155)) for x, z in ((2.6, 5.4), (5.8, 5.4), (4.2, 8.3))]; g.label(.95, 3.3, 1.5, .22, .05, 'Lille Kirkestræde', '#ffffff', '#1d3f8e')
+    frisegade.lane = LANE7
+    H[0].pois = [('Marius Mortensens eftf.', 'butik', 'wine', H[0].face(at(_FW, 11.7), (-15.6, -190.2)).p(8, 0, 2.5)[:2])]; return H
+
+def lidl():
+    """Lidl, Toemmergade 12: low brick hall with a tiled roof and pale panelled gable towards the car park, entrance wing with its own gable. Street View by Google, September 2025, and the aerial picture on Google Maps.
+    Guessed: the north end and most of the wall towards the car park in the north-east"""
+    h = Hus('Lidl'); O, A = (-202.5, 119.0), (-168.9, 121.7); W, DP, WE, DE = 25.2, 66.0, 33.7, 19.0; BR, PA, GF, BL, YE = B(.42, .145, .075), (.60, .61, .61), (.40, .42, .44), (.012, .045, .25), (.80, .58, .02); WH = (.72, .72, .71); EZ, RZ = 3.1, 7.55; k = (RZ - EZ) / (W / 2)
+    m = Face(h, O, A); q = lambda s, d: m.p(s, 0, -d)[:2]; f, e, n, w = h.face(q(0, 0), q(W, 0)), h.face(q(W, DE), q(W, DP)), h.face(q(W, DP), q(0, DP)), h.face(q(0, DP), q(0, 0))
+    def pipe(g, x, z): g.box(x - .06, x + .06, .05, z, (.14, .155, .17), .16)
+    def skilt(g, x, z, r=.8):                               # blue square with the name on a yellow disc (plain letters)
+        g.box(x - r, x + r, z - r, z + r, BL, .22, 0); g.poly([(x + r * .82 * math.cos(t), z + r * .82 * math.sin(t)) for t in [math.pi * i / 12 for i in range(24)]], (.62, .03, .03), .23); g.poly([(x + r * .74 * math.cos(t), z + r * .74 * math.sin(t)) for t in [math.pi * i / 12 for i in range(24)]], YE, .24); g.label(x, z, r * 1.25, r * .5, .26, 'LIDL', '#123a8c')
+    def plakat(g, x0, x1, z0, z1, t1, t2): g.rect(x0 - .06, x1 + .06, z0 - .06, z1 + .06, (.10, .11, .12), .05); g.rect(x0, x1, z0, z1, BL, .065); g.rect(x0 + .1, x1 - .1, z0 + .1, z0 + (z1 - z0) * .28, YE, .075); g.label((x0 + x1) / 2, z0 + (z1 - z0) * .66, (x1 - x0) * .86, (z1 - z0) * .3, .08, t1, '#ffffff'); g.label((x0 + x1) / 2, z0 + (z1 - z0) * .2, (x1 - x0) * .8, (z1 - z0) * .13, .085, t2, '#123a8c')
+    # walls and the gable of pale panels
+    for g in (f, e, n, w): g.rect(0, g.L, 0, EZ, BR); g.rect(0, g.L, 0, .22, (.42, .41, .39), .04)
+    h.face(q(W, 0), q(W, DE)).rect(0, DE, EZ - .4, EZ, PA)
+    for g in (f, n): g.poly([(0, 2.75), (W, 2.75), (W, EZ), (W / 2, RZ), (0, EZ)], PA, .06); [g.rect(max(.05, (z - EZ) / k), W - max(.05, (z - EZ) / k), z, z + .03, (.34, .35, .36), .07) for z in (3.35, 3.95, 4.55, 5.15, 5.75, 6.35, 6.95)]; [g.rect(x, x + .025, 2.75, min(EZ + k * min(x, W - x), RZ) - .05, (.42, .43, .44), .068) for x in (4.2, 8.4, 12.6, 16.8, 21.0)]
+    for x0, x1, s in ((-.45, W / 2, -1), (W / 2, W + .45, 1)):                    # roof, with a dark gutter and a pale board under the eaves
+        z0, z1 = (EZ - k * .45 + .12, RZ + .12) if s < 0 else (RZ + .12, EZ - k * .45 + .12); r = [(*q(x0, -.35), z0), (*q(x1, -.35), z1), (*q(x1, DP + .35), z1), (*q(x0, DP + .35), z0)]; h.slope(r, TILE)
+        for g in (f, n): a, b = (x0, x1) if g is f else (W - x1, W - x0); u, v = (z0, z1) if g is f else (z1, z0); g.poly([(a, u - .26), (b, v - .26), (b, v), (a, u)], (.36, .095, .055), .35)
+    for g in (w, e): g.box(-.3, g.L + .3, EZ - .42, EZ - .12, GF, .30, 0); g.box(-.3, g.L + .3, EZ - .16, EZ - .04, (.12, .135, .15), .47, .3); h.quad([g.p(-.3, EZ - .42, 0), g.p(g.L + .3, EZ - .42, 0), g.p(g.L + .3, EZ - .42, .3), g.p(-.3, EZ - .42, .3)], (.3, .31, .32))
+    for s, d, u in ((W / 2, 8, .45), (W / 2 + .2, 34, .45), (4.0, 7, .22), (W / 2, 52, .3)): z = min(RZ, EZ + k * min(s, W - s)) - .1; h.block([q(s - u, d - u), q(s + u, d - u), q(s + u, d + u), q(s - u, d + u)], z, z + .75, (.50, .52, .53)); h.block([q(s - u * 1.3, d - u * 1.3), q(s + u * 1.3, d - u * 1.3), q(s + u * 1.3, d + u * 1.3), q(s - u * 1.3, d + u * 1.3)], z + .75, z + .87, (.40, .42, .43))
+    # front: poster on the brick pier, long window with white blinds over a low strip of glass in blue frames
+    skilt(f, 12.2, 5.0); plakat(f, .95, 4.55, .45, 2.6, 'KÆMPE FØDSELSDAGSFEST', 'Lidl Nykøbing F.')
+    f.rect(5.1, 22.0, .1, 2.7, BL, .05); f.rect(5.15, 21.95, .22, .52, GLASS, .065); [f.rect(5.1 + i * 1.69, 5.16 + i * 1.69, .1, 2.7, BL, .10) for i in range(11)]
+    for i in range(10): a = 5.2 + i * 1.69; f.rect(a, a + 1.56, .58, 2.66, WH, .07); [f.rect(a + j * .13, a + j * .13 + .012, .58, 2.66, (.48, .49, .5), .08) for j in range(1, 12)]
+    f.rect(22.1, W, .1, 2.7, GLASS, .05); [f.rect(x, x + .08, .1, 2.7, BL, .08) for x in (22.05, 23.1, 24.15, W - .08)]
+    # towards the road: posters, blue door, windows with bars, cooling units on the wall and behind a fence
+    x_ = DP - 70.2; plakat(w, 24.6, 28.4, .5, 2.5, 'LIDL PLUS', 'Skarpe tilbud hver dag')
+    plakat(w, 34.6 + x_, 40.4 + x_, .35, 2.5, 'FRISK FRUGT OG GRØNT', 'Hver dag'); plakat(w, 46.5 + x_, 49.8 + x_, .45, 2.55, 'SKARPE TILBUD', 'Lidl Plus')
+    w.rect(53.95 + x_, 54.95 + x_, .1, 2.1, BL, .06); w.box(53.8 + x_, 55.1 + x_, 2.15, 2.22, (.6, .61, .61), .2); [(w.window(s + x_, .95, 1.95, .95, 2, 1, (.05, .08, .16), .08, .05), [w.rect(s + x_ - .5 + i * .16, s + x_ - .48 + i * .16, .92, 1.98, (.10, .11, .12), .12) for i in range(7)]) for s in (58.6, 60.7)]; [pipe(w, s + x_, 2.8) for s in (50.9, 59.7, 41.0, 30.5, 22, 12)]
+    def boks(a, b, d0, d1, z0, z1, c, fan=0):
+        r = [w.p(a, 0, d0)[:2], w.p(b, 0, d0)[:2], w.p(b, 0, d1)[:2], w.p(a, 0, d1)[:2]]; h.block(r, z0, z1, c); g = h.face(w.p(a, 0, d1)[:2], w.p(b, 0, d1)[:2]); [_ring(g, g.L * (i + .5) / max(1, fan), z0 + (z1 - z0) * u, .3, (.16, .17, .18), .01) for i in range(fan) for u in ((.28, .72) if z1 - z0 > 1.2 else (.5,))]; return Polygon(r)
+    P_ = [boks(s + x_ - .5, s + x_ + .5, .25, .8, .05, 1.65, (.55, .56, .55), 1) for s in (41.4, 42.8, 51.95)]; P_ += [boks(7.5, 9.0, .5, 1.9, .1, 1.9, (.60, .61, .59)), boks(9.4, 21.5, .6, 1.8, .5, 1.45, (.13, .13, .13))]; [h.block([w.p(9.9 + i * 1.6 + u * .5, 0, 1.2 + v * .5)[:2] for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1.45, 1.62, (.62, .63, .62)) for i in range(7)]
+    y0, y1 = w.p(5.5, 0, 2.35)[:2], w.p(23.5, 0, 2.35)[:2]; [railing(h, a, b, .05, 1.9, (.40, .41, .42), .22) for a, b in ((y0, y1), (w.p(5.5, 0, .1)[:2], y0), (y1, w.p(23.5, 0, .1)[:2]))]; P_.append(Polygon([w.p(5.5, 0, 0)[:2], w.p(23.5, 0, 0)[:2], w.p(23.5, 0, 2.4)[:2], w.p(5.5, 0, 2.4)[:2]]))
+    # north-west corner stands a little further north
+    a, b, c, d = q(0, DP), q(8.1, DP), q(8.1, 70.2), q(0, 70.2); [(g.rect(0, g.L, 0, 2.9, BR), g.box(-.05, g.L + .05, 2.6, 2.95, GF, .2, 0)) for g in (h.face(b, c), h.face(c, d), h.face(d, a))]; h.lid([a, b, c, d], 2.93, (.15, .15, .155), True)
+    # the entrance wing: brick piers, glass between them, tiled roof with its own gable towards the car park
+    s_, g, t_ = h.face(q(W, 0), q(WE, 0)), h.face(q(WE, 0), q(WE, DE)), h.face(q(WE, DE), q(W, DE)); LZ, RI = 2.95, 6.0; L = WE - W
+    for y in (s_, t_): y.rect(0, L, 0, LZ, BR); y.box(0, L + .35, LZ - .3, LZ, GF, .35, 0)
+    s_.rect(.05, L - 1.5, .1, 2.6, BL, .05); [s_.rect(.1 + i * 1.72, 1.74 + i * 1.72, .2, 2.5, GLASS, .065) for i in range(4)]
+    g.rect(0, DE, 0, LZ, BR); g.poly([(0, 2.65), (DE, 2.65), (DE, LZ), (DE / 2, RI), (0, LZ)], (.42, .44, .46), .06); [g.rect(max(0, (z - LZ) / (RI - LZ) * DE / 2) + .1, DE - max(0, (z - LZ) / (RI - LZ) * DE / 2) - .1, z, z + .03, (.28, .295, .31), .07) for z in (3.25, 3.85, 4.45, 5.05)]; skilt(g, DE / 2, 4.15, .75)
+    g.rect(5.2, 17.3, .1, 2.62, BL, .05); [g.rect(5.3 + i * 1.5, 6.7 + i * 1.5, .2, 2.05, GLASS, .065) for i in range(8)]; [g.rect(5.3 + i * 1.5, 6.7 + i * 1.5, 2.13, 2.55, GLASS, .065) for i in range(8)]; [g.rect(x, x + .1, .1, 2.6, WH, .08) for x in (9.7, 11.2, 12.7)]; g.label(11.25, 2.34, 1.6, .28, .09, 'INDGANG', '#ffffff', '#123a8c'); plakat(g, 1.0, 4.2, .5, 2.4, 'LIDL PLUS', 'Hent appen')
+    kw = (RI - LZ) / (DE / 2); xm = W - (RI - EZ) / k                                                                                # where the ridge of the wing meets the hall's roof
+    h.slope([(*q(W + .45, -.35), LZ - .05), (*q(WE + .35, -.35), LZ - .05), (*q(WE + .35, DE / 2), RI + .12), (*q(xm, DE / 2), RI + .12)], TILE); h.slope([(*q(WE + .35, DE + .35), LZ - .05), (*q(W + .45, DE + .35), LZ - .05), (*q(xm, DE / 2), RI + .12), (*q(WE + .35, DE / 2), RI + .12)], TILE)
+    [g.poly(p, (.30, .32, .34), .35) for p in ([(-.35, LZ - .3), (DE / 2, RI - .14), (DE / 2, RI + .12), (-.35, LZ - .05)], [(DE / 2, RI - .14), (DE + .35, LZ - .3), (DE + .35, LZ - .05), (DE / 2, RI + .12)])]
+    e.rect(3, 4, .1, 2.1, BL, .06); plakat(e, 7, 12, .5, 2.5, 'TÆT PÅ DIG', 'Åbent alle dage 7-21.30'); [pipe(e, s, 2.8) for s in (6, 18, 30, 42)]
+    # shelter for the trolleys in the car park: glass in grey frames
+    R_ = [(-160.3, 110.4), (-159.9, 105.4), (-153.2, 105.9), (-153.5, 110.9)]; r = [h.face(a, b) for a, b in zip(R_, R_[1:] + R_[:1])]; ST = (.42, .44, .46)
+    for i, y in enumerate(r):
+        [y.rect(j * y.L / 4 - .03, j * y.L / 4 + .05, 0, 2.3, ST, .02) for j in range(5)]; y.box(0, y.L, 2.25, 2.42, ST, .08, 0)
+        if i != 2: [(y.rect(j * y.L / 4 + .08, (j + 1) * y.L / 4 - .06, .25, 2.2, (.50, .10, .08) if (i, j) in ((1, 1), (3, 2)) else GLASS, .01)) for j in range(4)]
+    h.lid(R_, 2.42, (.45, .48, .50), True)
+    for y in range(3):                                     # rows of trolleys
+        for x in range(9): a = (-158.9 + x * .42, 106.6 + y * 1.35); h.block([(a[0], a[1]), (a[0] + .3, a[1]), (a[0] + .3, a[1] + .6), (a[0], a[1] + .6)], .35, .95, (.34, .36, .38))
+    # dark board fence along the south side of the car park, sign post and direction board by the way in
+    a, b = (-199.0, 91.9), (-131.5, 96.5); bar(h, a, b, .12, 1.75, (.085, .09, .10)); y = h.face(b, a); z_ = h.face(a, b); [u.rect(i * .5, i * .5 + .02, .05, 1.72, (.04, .045, .05), .075) for u in (y, z_) for i in range(int(u.L / .5))]
+    v = h.face((-200.9, 94.7), (-199.1, 94.5)); [v.box(x, x + .12, 0, 5.6, BL, .05, -.05) for x in (0, 1.69)]; [(u.rect(.1, 1.7, 2.6, 3.9, BL, 0), u.rect(.2, 1.6, 2.7, 3.1, YE, .012), u.label(.9, 3.5, 1.3, .35, .02, 'TILBUD', '#ffffff'), u.poly([(.9 + .85 * math.cos(t), 4.9 + .85 * math.sin(t)) for t in [math.pi * i / 12 for i in range(24)]], (.62, .03, .03), .06), u.poly([(.9 + .77 * math.cos(t), 4.9 + .77 * math.sin(t)) for t in [math.pi * i / 12 for i in range(24)]], YE, .07), u.label(.9, 4.9, 1.2, .5, .08, 'LIDL', '#123a8c')) for u in (v, h.face((-199.1, 94.5), (-200.9, 94.7)))]
+    v = h.face((-203.9, 106.4), (-203.4, 105.0)); v2 = h.face((-203.4, 105.0), (-203.9, 106.4)); [(u.rect(0, u.L, .1, 1.25, (.055, .055, .055), 0), u.label(u.L / 2, .7, 1.1, .6, .01, t, '#e8e8e6')) for u, t in ((v, 'P'), (v2, '← P'))]
+    # lawn between pavement and wall, and along the car park
+    for r in ([w.p(-6, 0, .05)[:2], w.p(w.L, 0, .05)[:2], w.p(w.L, 0, 3.4)[:2], w.p(-6, 0, 3.4)[:2]], [q(0, 0), q(-3.4, 0), (-205.2, 104.0), (-201.9, 104.0)][::1]): r = r if Polygon(r).exterior.is_ccw else r[::-1]; h.quad([(*p, .035) for p in r], (.085, .125, .035))
+    h.foot = Polygon([q(0, 0), q(WE, 0), q(WE, DE), q(W, DE), q(W, DP), q(8.1, DP), q(8.1, 70.2), q(0, 70.2)]); h.parts = [h.foot, Polygon(R_)] + P_ + [LineString([(-199.0, 91.9), (-131.5, 96.5)]).buffer(.15), Point(-200, 94.6).buffer(.9), LineString([(-203.9, 106.4), (-203.4, 105.0)]).buffer(.1)]
+    h.trees = [(*w.p(s + x_, 0, 2.6)[:2], .55) for s in (54.4, 46.0, 38.0, 30.2)]; h.pois = [('Lidl', 'butik', 'supermarket', g.p(11.2, 0, 2.5)[:2])]; return [h]
+
+_MP = lambda s, d: (OG.F(s, 1)[0] + .754 * d, OG.F(s, 1)[1] + .657 * d)
+MFL = [_MP(90.1, 0), _MP(90.1, 6.9), (100.2, -89.9), (108.2, -89.8), (111.6, -89.0)]
+for _ in range(3): MFL = MFL[:1] + [(a[0] * u + b[0] * (1 - u), a[1] * u + b[1] * (1 - u)) for a, b in zip(MFL[1:], MFL[2:]) for u in (.75, .25)] + MFL[-1:]
+MFL = [MFL[0], _MP(90.1, 7.0)] + [p for p in MFL[1:] if p[0] > _MP(90.1, 7.0)[0] + .3]             # centre line of the passage by MetteF, under a glazed roof
+def mettef():
+    """Passage beside MetteF from Oestergaagade to the car park by Dronningensgade, with the houses round its far end. Street View: August 2018 (the street) and October 2025 (the car park), aerial picture on Google Maps.
+    The brewery that used to lie at the end has closed and is left out (Jan, 30 December 2026). Guessed: the bend inside the passage and the walls round the small yard"""
+    H = []; WP, GR, LG_, BLU, YB = (.62, .62, .60), (.40, .40, .385), (.60, .61, .62), (.045, .07, .20), B(.78, .53, .22); DK = (.13, .13, .135)
+    def ny(n): h = Hus(n); H.append(h); return h
+    h = ny('gennemgang ved MetteF'); a = LineString(MFL[1:]).parallel_offset(2.0, 'left', join_style=2); b = LineString(MFL[1:]).parallel_offset(2.0, 'right', join_style=2); L, R = list(a.coords), list(b.coords)
+    if math.dist(L[0], MFL[1]) > 3: L = L[::-1]
+    if math.dist(R[0], MFL[1]) > 3: R = R[::-1]
+    c = _MP(90.1 - 1.75, 7.0); d = _MP(90.1 + 1.75, 7.0); L[0] = _MP(90.1 - 1.8, 7.0) if L[0][1] > R[0][1] else L[0]; R[0] = _MP(90.1 + 1.8, 7.0); Z = 3.3; h.parts = []
+    for W, s in ((L, 1), (R, -1)):
+        for p, q in zip(W, W[1:]):
+            for f in (h.face(p, q), h.face(q, p)): f.rect(0, f.L, 0, Z, WP); f.rect(0, f.L, 0, .25, GR, .02); f.rect(0, f.L, Z - .22, Z, LG_, .03)
+            h.parts.append(LineString([p, q]).buffer(.08))
+    for i in range(min(len(L), len(R)) - 1):                      # the roof: panes between pale bars; no underside, so that the sky shows through
+        p, q, r, s = L[i], L[i + 1], R[i + 1], R[i]; n = max(1, round(math.dist(MFL[i + 1], MFL[i + 2]) / 1.2)); t = lambda u, v, k: (u[0] + (v[0] - u[0]) * k, u[1] + (v[1] - u[1]) * k)
+        h.quad([(*s, Z + .04), (*r, Z + .04), (*q, Z + .04), (*p, Z + .04)], (.50, .56, .58))
+        for j in range(n + 1): u, v = t(p, q, j / n), t(s, r, j / n); [h.quad([(*u, Z - .13), (*v, Z - .13), (*v, Z), (*u, Z)], (.74, .75, .75)), h.quad([(*v, Z - .13), (*u, Z - .13), (*u, Z), (*v, Z)], (.74, .75, .75))]
+    h.foot = Polygon(L + R[::-1]).buffer(0); h.clear = h.foot
+    g = h.face(L[-1], R[-1]); k = h.face(R[-1], L[-1]); [x.rect(0, x.L, 2.75, Z + .12, LG_, .05) for x in (g, k)]
+    def klods(n, ring, z, wall, top=DK, cap=LGREY):
+        o = ny(n); ring = ring if Polygon(ring).exterior.is_ccw else ring[::-1]; F = [o.face(p, q) for p, q in zip(ring, ring[1:] + ring[:1])]; [(f.rect(0, f.L, 0, z, wall), f.box(-.03, f.L + .03, z - .1, z + .1, cap, .07, -.25)) for f in F]; o.lid(ring, z - .02, top, True); o.foot = Polygon(ring); o.clear = o.foot.buffer(.3); return o, F
+    vend = lambda F, p: min(F, key=lambda f: math.dist(f.p(f.L / 2, 0, 0)[:2], p))
+    # the low grey house between passage and yard
+    o, F = klods('gråt baghus', [(99.4, -87.6), (100.2, -85.8), (107.0, -84.3), (107.5, -87.2)], 5.4, GR); f = vend(F, (104, -85)); [f.window(x, z, z + 1.2, 1.1, 2, 2, WHITE) for x in (1.6, 4, 6.4) for z in (1.0, 3.6)]; f = vend(F, (108.5, -86)); f.rect(1.4, 2.4, 0, 2.1, (.16, .18, .20), .03)
+    # the grey concrete house with blue windows (blogogshop.com): long front towards the car park
+    P0 = [(143.7, -76.9), (145.1, -88.9), (125.9, -92.8), (116.2, -90.6), (116.2, -80.1), (124.8, -79.1)]; h, F = klods('Blog and Shop, bagsiden', P0, 7.3, GR); f, g, w = vend(F, (134, -78)), vend(F, (120, -79.6)), vend(F, (116.2, -85)); X = lambda s: s if f.a[0] > 140 else f.L - s
+    def vin(f, x, z0, z1, w_, nx, nz): f.rect(x - w_ / 2 - .05, x + w_ / 2 + .05, z0 - .12, z0, (.30, .30, .29), .10); f.window(x, z0, z1, w_, nx, nz, BLU, .08)
+    [vin(f, X(s), 5.3, 6.8, 1.5, 2, 2) for s in (2.3, 4.4, 6.6, 8.8, 11, 13.2, 17.1)]; [f.window(X(s), .15, 3.75, 1.65, 3, 3, BLU, .09) for s in (2.3, 4.5, 6.7, 8.9)]
+    for s, z, c_ in ((1.9, 1.7, (.75, .30, .42)), (2.6, 1.3, (.35, .55, .75)), (2.0, 1.1, (.80, .75, .35)), (6.4, 1.7, (.35, .55, .75)), (7.0, 1.2, (.75, .30, .42)), (6.4, 1.0, (.55, .45, .70))): f.poly([(X(s) + .2 * math.cos(math.pi * i / 6), z + .2 * math.sin(math.pi * i / 6)) for i in range(12)], c_, .1)
+    a, b = sorted((X(10.9), X(f.L - .05))); f.rect(a, b, .1, 2.85, BLU, .03); n = 6; [f.rect(a + .08 + i * (b - a) / n, a + (i + 1) * (b - a) / n - .06, .55, 2.75, GLASS, .05) for i in range(n)]; f.box(a - .8, b, 2.85, 3.45, (.70, .72, .73), .85, 0); f.label((a + b) / 2, 3.15, 4.8, .36, .87, 'www.blogogshop.com', '#4c565e', '#d3d7d9')
+    pp = [f.p(a - .8, 2.85, 0), f.p(b, 2.85, 0), f.p(b, 2.85, .85), f.p(a - .8, 2.85, .85)]; h.quad(pp, (.6, .61, .62)); h.quad(pp[::-1], (.6, .61, .62))
+    g.rect(0, g.L, 7.3, 8.1, GR); h.block([(116.2, -86), (124.9, -85), (124.9, -79.15), (116.2, -80.15)], 7.2, 8.1, GR); h.lid([(116.2, -86), (124.9, -85), (124.9, -79.15), (116.2, -80.15)], 8.1, DK, True); Y = lambda s: (s if g.a[0] > 120 else g.L - s)
+    [vin(g, Y(s), 5.3, 6.9, 1.05, 2, 2) for s in (3.0, 5.2, 7.4)]; g.rect(*sorted((Y(0), Y(1.7))), .3, 2.8, GLASS, .05); g.rect(*sorted((Y(1.75), Y(8.6))), 0, 2.3, YB, .04); g.box(*sorted((Y(0), Y(4.9))), 2.85, 3.45, (.70, .72, .73), .85, 0)
+    [vin(w, s, z, z + 1.4, 1.1, 2, 2) for s in (2.5, 6) for z in (1.1, 5.2)]
+    S_, T_ = [(132.5, -88), (138, -87.4), (138.6, -82), (133, -82.6)], (135.5, -85); h.block(S_, 7.2, 8.4, DK); S_ = S_ if Polygon(S_).exterior.is_ccw else S_[::-1]; [h.slope([(*p, 8.4), (*q, 8.4), (*T_, 10.3), (*T_, 10.3)], (.42, .50, .52)) for p, q in zip(S_, S_[1:] + S_[:1])]        # the glass pyramid on the roof
+    # low wall of yellow brick between the yard and the parked cars; the way out is between its end and Normal
+    q = ny('gul mur'); m = [(120.2, -78.2), (116.1, -78.7), (112.0, -78.3)]; q.parts = []
+    for p, r in zip(m, m[1:]): y0, y1 = q.face(p, r), q.face(r, p); [(y.rect(0, y.L, 0, 1.35, YB, .12), y.box(-.05, y.L + .05, 1.35, 1.45, (.42, .40, .36), .16, -.02)) for y in (y0, y1)]; q.parts.append(LineString([p, r]).buffer(.14))
+    q.block([(111.88, -78.44), (112.12, -78.44), (112.12, -78.16), (111.88, -78.16)], 0, 1.45, (.50, .38, .20)); q.foot = Polygon([(112, -78.4), (116.1, -78.8), (120.2, -78.3), (120.2, -78.1), (116.1, -78.6), (112, -78.2)]); q.clear = q.foot; q.trees = [(115.0, -80.6, .7)]
+    # back of Normal: yellow brick with sign, steel stairs to a door upstairs
+    h, F = klods('Normal, bagsiden', [(92.6, -80.7), (104.9, -77.5), (102.1, -67.9), (84.5, -71.4)], 7.7, YB); f = vend(F, (103.5, -72.7)); X = lambda s: s if math.dist(f.a, (104.9, -77.5)) < 1 else f.L - s; u = lambda p, r: sorted((X(p), X(r)))
+    f.rect(*u(.95, 3.5), 5.45, 6.45, (.10, .45, .45), .05); f.label(X(2.22), 5.95, 2.3, .8, .07, 'Normal', '#ffffff', '#14383a'); f.rect(*u(6.0, 7.0), 4.95, 7.0, (.45, .47, .48), .04); f.rect(*u(7.5, f.L), 0, 3.6, (.17, .18, .20), .06); f.rect(*u(9.0, 9.8), 0, 2.1, (.55, .56, .56), .08); f.rect(0, f.L, 0, .5, (.27, .26, .25), .03)
+    ST = (.40, .42, .43); lo, hi = X(1.0), X(5.6)
+    for i in range(24): t0 = lo + (hi - lo) * i / 24; f.box(min(t0, t0 + (hi - lo) / 24), max(t0, t0 + (hi - lo) / 24), .2 + i * .2, .24 + i * .2, ST, 1.15, .15)
+    for o_ in (.15, 1.15):
+        A0, A1 = f.p(lo, .05, o_), f.p(hi, 4.75, o_); up = lambda p, z: (p[0], p[1], p[2] + z); [(h.quad([up(A0, z), up(A1, z), up(A1, z + d_), up(A0, z + d_)], ST), h.quad([up(A1, z), up(A0, z), up(A0, z + d_), up(A1, z + d_)], ST)) for z, d_ in ((0, .25), (1.0, .06), (.6, .04))]
+    f.box(*u(5.6, 7.3), 4.75, 4.9, ST, 1.2, 0); [f.box(*u(s, s + .1), 0, 5.9, ST, 1.2, 1.1) for s in (5.6, 7.2)]; f.box(*u(5.6, 7.3), 5.85, 5.92, ST, 1.2, 1.14); f.box(*u(5.6, 7.3), 5.4, 5.45, ST, 1.2, 1.14)
+    h.parts = [h.foot, Polygon([f.p(X(.9), 0, 0)[:2], f.p(X(7.4), 0, 0)[:2], f.p(X(7.4), 0, 1.25)[:2], f.p(X(.9), 0, 1.25)[:2]]).buffer(0)]
+    return H
+
 TREES = {2321033292: 2.0}         # the big chestnut on Kirkepladsen
 LAWNS = [Polygon([(90.2, -251.2), (96.1, -276.4), (110.6, -274.8), (110, -249.6)]), Polygon([(113.6, -249.6), (151, -247.6), (151, -264), (114, -266.2)]), Polygon([(97.6, -284.4), (107.5, -281.6), (112, -283.4), (116.5, -290.8), (117.6, -326), (102.2, -300.2)])]
 
-HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede() + klosterstraede() + klosterstraede2()
+HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede() + klosterstraede() + klosterstraede2() + frisegade() + lidl() + mettef()
 # ways through to the car parks and yards behind the houses: kept open through the old block, and drawn as paths
 LANES = [([(185.7, -145.2), (186.9, -134.2), (186.4, -132.0), (191.0, -98.6)], 2.0), ([(320.9, -186.2), (325.2, -175.2), (324.2, -171.3), (322.3, -168.5)], 1.7), ([(438.9, -244.2), (434.4, -254.2), (424.5, -265.5), (419.6, -272.0), (414.2, -287.7)], 1.6)] + [([(51.2, -49.2), (55.2, -48.0), (74.6, -41.9), (79.0, -37.0), (80.5, -33.0)], 2.0)]
 LANES += [([(-12.5, -162.6), (-10.4, -162.35), (-.45, -161.0), (3.5, -162.0)], 2.0)]
@@ -2181,12 +2451,21 @@ YARDS += [([(107, -325.6), (95, -331), (72, -330)], 5, (112, 111, 110)), ([(70, 
 LANES += [([(153.3, -412.3), (147.0, -413.7), (134, -417.6), (123.5, -419.4)], 2.0)]
 YARDS += [([(152.5, -413.5), (146, -414.8), (124, -421)], 4, (124, 119, 113)), ([(111, -404), (122, -424)], 7, (112, 111, 110))]
 LAWNS += [Polygon([(173.8, -443.0), (188.2, -436.2), (199.5, -431.0), (203.5, -436.0), (196.5, -445.5), (189.0, -455.8), (181.5, -452.3)])]
+# Frisegade: the gateway in no. 7 to the car park behind
+LANES += [(frisegade.lane + [(18.5, -249.0), (28, -246.9)], 1.8)]
+YARDS += [([frisegade.lane[1], (18.5, -249.0)], 4, (112, 111, 110)), ([(17, -249), (28.0, -248.5), (62, -243)], 9, (112, 111, 110))]
 # parts of the mapped blocks that are open yards or lower than the block: nothing is put up there
 CLEAR = [Polygon([(-18, -125), (14.5, -123), (14.5, -113.2), (26, -95), (26, -78.5), (-18, -78.5)]), Polygon([(41, -69.5), (63, -80), (72, -97), (72, -108), (58, -105), (45, -92)]), Polygon([(-15, -131), (18, -130), (18, -146), (22, -153), (22, -168), (12, -168), (12, -157), (1, -153), (-14, -154)]), Polygon([(-34, 4.2), (-24.4, 4.2), (-26.4, .7), (-25.8, -11.9), (-23.9, -29.2), (-24, -31.8), (-29, -31.8)])]
 CLEAR += [Polygon(_way(i)).buffer(.1) for i in (615808345, 615805372, 615807738, 615804877, 615806341, 615806957, 615804867, 615804500, 615807249, 615808412, 615807326, 615806922, 615807095, 553338645, 553338646, 553338647, 553338648, 553338656, 553338655, 553338654, 553338653, 553338652, 553338651, 553338650, 553338649)]      # Kongensgade: detached houses, replaced whole
 _o1 = lambda s, d: (nyg(s, 1)[0] + .638 * d, nyg(s, 1)[1] + .770 * d); CLEAR += [Polygon([_o1(22, 0), _o1(113, 0), _o1(113, 34), _o1(60, 26), _o1(22, 14)])]        # Nygade: low back yards, not a tall block behind the low houses
 CLEAR += [Polygon([(80, -286), (88, -292), (92, -308), (103.5, -324), (90, -331), (80, -322), (80, -309), (78, -298)])]        # Klosterstraede: yards behind nos. 12-16
 CLEAR += [Polygon(_way(i)).buffer(.1) for i in (615804983, 615804657, 387167461, 387167458)]        # Klosterstraede 26-40, 7 and 9: replaced whole
+CLEAR += [Polygon(_way(615804580)).buffer(.1)]        # Frisegade 12 and the brick terrace: replaced whole
+LANES += [([_MP(90.1, -3)] + MFL, 2.0), ([MFL[-1], (113.2, -86.8), (112.4, -82.6), (109, -79.8), (107.9, -78.2), (108.4, -72)], 1.9)]
+YARDS += [([(112.3, -87), (110, -80), (108, -74)], 4.5, (112, 111, 110))]
+CLEAR += [Polygon([(109.5, -84), (110.5, -92.2), (117, -93.2), (117, -84)])]
+CLEAR += [Polygon([(92.7, -84), (99.5, -90.2), (109, -89.2), (116, -87), (116, -77), (106, -77), (92, -81)]), Polygon([(116, -80), (124, -76), (130, -75), (134.5, -77), (144, -76.5), (145.4, -89), (126, -93), (116, -90.8)])]        # yard and houses at the far end of the passage by MetteF
+CLEAR += [Polygon(_way(i)).buffer(.1) for i in (381792059, 615804542)]        # Lidl and its trolley shelter
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
