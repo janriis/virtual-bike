@@ -104,6 +104,8 @@ for p in gadehuse.LAWNS: fill(p, (88, 122, 62))
 for p, y_ in gadehuse.PAVED: fill(p, y_)
 import hospital
 huse.CLAIMED.update(hospital.CLAIMED)
+import tankstation
+huse.CLAIMED.update(tankstation.CLAIMED)
 import villaer
 for p in hospital.LAWNS: fill(p, (88, 122, 62))
 for p, y_ in hospital.YARDS: fill(p, y_)
@@ -116,6 +118,8 @@ for e in json.load(open('by_butikker.json'))['elements']:      # a business has 
 for i in nf: fill(BP[i].buffer(6, join_style=2), (126, 118, 112))
 print('paved round', len(nf), 'houses with businesses')
 for p in huse.FORECOURT: fill(p, (70, 70, 73))
+for p, y_ in tankstation.YARDS: fill(p, y_)
+for p in tankstation.LAWNS: fill(p, (88, 122, 62))
 for p in PARK: fill(p, (70, 70, 73))
 RAILS = [LineString([xy(p) for p in e['geometry']]) for e in tagged('railway', ('rail',), ('way',)) if len(e['geometry']) > 1 and e['tags'].get('tunnel') != 'yes']
 yard = unary_union([r.buffer(3.6) for r in RAILS] + [huse.YARD]).buffer(4).buffer(-4)       # gravel under and between the tracks, in the whole town
@@ -255,7 +259,7 @@ def pal_index(t):
     PAL.append(t); return len(PAL) - 1
 for e in tagged('building'):
     t = e['tags']; bt = t['building']
-    if e['id'] in hospital.SKIP or e['id'] in villaer.SKIP: continue      # hospital.py, villaer.py
+    if e['id'] in hospital.SKIP or e['id'] in villaer.SKIP or e['id'] in tankstation.SKIP: continue      # hospital.py, villaer.py, tankstation.py
     for k, p00 in enumerate(polys_of(e)):
       if f"{e['id']}_{k}" in central: continue
       if e['id'] in huse.BUILD:                        # modelled by hand in huse.py: footprint for map and collisions, plus its own quads
@@ -374,7 +378,7 @@ for e in tagged('building'):
                             tsigns.append(dict(name=fx['name'], kind='mad' if food else 'butik', x=round((a[0] + b[0]) / 2, 2), y=round((a[1] + b[1]) / 2, 2), nx=round(nx, 4), ny=round(ny, 4), w=round(min(4.0, L - 0.8, 0.29 * len(fx['name']) + 1.6), 2)))
                         c0 = p.centroid; tpois.append(dict(name=fx['name'], kind='mad' if food else 'butik', type=fx['shop'], x=round(c0.x, 1), y=round(c0.y, 1)))
         rings_o += enc(ring); attr += [kind, fl, dm(Hm), style, tint, roof, rc_, axis]; bpolys.append(p)
-for H_ in gadehuse.HOUSES + hospital.HOUSES + villaer.HOUSES:
+for H_ in gadehuse.HOUSES + hospital.HOUSES + villaer.HOUSES + tankstation.HOUSES:
     hand.append(H_.out(DISP))
     for q in H_.parts: rg = list(q.exterior.coords)[:-1]; rings_o += enc(rg if q.exterior.is_ccw else rg[::-1]); attr += [3, 1, 0, 0, 0, 0, 0, -1]; bpolys.append(q)
     htrees += getattr(H_, 'trees', []); tpois += [dict(name=n_, kind=k_, type=t_, x=round(at_[0], 1), y=round(at_[1], 1)) for n_, k_, t_, at_ in H_.pois]
