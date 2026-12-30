@@ -3194,6 +3194,10 @@ import strandgade                                         # Strandgade with the 
 HOUSES += strandgade.HOUSES; CLEAR += strandgade.CLEAR; LANES += strandgade.LANES; YARDS += strandgade.YARDS; LAWNS += strandgade.LAWNS
 import brogade                                            # the rest of Brogade, Bastebrostraede and the Toldbod Bar corner, in their own file
 HOUSES += brogade.HOUSES; CLEAR += brogade.CLEAR; LANES += brogade.LANES; YARDS += brogade.YARDS; PAVED += brogade.PAVED; KLASSE, INGENTRAE = brogade.KLASSE, brogade.INGENTRAE
+import trollestraede                                      # the lane between Strandgade and Frisegade, in its own file
+HOUSES += trollestraede.HOUSES; CLEAR += trollestraede.CLEAR; YARDS += trollestraede.YARDS
+import toldbodgade                                       # Jyske Bank, Havnepakhuset and the warehouse in Toldbodgade, in their own file
+HOUSES += toldbodgade.HOUSES; CLEAR += toldbodgade.CLEAR; YARDS += toldbodgade.YARDS
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
