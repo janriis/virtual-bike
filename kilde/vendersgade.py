@@ -32,7 +32,7 @@ for x0, x1, dr in ((1.6, 3.98, 0), (7.33, 9.33, 1), (12.92, 14.93, 0)):
     if dr: f.rect(x0 + .45, x0 + 1.45, .05, 2.2, (.42, .018, .018), .055); f.rect(x0 + .6, x0 + 1.3, 1.1, 2.05, GLASS, .065)
 f.rect(18.62, 20.63, 2.6, 3.8, (.62, .62, .60), .03); f.label(8.65, 4.85, 6.2, .95, .09, 'BRANDMUSEUM', '#f4e6b4'); f.poly([(11.3, 2.9), (11.75, 2.9), (11.85, 3.4), (11.52, 3.6), (11.2, 3.4)], (.62, .60, .50), .05); [f.box(x, x + .1, 4.5, 4.85, BL_, .3, 0) for x in (5.6, 11.75)]
 for x in (6.0, 12.2): P = [f.p(x, 1.55, .05), f.p(x + .07, 1.55, .05), f.p(x + .07, 5.0, 1.9), f.p(x, 5.0, 1.9)]; h.quad(P, W); h.quad(P[::-1], W)
-[f.box(x - .5, x + .5, 0, .5, (.05, .06, .075), .85, .2) for x in (6.0, 11.4)]; f.box(-.6, 1.35, 0, .55, (.05, .06, .075), 3.2, 2.3); roer(f, .3, 10)
+[f.box(x - .5, x + .5, 0, .5, (.060, .064, .068), .85, .2) for x in (6.0, 11.4)]; f.box(-.6, 1.35, 0, .55, (.060, .064, .068), 3.2, 2.3); roer(f, .3, 10)
 slut(h, ('Nykøbing F. Brandmuseum', 'kultur', 'museum', f.p(8.3, 0, 2)[:2]))
 h = ny('Vendersgade, Brandmuseets sidefløj'); q = Q((234.8, -508.0), (233.1, -484.5)); F = mur(h, q, 0, 23.6, 0, 8.3, 0, 4.4, BRI); sadel(h, q, 0, 23.6, 0, 8.3, 4.4, 1.6, (.12, .12, .125), 's', BRI, .25); [vin(g, [2 + i * 3.2 for i in range(int((g.L - 2) / 3.2))], 1.1, 2.6, 1.5, 3, 2, W) for g in F]; slut(h)
 
@@ -53,7 +53,7 @@ bar(h, P[0], P[-1], .3, .35, (.30, .29, .27)); [pille(p) for p in P]
 def net(a, c):
     g = h.face(a, c); x0, x1 = .34, g.L - .34; [g.box(u, u + .05, .45, 2.25, GAL, .025, -.025) for u in (x0, x1 - .05)]; [g.box(x0, x1, u, u + .05, GAL, .025, -.025) for u in (.45, 2.2)]; [g.box(x0 + i * .15, x0 + i * .15 + .012, .5, 2.2, GAL, .008, -.008) for i in range(1, int((x1 - x0) / .15))]; [g.box(x0, x1, .5 + i * .15, .512 + i * .15, GAL, .008, -.008) for i in range(1, 12)]
 [net(a, c) for a, c in zip(P, P[1:])]; R_ = [P[0], (248.9, -464.4), (248.4, -467.0)]; [pille(p) for p in R_[1:]]; [net(a, c) for a, c in zip(R_, R_[1:])]; S_ = [(242.1, -467.4), (241.0, -466.9), (239.6, -467.4)]; [pille(p, 2.0) for p in S_]; [net(a, c) for a, c in zip(S_, S_[1:]) if math.dist(a, c) > 1.3]
-for x, y in ((247.2, -463.9), (241.7, -465.6)): C = lambda k, m=12: [(x + k * math.cos(2 * math.pi * i / m), y + k * math.sin(2 * math.pi * i / m)) for i in range(m)]; h.block(C(.75), 0, .5, ROD, (.08, .06, .04)); h.block(C(.09, 6), .5, 1.1, (.12, .08, .05), (.12, .08, .05)); h.block(C(.45, 8), 1.05, 1.4, (.20, .24, .03), (.26, .30, .04))
+for x, y in ((247.2, -463.9), (241.7, -465.6)): C = lambda k, m=12: [(x + k * math.cos(2 * math.pi * i / m), y + k * math.sin(2 * math.pi * i / m)) for i in range(m)][::-1]; h.block(C(.75), 0, .5, ROD, (.08, .06, .04)); h.block(C(.09, 6), .5, 1.1, (.12, .08, .05), (.12, .08, .05)); h.block(C(.45, 8), 1.05, 1.4, (.20, .24, .03), (.26, .30, .04))
 h.parts = [LineString([P[0], P[-1]]).buffer(.25)]; slut(h)
 
 # ================= no. 14: closed shop, yellow plaster over brown tiles
