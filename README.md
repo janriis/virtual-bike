@@ -22,13 +22,14 @@ Siden fylder ca. 28 MB og kræver en computer med tastatur og en nyere browser. 
 | K | vis eller skjul koordinater |
 | P | demo: cyklen kører selv; P igen, Esc eller en styretast stopper |
 | G | rute: kør til en adresse |
+| + og − | hurtigere eller langsommere, når cyklen kører selv |
 | mellemrum | fodgængerne går til side |
 
 Sproget kan skiftes mellem dansk og engelsk øverst på siden.
 
 ## Demo
 
-Tryk **▶ Demo** øverst (eller P), så kører cyklen selv fra det ene tilfældige sted i byen til det næste, uden ophør, til du trykker **■ Stop demo**. Den følger vejnettet, holder for rødt og viger for trafikken. Vejr, kamera og kort kan skiftes undervejs. Koden er `DEMO` i `kilde/web/main.js`.
+Tryk **▶ Demo** øverst (eller P), så kører cyklen selv fra det ene tilfældige sted i byen til det næste, uden ophør, til du trykker **■ Stop demo**. Den følger vejnettet, holder for rødt og viger for trafikken. Vejr, kamera og kort kan skiftes undervejs. Farten kan sættes til 1×, 1,5×, 2× eller 3×, også når cyklen kører en rute; resten af trafikken kører videre i normalt tempo. Koden er `DEMO` i `kilde/web/main.js`.
 
 ## Rute til en adresse
 
