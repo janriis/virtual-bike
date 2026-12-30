@@ -1343,10 +1343,10 @@ def bar(h, a, b, w, z, c, top=None, solid=True):       # wall between two points
     f = h.face(a, b); q = [f.p(0, 0, w / 2)[:2], f.p(f.L, 0, w / 2)[:2], f.p(f.L, 0, -w / 2)[:2], f.p(0, 0, -w / 2)[:2]]; h.block(q, 0, z, c, top)
     if solid: h.parts = h.parts + [Polygon(q).buffer(.01)]
     return f
-def haek(h, a, b, w=.9, z=1.4, seed=1, c=(.045, .085, .025)):
+def haek(h, a, b, w=.9, z=1.4, seed=1, c=(.045, .085, .025), taet=16):
     """hedge: a green body with loose leaf patches all over it"""
     import random; R_ = random.Random(seed); f = bar(h, a, b, w, z, c); g = h.face(b, a); e = (h.face(f.p(0, 0, -w / 2)[:2], f.p(0, 0, w / 2)[:2]), h.face(f.p(f.L, 0, w / 2)[:2], f.p(f.L, 0, -w / 2)[:2])); T = [.6, .8, 1, 1.25, 1.55]
-    for _ in range(int((f.L * (w + 2 * z) + 2 * w * z) * 16)):                                    # pointed leaves, on the top, the two sides and the ends
+    for _ in range(int((f.L * (w + 2 * z) + 2 * w * z) * taet)):                                    # pointed leaves, on the top, the two sides and the ends
         k = R_.random() * (f.L * (w + 2 * z) + 2 * w * z); v, t = R_.uniform(.05, .10), R_.uniform(0, 3.1); m = R_.choice(T); col = tuple(round(q * m, 4) for q in c); D = [(v * r_ * math.cos(t + i * math.pi / 2), v * r_ * math.sin(t + i * math.pi / 2)) for i, r_ in enumerate((1.25, .6, 1.25, .6))]; u = [R_.uniform(0, .05) for _ in D]
         if k < f.L * w: s, o = R_.random() * f.L, R_.uniform(-w / 2, w / 2); h.quad([f.p(s + x, z + .015 + q, o - y) for (x, y), q in zip(D, u)], col)
         else: w_ = (f if k < f.L * (w + z) else g) if k < f.L * (w + 2 * z) else e[R_.random() < .5]; s, y0 = R_.random() * w_.L, R_.uniform(.06, z); d = (w / 2 if w_ in (f, g) else 0) + .015; h.quad([w_.p(s + x, y0 + y, d + q) for (x, y), q in zip(D, u)], col)
