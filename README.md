@@ -6,7 +6,7 @@ Cykl rundt i hele Nykøbing Falster i 3D, direkte i browseren.
 
 [![Langgade set bag ladcyklen](preview.jpg)](https://janriis.github.io/virtual-bike/)
 
-Siden fylder ca. 28 MB og kræver en computer med tastatur og en nyere browser. Den kan også hentes og åbnes direkte som fil (`index.html`).
+Siden er én fil på ca. 24 MB og kræver en computer med tastatur og en nyere browser. Den kan også hentes og åbnes direkte som fil (`index.html`).
 
 ## Styring
 
@@ -70,6 +70,8 @@ bash kilde/byg.sh
 ```
 
 Det laver en ny `index.html`. Browserkoden ligger i `kilde/web/main.js`; huse, der er tilpasset i hånden, står i `gader.py`, `kirke.py`, `huse.py` og `prep_by.py`.
+
+**Pakning:** `kilde/web/pak.py` pakker data (især de håndbyggede huse), så `index.html` fylder under det halve, og `kilde/web/unpak.js` pakker dem ud igen til `window.DATA`, når siden åbnes. Det er uden tab: `pak_check.mjs` sammenligner under byggeriet og stopper det, hvis noget afviger.
 
 **Overflader, facader og træer** er modelleret og bagt i Blender og ligger færdige i `kilde/materialer/`. De skal kun laves igen, hvis de ændres (nogle minutter hver):
 

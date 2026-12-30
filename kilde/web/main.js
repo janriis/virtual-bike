@@ -1,5 +1,6 @@
 // Virtuel rundtur i Nykøbing F. – ladcykel omkring Torvet
 // Model: bygget i Blender ud fra OpenStreetMap-data. Spejlinger i vandpytter: plan spejling i realtid.
+import './unpak.js';          // first: fills window.DATA
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';

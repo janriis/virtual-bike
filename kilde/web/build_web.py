@@ -21,5 +21,12 @@ data=dict(rider=(dict(glb='data:model/gltf-binary;base64,'+base64.b64encode(open
 mesh.pop('crown',None); mesh.pop('trunk',None)
 subprocess.run(['npx','esbuild','main.js','--bundle','--minify','--format=iife','--outfile=bundle.js','--log-level=warning'],check=True)
 js=open('bundle.js').read().replace('</script>','<\\/script>')
-html=open('template.html').read().replace('/*DATA*/',json.dumps(data,ensure_ascii=False,separators=(',',':'))).replace('/*BUNDLE*/',js)
+from pak import pak
+import tempfile, zlib
+P=pak(data)
+with tempfile.TemporaryDirectory() as T:                 # the packed data must unpack to exactly the same
+    for n,x in (('p',P),('d',data)): json.dump(x,open(f'{T}/{n}.json','w'),ensure_ascii=False,separators=(',',':'))
+    subprocess.run(['node','pak_check.mjs',f'{T}/p.json',f'{T}/d.json'],check=True,env={**os.environ,'NODE_NO_WARNINGS':'1'})
+html=open('template.html').read().replace('/*DATA*/',json.dumps(P,ensure_ascii=False,separators=(',',':'))).replace('/*BUNDLE*/',js)
+html=html.replace('/*MB*/',str(round(len(zlib.compress(html.encode(),6))/1e6)))          # what the browser fetches (GitHub Pages sends the page gzipped)
 os.makedirs(V+'out',exist_ok=True); open(V+'out/Rundtur-Torvet.html','w').write(html); print(len(html)//1024,'KB')
