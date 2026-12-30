@@ -50,6 +50,7 @@ for k in range(-12, 13):
 # ---- the noise barrier: pale ribbed steel, and the hedge in front of it
 def stykker(ln, l):
     k = max(1, round(ln.length / l)); return [(ln.interpolate(i * ln.length / k).coords[0], ln.interpolate((i + 1) * ln.length / k).coords[0]) for i in range(k)]
+BROEN = LineString([(415.2, -413.7), (452.5, -455.1)]).buffer(7.5)                   # Oesterbrogade's bridge: the collision grid has no height, so nothing solid on the ground below it
 LYS, MRK = (.46, .49, .51), (.33, .36, .385)
 AFST = ((0, 8.0), (40, 10.5), (80, 10.9), (440, 10.9), (475, 9.6), (500, 8.6), (540, 7.7), (600, 7.2))                # the tracks come closer at both ends
 def skaerm(s):
@@ -59,7 +60,8 @@ for i, p in enumerate(dele(LineString([skaerm(s) for s in range(20, 598, 6)]), b
         h = ny('Brovejen, støjskærmen %d' % (j + 1)); L = math.dist(a, b)
         for u, v in ((a, b), (b, a)):
             f = h.face(u, v); f.rect(0, L, 0, 2.15, LYS, .05); [f.box(0, L, z, z + .09, MRK, .085, .05) for z in (.35, .8, 1.25, 1.7)]; [f.box(s * L / 6 - .05, s * L / 6 + .05, 0, 2.2, MRK, .10, .05) for s in range(7)]
-        f.box(0, L, 2.13, 2.2, LYS, .08, -.08); h.parts = [LineString([a, b]).buffer(.1)]; slut(h)
+        f.box(0, L, 2.13, 2.2, LYS, .08, -.08)
+        g = LineString([a, b]).difference(BROEN); g = max(getattr(g, 'geoms', [g]), key=lambda l: l.length); h.parts = [g.buffer(.1)]; slut(h)
 HK = [(.062, .068, .022), (.085, .062, .026), (.050, .062, .020), (.095, .070, .030)]
 for i, p in enumerate(dele(OST.offset_curve(-9.0), box(150, -640, 520, -455))):
     for j, (a, b) in enumerate(stykker(p, 9)):
