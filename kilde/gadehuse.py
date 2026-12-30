@@ -3219,6 +3219,8 @@ import havnen                                            # Femoegade and Tankgad
 HOUSES += havnen.HOUSES; CLEAR += havnen.CLEAR; LAWNS += havnen.LAWNS; PAVED += havnen.PAVED; ASFALT += havnen.ASFALT
 import nobel                                             # Nobelstraede, in its own file
 HOUSES += nobel.HOUSES; CLEAR += nobel.CLEAR; LAWNS += nobel.LAWNS; ASFALT += nobel.ASFALT
+import raadhusgaarden                                    # Raadhusgaarden, the car park with the music school and the job centre, in its own file
+HOUSES += raadhusgaarden.HOUSES; CLEAR += raadhusgaarden.CLEAR; LAWNS += raadhusgaarden.LAWNS; ASFALT += raadhusgaarden.ASFALT
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
