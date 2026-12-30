@@ -6,7 +6,7 @@ Cykl rundt i hele Nykøbing Falster i 3D, direkte i browseren.
 
 [![Langgade set bag ladcyklen](preview.jpg)](https://janriis.github.io/virtual-bike/)
 
-Siden fylder ca. 23 MB og kræver en computer med tastatur og en nyere browser. Den kan også hentes og åbnes direkte som fil (`index.html`).
+Siden fylder ca. 28 MB og kræver en computer med tastatur og en nyere browser. Den kan også hentes og åbnes direkte som fil (`index.html`).
 
 ## Styring
 
@@ -61,6 +61,7 @@ cd kilde
 python3 materialer.py            # brosten, fliser, asfalt, græs, mursten, puds, tag
 python3 facade.py                # vinduer, døre og butiksfronter
 python3 trae.py                  # træer
+python3 biler.py                 # biler (målene skal passe med TYPES i web/main.js)
 ```
 
 **Lyskryds:** Krydsene står i `SIGJ` i `kilde/prep_net.py`; signalpunkterne fra OpenStreetMap ligger i `kilde/signaler_osm.json`.
