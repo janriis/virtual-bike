@@ -491,7 +491,7 @@ trees = [t for t in trees + htrees if not any(l.distance(Point(t[0], t[1])) < w 
 
 pz = lambda l: [dict(p=[[round(a, 2), round(b, 2)] for a, b in d['p']], z=[round(v, 4) for v in d['z']], **({'tall': 1} if d.get('tall') else {})) for d in l]      # cycling surfaces above the ground and walls that only count at their own height
 out = dict(rect=[round(X0, 1), round(Y0, 1), round(X1, 1), round(Y1, 1)], rc=RC, pal=PAL, names=names,
-           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), signs=tsigns, pois=tpois, roads=roads,
+           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, bars=[v for b_ in hospital.BARS for v in b_], deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), signs=tsigns, pois=tpois, roads=roads,
            water=[[enc(list(g.exterior.coords)[:-1])] + [enc(list(r.coords)[:-1]) for r in g.interiors if Polygon(r).area > 20] for g in water],
            trees=[v for t in trees for v in (dm(t[0]), dm(t[1]), int(round(t[2] * 100)))])
 json.dump(out, open('town.json', 'w'), separators=(',', ':'))

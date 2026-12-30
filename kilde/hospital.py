@@ -196,7 +196,7 @@ def sengebygning():
                 for s in (.02, f.L - .06): f.rect(s, s + .045, .05, 2.0, LGREY, .012)
                 for z in (.15, 1.95): f.rect(0, f.L, z, z + .04, LGREY, .012)
                 for t in range(1, 14): f.rect(t * f.L / 14, t * f.L / 14 + .012, .15, 1.98, LGREY, .008)
-            g.kasse(a, .7, .24, 0, .16, CON); g.solid.append(LineString([a, b]).buffer(.12, cap_style=2))
+            g.kasse(a, .7, .24, 0, .16, CON); g.solid.append(LineString([a, b]).buffer(.62, cap_style=2))
     g.slut()
     s = Bygning('Skurby'); t = (math.cos(math.radians(8.2)), math.sin(math.radians(8.2))); r = random.Random(3)      # site huts in two storeys along Colbjoernsensvej, containers and pallets
     for i in range(10):
@@ -372,7 +372,58 @@ def groent():                                          # hedges and trees read o
     h.trees = T; h.slut()
     skilt('Skilt, hospitalet', (-368.5, 1164.5), (.97, .24), 1.6, .15, 2.7, ['Sjællands', 'Universitetshospital', 'Nykøbing F.', 'Hovedindgang']); skilt('Skilt, Strandboulevarden', (-546, 1062.7), (-.75, -.66), 1.6, .15, 2.4, ['Sjællands', 'Universitetshospital', 'Nykøbing F.'])
 
-for fn in (hovedbygning, y_floej, sengebygning, fysio, fjordvejsfloej, regionshuset, fjordvej_syd, hospitalsvej, roede_blokke, oest, groent): fn()
+def spaerring():
+    """Fjordvej is closed south of Hospitalsvej while the ward building is going up, and Colbjoernsensvej is closed east of Fjordvej (Street View September 2025, both confirmed by Jan 2026-12-30 for Fjordvej).
+    Guessed: where the closed stretch ends towards the south"""
+    if SENGEBYGNING_FAERDIG: return
+    OR, CON, RED = (.62, .27, .02), (.42, .415, .39), (.50, .02, .02); h = Bygning('Fjordvej, spærring ved Hospitalsvej')
+    def panel(g, a, b, c=LGREY, z=2.0, feet=True):
+        for p_, q_ in ((a, b), (b, a)):
+            f = g.face(p_, q_); w = .05 if c is LGREY else .07
+            for s_ in (.01, f.L - w - .01): f.rect(s_, s_ + w, .05, z, c, .015)
+            for y in (.12, z - w) + (() if c is LGREY else (z * .55,)): f.rect(0, f.L, y, y + w, c, .015)
+            for t in range(1, int(f.L / .22)): f.rect(t * .22, t * .22 + .012, .15, z - .04, c, .008)
+        if feet: g.kasse(a, .7, .24, 0, .16, CON)
+        g.solid.append(LineString([a, b]).buffer(.62, cap_style=2))
+    def hegn(g, l):
+        ln = LineString(l); n = max(1, round(ln.length / 3.4)); [panel(g, *[ln.interpolate((i + t) / n, normalized=True).coords[0] for t in (.01, .99)]) for i in range(n)]
+    hegn(h, [(-353.5, 1151), (-354.4, 1158.6), (-351.3, 1159.3)]); A, M, C = (-351.2, 1159.3), (-348.1, 1160.05), (-345, 1160.8)
+    panel(h, A, M, OR, 1.95); panel(h, M, C, OR, 1.95); h.kasse(C, .7, .24, 0, .16, CON); hegn(h, [(-344.9, 1160.8), (-342, 1161.5), (-331.4, 1117.2)]); hegn(h, [(-331.4, 1117.2), (-342.6, 1114.5)])
+    f = h.face((-347.7, 1160.35), (-348.5, 1160.15)); f.box(.2, .6, 1.0, 1.25, OR, .06)
+    def bunke(p, r, z, c, seed):                       # a heap of gravel
+        q = random.Random(seed); K = [(p[0] + r * (1 + q.uniform(-.12, .12)) * math.cos(t), p[1] + r * (1 + q.uniform(-.12, .12)) * math.sin(t)) for t in [math.tau * i / 14 for i in range(14)]]; m = [((x - p[0]) * .45 + p[0], (y - p[1]) * .45 + p[1]) for x, y in K]
+        for i in range(14):
+            a, b, a1, b1 = K[i], K[(i + 1) % 14], m[i], m[(i + 1) % 14]; k = q.uniform(.85, 1.1); col = tuple(v * k for v in c); h.quad([(*a, 0), (*b, 0), (*b1, z * .75), (*a1, z * .75)], col); h.quad([(*a1, z * .75), (*b1, z * .75), (*p, z), (*p, z)], col)
+        h.solid.append(Polygon(K))
+    bunke((-342.8, 1151.5), 3.3, 1.9, (.30, .28, .25), 1); bunke((-339.4, 1137.5), 3.6, 2.2, (.40, .32, .21), 2); bunke((-338, 1120.5), 2.6, 1.4, (.30, .28, .25), 3)
+    h.kasse((-346.4, 1146), 2.45, 6.1, 0, 2.6, (.05, .13, .30), (.972, .235), solid=True)
+    P_ = (-353.4, 1164.6); h.kasse(P_, .07, .07, .1, 2.9, LGREY); h.kasse(P_, .8, .45, 0, .14, CON); h.solid.append(Point(P_).buffer(.15))      # no motor vehicles, site traffic allowed
+    f = h.face((P_[0] + .5, P_[1] + .06), (P_[0] - .5, P_[1] + .06)); O = lambda r, z: [(.5 + r * math.cos(t), z + r * math.sin(t)) for t in [math.tau * i / 20 for i in range(20)]]
+    f.poly(O(.42, 2.5), RED, .02); f.poly(O(.33, 2.5), WHITE, .03); f.poly([(.32, 2.56), (.68, 2.56), (.64, 2.68), (.36, 2.68)], BLACK, .04); f.poly([(.4, 2.68), (.6, 2.68), (.56, 2.76), (.44, 2.76)], BLACK, .04); f.rect(.4, .62, 2.36, 2.42, BLACK, .04); [f.poly([(x_ + .065 * math.cos(t), 2.33 + .065 * math.sin(t)) for t in [math.tau * i / 10 for i in range(10)]], BLACK, .045) for x_ in (.38, .62)]; [f.rect(x_, x_ + .07, 2.52, 2.57, BLACK, .045) for x_ in (.34, .59)]; f.poly([(.25, 2.72), (.29, 2.76), (.75, 2.28), (.71, 2.24)][::-1], RED, .05)
+    for z, t in ((1.9, 'Arbejdskørsel'), (1.73, 'tilladt')): f.label(.5, z, .74, .16, .04, t, '#111111', '#ffffff')
+    b = h.face((P_[0] - .5, P_[1] - .05), (P_[0] + .5, P_[1] - .05)); b.poly([(1 - x, z) for x, z in O(.42, 2.5)][::-1], LGREY, .02); b.rect(.13, .87, 1.64, 1.99, LGREY, .02)
+    h.slut()
+    s = Bygning('Læskur ved Hospitalsvej'); a, c = (-359.2, 1165.4), (-355.4, 1163.3); g = s.face(c, a); L = g.L; q = [g.p(0, 0, 0)[:2], g.p(L, 0, 0)[:2], g.p(L, 0, -1.5)[:2], g.p(0, 0, -1.5)[:2]]     # bus shelter, open towards the road
+    for x, y in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        if x == 0: continue
+        for w in (s.face(q[x], q[y]), s.face(q[y], q[x])):
+            w.rect(0, w.L, .12, .85, (.03, .12, .10), .02); n = max(1, round(w.L / 1.1)); [w.rect(i * w.L / n - .025, i * w.L / n + .025, 0, 2.2, LGREY, .03) for i in range(n + 1)]; [w.rect(0, w.L, z, z + .05, LGREY, .03) for z in (.1, .85, 2.15)]
+        s.solid.append(LineString([q[x], q[y]]).buffer(.5))
+    r = [g.p(u, 0, v)[:2] for u, v in ((-.15, .2), (L + .15, .2), (L + .15, -1.65), (-.15, -1.65))]; s.block(r, 2.2, 2.36, ZINC); s.ned([(*p, 2.2) for p in r]); e = g.p(L / 2, 0, -1.15)[:2]; s.kasse(e, 2.6, .35, .42, .5, (.10, .08, .06), g.t)
+    e = (-354.4, 1166); s.kasse(e, .34, .34, 0, .7, (.08, .08, .085)); s.kasse(e, .36, .36, .7, 2.5, (.75, .45, .01)); s.solid.append(Point(e).buffer(.2)); s.slut()
+    b = Bygning('Colbjørnsensvej, spærring'); X = -308.8                                                                         # concrete blocks with red and white boards
+    for y in (1034.7, 1030.4): b.kasse((X, y), .8, 1.5, 0, .85, CON, solid=True); b.kasse((X, y - .7), .07, .07, .85, 1.5, LGREY); b.kasse((X, y + .7), .07, .07, .85, 1.5, LGREY)
+    for y0, y1, z in ((1029.6, 1031.2, 1.3), (1030.8, 1034.3, 1.12), (1033.9, 1035.5, 1.3)):
+        for f in (b.face((X - .06, y1), (X - .06, y0)), b.face((X + .06, y0), (X + .06, y1))):
+            f.rect(0, f.L, z, z + .34, WHITE, .02); n = int(f.L / .4); [f.poly([(i * f.L / n, z), (i * f.L / n + .2, z), (i * f.L / n + (.2 if y1 - y0 > 2 else .34), z + .34), (i * f.L / n + (0 if y1 - y0 > 2 else .14), z + .34)], RED, .03) for i in range(n)]
+    for y0, y1 in ((1027.2, 1030), (1035, 1038.2)): [b.kasse((X, (y0 + y1) / 2), .09, y1 - y0, z, z + .09, WHITE if z > .5 else (.45, .12, .08)) for z in (.28, .82)]
+    b.solid.append(LineString([(X, 1027.2), (X, 1038.2)]).buffer(.62, cap_style=2)); b.slut()
+# closed to all traffic: prep_net.py cuts the road network here, so that cars, routes and the self-riding bike keep away
+CLOSED = [] if SENGEBYGNING_FAERDIG else [Polygon([(-357, 1157), (-341, 1161), (-328, 1112), (-346, 1109)]), Polygon([(-311, 1024), (-306.5, 1024), (-306.5, 1041), (-311, 1041)])]
+# fences across a road: main.js opens every road for riding, so these lines are closed again afterwards
+BARS = [] if SENGEBYGNING_FAERDIG else [(-354.4, 1158.6, -342, 1161.5), (-331.4, 1117.2, -342.6, 1114.5), (-308.8, 1027.2, -308.8, 1038.2)]
+
+for fn in (hovedbygning, y_floej, sengebygning, spaerring, fysio, fjordvejsfloej, regionshuset, fjordvej_syd, hospitalsvej, roede_blokke, oest, groent): fn()
 YARDS = [] if SENGEBYGNING_FAERDIG else [(Polygon([(-352, 1156), (-328, 1041), (-334, 1038), (-394, 1031), (-458, 1021), (-462, 1040), (-409, 1062), (-404, 1083), (-390, 1086), (-394, 1107), (-394, 1112), (-385, 1144), (-377, 1151)]), (146, 134, 114))]
 LAWNS = [Polygon([(-339.5, 1163), (-331, 1120), (-322, 1092), (-172, 1092), (-172, 1166), (-318, 1167)])]
 print('hospital and Fjordvej:', len(HOUSES), 'houses,', sum(len(h.wall) + len(h.roof) + len(h.brick) for h in HOUSES), 'quads')
