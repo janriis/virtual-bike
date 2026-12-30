@@ -104,8 +104,6 @@ h.block(K(.10), 0, .8, SO, SO); h.block(K(.05), .8, 2.75, SO, SO); h.block(K(.16
 for a_, b_, c_, u, v in ((.12, .21, (.62, .56, .40), 2.8, 3.3), (.27, .10, SO, 3.3, 3.5), (.10, .03, SO, 3.5, 3.75)):
     A, B_ = K(a_, 6), K(b_, 6); [h.quad([(*A[i], u), (*A[(i + 1) % 6], u), (*B_[(i + 1) % 6], v), (*B_[i], v)], c_) for i in range(6)]
 h.parts.append(Point(p).buffer(.12)); slut(h)
-h = ny('Engvej 16, bagsiden'); q = Q((-1.7, 355.4), (10.2, 354.9)); f, r, b, l = F = mur(h, q, 0, 11.9, 0, 8.5, 0, 2.8, HV); sadel(h, q, 0, 11.9, 0, 8.5, 2.8, 3.8, ROT, 's', HV, .12); vin(f, (2, 10.4), .9, 2.0, 1.1, 2, 3, W); vin(b, (1.6, 4, 8, 10.4), .9, 2.0, 1.1, 2, 3, W); doer(b, 6, .1, 2.15, 1.0, (.18, .05, .035)); [tag(h, g, x, 3.4, roof=ROT) for g in (f, b) for x in (3.4, 8.6)]; [vin(g, (3.2, 5.3), 3.4, 4.5, .8, 2, 2, W) for g in (r, l)]
-q = Q((3.9, 343.2), (6.9, 343.0)); f, r, b, l = F = mur(h, q, 0, 3.0, 0, 12.2, 0, 2.2, HV); sadel(h, q, 0, 3.0, 0, 12.2, 2.2, 1.4, ROT, 'd', HV, .1); vin(l, (2, 5, 8), .9, 1.8, .9, 2, 2, W); vin(r, (2, 5, 8), .9, 1.8, .9, 2, 2, W); slut(h)
 
 # ---- Brodt-way: the white side of the theatre has a plinth and a cooling unit
 h = ny('Brodt-way'); f = h.face((45.8, -69.0), (51.9, -64.4)); f.rect(0, f.L - 2.0, 0, .32, (.10, .10, .105), .03); f.box(3.0, 3.85, 3.3, 3.95, (.50, .50, .48), .42, .06); f.rect(3.08, 3.6, 3.36, 3.89, (.13, .13, .13), .43); f.box(3.4, 3.44, 2.5, 3.3, (.55, .55, .54), .1, .04); h.parts = [Point(47, -68.05).buffer(.05)]; slut(h)
