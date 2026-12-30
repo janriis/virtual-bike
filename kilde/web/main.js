@@ -474,7 +474,12 @@ const TOWN = (() => {
         let nx = -(d1y + d2y), ny = d1x + d2x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; const m = Math.min(1.8, 1 / Math.max(0.3, nx * -d1y + ny * d1x)), h = w / 2 * m; len += k ? l1 : 0;
         const z = (p[2] || 0) + 0.02; pos.push(p[0] + nx * h, z, -(p[1] + ny * h), p[0] - nx * h, z, -(p[1] - ny * h)); col.push(c[0], c[1], c[2], c[0], c[1], c[2]); rd.push(w / 2, len, kind, wk, -w / 2, len, kind, wk);
         if (k) idx.push(b + 2 * k - 2, b + 2 * k - 1, b + 2 * k + 1, b + 2 * k - 2, b + 2 * k + 1, b + 2 * k); } };
+    // cycle tracks and lanes (cykel.py): 0 raised track, 1 solid line, 2 broken line, 3 kerb, 4 the pavement moved out past a track
+    const lanes = []; { let i = 0; const a = T.lanes || []; while (i < a.length) { const t = a[i++], w = a[i++] / 10; let pts; [pts, i] = dec(a, i); lanes.push({ t, w, pts }); } }
+    for (const l of lanes) if (l.t === 4) ribbon(l.pts, l.w + 7, [0.17, 0.165, 0.16], 2);
     for (const o of ORDER) for (const r of roads.filter(r => !r.up).concat(UP3.map(w => ({ cls: w.cls, side: w.side ? 2 * w.hw + 1.8 : 0, pts: w.P.map(p => [p[0], p[1], p[2] + .02]) })))) { if (o < 0) { if (r.side) ribbon(r.pts, r.side, [0.24, 0.225, 0.20], 2); else if (r.cls <= 2 && !(r.pts[0].length > 2)) ribbon(r.pts, WID[r.cls] + 3.6, [0.17, 0.165, 0.16], 2); } else if (r.cls === o) ribbon(r.pts, WID[o], RCOL[o], RKIND[o], o === 9 ? 4 : WID[o] / 2); }
+    for (const l of lanes) if (l.t === 0) ribbon(l.pts, 1.7, [0.105, 0.072, 0.064], 0);
+    for (const l of lanes) if (l.t > 0 && l.t < 4) ribbon(l.pts, [0, 0.2, 0.16, 0.16][l.t], l.t === 3 ? [0.27, 0.265, 0.255] : [0.55, 0.55, 0.53], l.t === 2 ? 7 : 6);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('rd', new THREE.Float32BufferAttribute(rd, 4)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uWet: WX.wet, uSnow: WX.snow, uRain: WX.rain, uTime: gu.uTime, tRefl: gu.tRefl, texMatrix: gu.texMatrix }, PBR.u);
@@ -490,9 +495,10 @@ const TOWN = (() => {
             if(kd<1.5){ float wh=smoothstep(.55,.0,abs(abs(vRd.x)-vRd.w*.42)); diffuseColor.rgb*=(1.+.10*wh)*mix(.72,1.,smoothstep(0.,.35,vRd.w-abs(vRd.x))); float cr=abs(vnoise(g2*.55+vnoise(g2*2.)*1.2)-.5); diffuseColor.rgb*=mix(1.,.62,smoothstep(.012,.0,cr)*smoothstep(.55,.7,mac)*smoothstep(45.,10.,dst)); } }
           diffuseColor.rgb*=(.80+.24*mac+.16*mid)*mix(.6,1.,pn3.z);
           if(kd>0.5&&kd<1.5){ float aa=fwidth(vRd.x); float ln=smoothstep(0.07+aa,0.07-aa,abs(vRd.x))*min(1.,.16/(aa*2.+.001))*step(fract(vRd.y/15.),0.34); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60)*(.75+.35*mid),ln*(.55+.45*pn3.z)*smoothstep(260.,120.,dst)); }
-          if(kd>4.5){ float sl=step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.05,.04),sl*smoothstep(90.,40.,dst)); float rl=smoothstep(0.06,0.03,abs(abs(vRd.x)-0.72)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.28),rl*smoothstep(200.,80.,dst)); }
+          if(kd>4.5&&kd<5.5){ float sl=step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.05,.04),sl*smoothstep(90.,40.,dst)); float rl=smoothstep(0.06,0.03,abs(abs(vRd.x)-0.72)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.28),rl*smoothstep(200.,80.,dst)); }
+          if(kd>5.5){ if(kd>6.5&&fract(vRd.y/1.8)>.55) discard; diffuseColor.rgb=vColor.rgb*(.8+.3*mid); }
           float damp=fbm(g2*0.6+3.); diffuseColor.rgb*=mix(1.35,0.7+0.4*damp,uWet);
-          float sn=uSnow*smoothstep(0.30,0.55,fbm(g2*0.3+5.)+(kd<1.5?-0.10:0.24)); if(kd>4.5) sn*=1.-0.9*smoothstep(0.10,0.05,abs(abs(vRd.x)-0.72))-0.35*step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88),sn); float pAO=mix(pn3.z,1.,sn*.7); vec2 wn2=pn3.xy*(1.-.75*sn);`)
+          float sn=uSnow*smoothstep(0.30,0.55,fbm(g2*0.3+5.)+(kd<1.5?-0.10:0.24)); if(kd>4.5&&kd<5.5) sn*=1.-0.9*smoothstep(0.10,0.05,abs(abs(vRd.x)-0.72))-0.35*step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88),sn); float pAO=mix(pn3.z,1.,sn*.7); vec2 wn2=pn3.xy*(1.-.75*sn);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(0.92,0.32+0.4*damp,uWet),0.95,sn);')
         .replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(wn2.x,0.,-wn2.y,0.)).xyz);').replace('#include <aomap_fragment>', PBAO.replace('PBW', 'vec3(0.,1.,0.)'))
         .replace('#include <tonemapping_fragment>', `if(uWet>.01&&vWp.y<.6){                      // wet asphalt mirrors the street: long soft streaks, sharper where water stands in the low spots
