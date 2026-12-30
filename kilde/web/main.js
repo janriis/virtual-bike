@@ -528,6 +528,7 @@ const TOWN = (() => {
   // ---- trees (light-weight crowns), per tile
   const treeXY = [];
   { const a = T.trees; for (let i = 0; i < a.length; i += 3) { const x = a[i] / 10, y = a[i + 1] / 10; TREES.add(x, y, LEVEL.surf(x, y)[0], a[i + 2] / 100); treeXY.push([x, y]); if (!roadCell(x, y)) stamp(x, y, 3); } TREES.build(); }
+  { const a = T.bars || []; for (let i = 0; i < a.length; i += 4) { const dx = a[i + 2] - a[i], dy = a[i + 3] - a[i + 1], n = Math.ceil(Math.hypot(dx, dy) * 3), l = Math.hypot(dx, dy); for (let k = 0; k <= n; k++) for (const o of [-.4, 0, .4]) stamp(a[i] + dx * k / n - dy / l * o, a[i + 1] + dy * k / n + dx / l * o, 1); } }      // fences across a closed road
   // ---- soft contact shadow where walls meet the ground
   { const pos = [], al = [], idx = [], W = 1.15; for (const r of allRings.concat(S.rings)) { let A = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) A += r[j][0] * r[i][1] - r[i][0] * r[j][1]; const sg = A > 0 ? 1 : -1, n = r.length;
       const nr = r.map((p, i) => { const a = r[(i + n - 1) % n], b = r[(i + 1) % n], l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, l2 = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1, x = (p[1] - a[1]) / l1 + (b[1] - p[1]) / l2, y = -(p[0] - a[0]) / l1 - (b[0] - p[0]) / l2, l = Math.hypot(x, y) || 1, k = Math.min(1.8, 2 / l) * W * sg; return [x / l * k, y / l * k]; }), b = pos.length / 3;

@@ -2,9 +2,10 @@
 import json, math, random, collections
 import numpy as np
 from geo import *
-import huse
+import huse, hospital
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
+from shapely.ops import unary_union
 from shapely.affinity import rotate, translate
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -28,7 +29,7 @@ while i < len(a):
 polys += [Polygon(b['ring']).buffer(0) for b in S['buildings']]
 tree = STRtree(polys)
 near = lambda g, d: [polys[k] for k in tree.query(g.buffer(d)) if polys[k].distance(g) < d]
-nid = {}; E = []
+nid = {}; E = []; CLOSED = unary_union(hospital.CLOSED)
 def N(n): return nid.setdefault(n, len(nid))
 for e in ways:
     t = e['tags']; c = CLS[t['highway']]; P = [xy(p) for p in e['geometry']]; nd = e['nodes']
@@ -45,7 +46,10 @@ for e in ways:
             pts = P[st:k + 1]; ln = LineString(pts)
             if ln.length > 0.6 and all(RECT.contains(Point(p)) for p in pts):
                 m = ln.interpolate(0.5, normalized=True); urban = len(near(m, 38)) >= 2
-                E.append(dict(name=t.get('name', ''), up=e['id'] in UPID, c=c, ow=ow, sp=sp, a=N(nd[st]), b=N(nd[k]), ln=ln, pts=list(ln.simplify(0.15).coords), urban=urban, rb=rb, L=ln.length))
+                left = [g for g in getattr(ln.difference(CLOSED), 'geoms', [ln.difference(CLOSED)]) if g.length > 2] if ln.intersects(CLOSED) else [ln]      # a road closed for building works ends blind on both sides
+                for j, g in enumerate(left):
+                    end = lambda q, n, m: N(n) if math.dist(q, pts[m]) < .01 else N((e['id'], k, j, m))
+                    E.append(dict(name=t.get('name', ''), up=e['id'] in UPID, c=c, ow=ow, sp=sp, a=end(g.coords[0], nd[st], 0), b=end(g.coords[-1], nd[k], -1), ln=g, pts=list(g.simplify(0.15).coords), urban=urban, rb=rb, L=g.length))
             st = k
 def scc(ok):                                  # directed edges that can go on for ever without a U-turn or a dead end
     D = [(i, d) for i, e in enumerate(E) if ok(e) for d in ((0,) if e['ow'] else (0, 1))]

@@ -101,6 +101,11 @@ for e in tagged('highway', None, ('way',)):         # paved from wall to wall: p
 for p_, w_, y_ in gadehuse.YARDS: fill(LineString(p_).buffer(w_), y_)      # yards behind the rebuilt houses
 for p in gadehuse.LAWNS: fill(p, (88, 122, 62))
 for p, y_ in gadehuse.PAVED: fill(p, y_)
+import hospital
+huse.CLAIMED.update(hospital.CLAIMED)
+import villaer
+for p in hospital.LAWNS: fill(p, (88, 122, 62))
+for p, y_ in hospital.YARDS: fill(p, y_)
 for e in SHOPB:                                    # paved forecourt round the supermarkets, with the car park on top
     for p in polys_of(e): fill(p.buffer(17 if e['id'] == 159540344 else 9, join_style=2), (126, 118, 112))
 BP = [p for e in tagged('building') for p in polys_of(e) if math.hypot(p.centroid.x, p.centroid.y) > RC - 30]; BPT = STRtree(BP); nf = set()
@@ -248,6 +253,7 @@ def pal_index(t):
     PAL.append(t); return len(PAL) - 1
 for e in tagged('building'):
     t = e['tags']; bt = t['building']
+    if e['id'] in hospital.SKIP or e['id'] in villaer.SKIP: continue      # hospital.py, villaer.py
     for k, p00 in enumerate(polys_of(e)):
       if f"{e['id']}_{k}" in central: continue
       if e['id'] in huse.BUILD:                        # modelled by hand in huse.py: footprint for map and collisions, plus its own quads
@@ -366,7 +372,7 @@ for e in tagged('building'):
                             tsigns.append(dict(name=fx['name'], kind='mad' if food else 'butik', x=round((a[0] + b[0]) / 2, 2), y=round((a[1] + b[1]) / 2, 2), nx=round(nx, 4), ny=round(ny, 4), w=round(min(4.0, L - 0.8, 0.29 * len(fx['name']) + 1.6), 2)))
                         c0 = p.centroid; tpois.append(dict(name=fx['name'], kind='mad' if food else 'butik', type=fx['shop'], x=round(c0.x, 1), y=round(c0.y, 1)))
         rings_o += enc(ring); attr += [kind, fl, dm(Hm), style, tint, roof, rc_, axis]; bpolys.append(p)
-for H_ in gadehuse.HOUSES:
+for H_ in gadehuse.HOUSES + hospital.HOUSES + villaer.HOUSES:
     hand.append(H_.out(DISP))
     for q in H_.parts: rg = list(q.exterior.coords)[:-1]; rings_o += enc(rg if q.exterior.is_ccw else rg[::-1]); attr += [3, 1, 0, 0, 0, 0, 0, -1]; bpolys.append(q)
     htrees += getattr(H_, 'trees', []); tpois += [dict(name=n_, kind=k_, type=t_, x=round(at_[0], 1), y=round(at_[1], 1)) for n_, k_, t_, at_ in H_.pois]
@@ -442,7 +448,7 @@ road_lines = []
 for e in tagged('highway', None, ('way',)):
     t = e['tags']
     if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND or e['id'] in (698045410, 830219522, 1076528798, 1076528797, 874891188): continue
-    ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else CLS[t['highway']]) + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
+    ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else 3 if e['id'] in gadehuse.ASFSTI else CLS[t['highway']]) + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
 for ln_, c_, n_ in tails: add_line(ln_, c_, n_)
 for p_, w_ in gadehuse.LANES: add_line(LineString(p_), 10, '')
 for e in tagged('railway', ('rail',), ('way',)):
@@ -487,7 +493,7 @@ trees = [t for t in trees + htrees if not any(l.distance(Point(t[0], t[1])) < w 
 
 pz = lambda l: [dict(p=[[round(a, 2), round(b, 2)] for a, b in d['p']], z=[round(v, 4) for v in d['z']], **({'tall': 1} if d.get('tall') else {})) for d in l]      # cycling surfaces above the ground and walls that only count at their own height
 out = dict(rect=[round(X0, 1), round(Y0, 1), round(X1, 1), round(Y1, 1)], rc=RC, pal=PAL, names=names,
-           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), signs=tsigns, pois=tpois, roads=roads,
+           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, bars=[v for b_ in hospital.BARS for v in b_], deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), signs=tsigns, pois=tpois, roads=roads,
            water=[[enc(list(g.exterior.coords)[:-1])] + [enc(list(r.coords)[:-1]) for r in g.interiors if Polygon(r).area > 20] for g in water],
            trees=[v for t in trees for v in (dm(t[0]), dm(t[1]), int(round(t[2] * 100)))])
 json.dump(out, open('town.json', 'w'), separators=(',', ':'))
