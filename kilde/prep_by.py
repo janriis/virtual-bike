@@ -8,6 +8,7 @@ from shapely.prepared import prep
 from shapely.strtree import STRtree
 import cairocffi as cairo
 import huse
+import cykel
 
 random.seed(7)
 el = json.load(open('by_osm.json'))['elements']
@@ -106,6 +107,7 @@ huse.CLAIMED.update(hospital.CLAIMED)
 import villaer
 for p in hospital.LAWNS: fill(p, (88, 122, 62))
 for p, y_ in hospital.YARDS: fill(p, y_)
+for p, y_ in villaer.YARDS: fill(p, y_)
 for e in SHOPB:                                    # paved forecourt round the supermarkets, with the car park on top
     for p in polys_of(e): fill(p.buffer(17 if e['id'] == 159540344 else 9, join_style=2), (126, 118, 112))
 BP = [p for e in tagged('building') for p in polys_of(e) if math.hypot(p.centroid.x, p.centroid.y) > RC - 30]; BPT = STRtree(BP); nf = set()
@@ -448,7 +450,7 @@ road_lines = []
 for e in tagged('highway', None, ('way',)):
     t = e['tags']
     if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND or e['id'] in (698045410, 830219522, 1076528798, 1076528797, 874891188): continue
-    ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else 3 if e['id'] in gadehuse.ASFSTI else CLS[t['highway']]) + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
+    ln = LineString([xy(p) for p in e['geometry']]); add_line(ln, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else 3 if e['id'] in gadehuse.ASFSTI else 2 if e['id'] in cykel.NARROW else gadehuse.KLASSE[e['id']] if e['id'] in gadehuse.KLASSE else CLS[t['highway']]) + (20 if e['id'] in UPID else 0), t.get('name', '')); road_lines.append(ln)
 for ln_, c_, n_ in tails: add_line(ln_, c_, n_)
 for p_, w_ in gadehuse.LANES: add_line(LineString(p_), 10, '')
 for e in tagged('railway', ('rail',), ('way',)):
@@ -462,7 +464,7 @@ for e in el:
     if e['type'] == 'node' and e.get('tags', {}).get('natural') == 'tree':
         x, y = xy(e)
         if not RECT.contains(Point(x, y)) or any(abs(x - a) < 1 and abs(y - b) < 1 for a, b in ct): continue
-        if math.hypot(x, y) < RC: continue
+        if math.hypot(x, y) < RC or e['id'] in gadehuse.INGENTRAE: continue
         trees.append((x, y, gadehuse.TREES.get(e['id'], 0.75 + 0.55 * h(e['id']))))
 for e in tagged('natural', ('tree_row',), ('way',)):
     ln = LineString([xy(p) for p in e['geometry']]); d = 0
@@ -492,8 +494,9 @@ ELN = [(LineString([(r[i] / 10, r[i + 1] / 10) for i in range(2, len(r), 4)]), r
 trees = [t for t in trees + htrees if not any(l.distance(Point(t[0], t[1])) < w for l, w in ELN) and not any(d.distance(Point(t[0], t[1])) < .8 for d in DKP) and not YDP.contains(Point(t[0], t[1]))]; print('trees', len(trees))
 
 pz = lambda l: [dict(p=[[round(a, 2), round(b, 2)] for a, b in d['p']], z=[round(v, 4) for v in d['z']], **({'tall': 1} if d.get('tall') else {})) for d in l]      # cycling surfaces above the ground and walls that only count at their own height
+n_ = len(trees); trees = [t for t in trees if not cykel.TRACKBED.contains(Point(t[0], t[1]))]; print('trees taken off the cycle tracks', n_ - len(trees))
 out = dict(rect=[round(X0, 1), round(Y0, 1), round(X1, 1), round(Y1, 1)], rc=RC, pal=PAL, names=names,
-           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, bars=[v for b_ in hospital.BARS for v in b_], deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), signs=tsigns, pois=tpois, roads=roads,
+           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, bars=[v for b_ in hospital.BARS for v in b_], deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), signs=tsigns, pois=tpois, roads=roads, lanes=[v for t_, p_, w_ in cykel.lanes() for v in [t_, int(w_ * 10)] + enc(p_)],
            water=[[enc(list(g.exterior.coords)[:-1])] + [enc(list(r.coords)[:-1]) for r in g.interiors if Polygon(r).area > 20] for g in water],
            trees=[v for t in trees for v in (dm(t[0]), dm(t[1]), int(round(t[2] * 100)))])
 json.dump(out, open('town.json', 'w'), separators=(',', ':'))

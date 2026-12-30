@@ -2,7 +2,7 @@
 import json, math, random, collections
 import numpy as np
 from geo import *
-import huse, hospital
+import huse, hospital, cykel
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
@@ -71,7 +71,7 @@ drv = [e for e in E if e['c'] <= 3]; dt = STRtree([e['ln'] for e in drv]); LANE 
 def put(x, y, th, own=None, clear=0.9):
     g = translate(rotate(CB, -math.degrees(th), origin=(0, 0)), x, y); k = (int(x // 8), int(y // 8))
     if not RECT.contains(g) or near(g, 0.35): return False
-    if huse.NOSTOP.contains(Point(x, y)): random.randrange(1 << 16); return False
+    if huse.NOSTOP.contains(Point(x, y)) or cykel.NOSTOP.contains(Point(x, y)): random.randrange(1 << 16); return False
     for i in range(-1, 2):
         for j in range(-1, 2):
             if any(g.distance(q) < 0.45 for q in cell[(k[0] + i, k[1] + j)]): return False

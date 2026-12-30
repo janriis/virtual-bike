@@ -474,7 +474,12 @@ const TOWN = (() => {
         let nx = -(d1y + d2y), ny = d1x + d2x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; const m = Math.min(1.8, 1 / Math.max(0.3, nx * -d1y + ny * d1x)), h = w / 2 * m; len += k ? l1 : 0;
         const z = (p[2] || 0) + 0.02; pos.push(p[0] + nx * h, z, -(p[1] + ny * h), p[0] - nx * h, z, -(p[1] - ny * h)); col.push(c[0], c[1], c[2], c[0], c[1], c[2]); rd.push(w / 2, len, kind, wk, -w / 2, len, kind, wk);
         if (k) idx.push(b + 2 * k - 2, b + 2 * k - 1, b + 2 * k + 1, b + 2 * k - 2, b + 2 * k + 1, b + 2 * k); } };
+    // cycle tracks and lanes (cykel.py): 0 raised track, 1 solid line, 2 broken line, 3 kerb, 4 the pavement moved out past a track
+    const lanes = []; { let i = 0; const a = T.lanes || []; while (i < a.length) { const t = a[i++], w = a[i++] / 10; let pts; [pts, i] = dec(a, i); lanes.push({ t, w, pts }); } }
+    for (const l of lanes) if (l.t === 4) ribbon(l.pts, l.w + 7, [0.17, 0.165, 0.16], 2);
     for (const o of ORDER) for (const r of roads.filter(r => !r.up).concat(UP3.map(w => ({ cls: w.cls, side: w.side ? 2 * w.hw + 1.8 : 0, pts: w.P.map(p => [p[0], p[1], p[2] + .02]) })))) { if (o < 0) { if (r.side) ribbon(r.pts, r.side, [0.24, 0.225, 0.20], 2); else if (r.cls <= 2 && !(r.pts[0].length > 2)) ribbon(r.pts, WID[r.cls] + 3.6, [0.17, 0.165, 0.16], 2); } else if (r.cls === o) ribbon(r.pts, WID[o], RCOL[o], RKIND[o], o === 9 ? 4 : WID[o] / 2); }
+    for (const l of lanes) if (l.t === 0) ribbon(l.pts, 1.7, [0.105, 0.072, 0.064], 0);
+    for (const l of lanes) if (l.t > 0 && l.t < 4) ribbon(l.pts, [0, 0.2, 0.16, 0.16][l.t], l.t === 3 ? [0.27, 0.265, 0.255] : [0.55, 0.55, 0.53], l.t === 2 ? 7 : 6);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('rd', new THREE.Float32BufferAttribute(rd, 4)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uWet: WX.wet, uSnow: WX.snow, uRain: WX.rain, uTime: gu.uTime, tRefl: gu.tRefl, texMatrix: gu.texMatrix }, PBR.u);
@@ -490,9 +495,10 @@ const TOWN = (() => {
             if(kd<1.5){ float wh=smoothstep(.55,.0,abs(abs(vRd.x)-vRd.w*.42)); diffuseColor.rgb*=(1.+.10*wh)*mix(.72,1.,smoothstep(0.,.35,vRd.w-abs(vRd.x))); float cr=abs(vnoise(g2*.55+vnoise(g2*2.)*1.2)-.5); diffuseColor.rgb*=mix(1.,.62,smoothstep(.012,.0,cr)*smoothstep(.55,.7,mac)*smoothstep(45.,10.,dst)); } }
           diffuseColor.rgb*=(.80+.24*mac+.16*mid)*mix(.6,1.,pn3.z);
           if(kd>0.5&&kd<1.5){ float aa=fwidth(vRd.x); float ln=smoothstep(0.07+aa,0.07-aa,abs(vRd.x))*min(1.,.16/(aa*2.+.001))*step(fract(vRd.y/15.),0.34); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60)*(.75+.35*mid),ln*(.55+.45*pn3.z)*smoothstep(260.,120.,dst)); }
-          if(kd>4.5){ float sl=step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.05,.04),sl*smoothstep(90.,40.,dst)); float rl=smoothstep(0.06,0.03,abs(abs(vRd.x)-0.72)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.28),rl*smoothstep(200.,80.,dst)); }
+          if(kd>4.5&&kd<5.5){ float sl=step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.05,.04),sl*smoothstep(90.,40.,dst)); float rl=smoothstep(0.06,0.03,abs(abs(vRd.x)-0.72)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.28),rl*smoothstep(200.,80.,dst)); }
+          if(kd>5.5){ if(kd>6.5&&fract(vRd.y/1.8)>.55) discard; diffuseColor.rgb=vColor.rgb*(.8+.3*mid); }
           float damp=fbm(g2*0.6+3.); diffuseColor.rgb*=mix(1.35,0.7+0.4*damp,uWet);
-          float sn=uSnow*smoothstep(0.30,0.55,fbm(g2*0.3+5.)+(kd<1.5?-0.10:0.24)); if(kd>4.5) sn*=1.-0.9*smoothstep(0.10,0.05,abs(abs(vRd.x)-0.72))-0.35*step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88),sn); float pAO=mix(pn3.z,1.,sn*.7); vec2 wn2=pn3.xy*(1.-.75*sn);`)
+          float sn=uSnow*smoothstep(0.30,0.55,fbm(g2*0.3+5.)+(kd<1.5?-0.10:0.24)); if(kd>4.5&&kd<5.5) sn*=1.-0.9*smoothstep(0.10,0.05,abs(abs(vRd.x)-0.72))-0.35*step(fract(vRd.y/0.65),0.32)*step(abs(vRd.x),1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.83,.88),sn); float pAO=mix(pn3.z,1.,sn*.7); vec2 wn2=pn3.xy*(1.-.75*sn);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(0.92,0.32+0.4*damp,uWet),0.95,sn);')
         .replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(wn2.x,0.,-wn2.y,0.)).xyz);').replace('#include <aomap_fragment>', PBAO.replace('PBW', 'vec3(0.,1.,0.)'))
         .replace('#include <tonemapping_fragment>', `if(uWet>.01&&vWp.y<.6){                      // wet asphalt mirrors the street: long soft streaks, sharper where water stands in the low spots
@@ -1224,23 +1230,36 @@ const TRAFFIC = (() => {
     for (const c of CARS) if (c.on) for (const o of c.bus ? [-5.1, -3.4, -1.7, 0, 1.7, 3.4, 5.1] : [-1.35, 0, 1.35]) push(c.x + Math.sin(c.th) * o, c.y + Math.cos(c.th) * o, c.bus ? 1.1 : 0.85, c.th, c.v, 'car', c);
     for (const b of BIKES) if (b.on) push(b.x, b.y, 0.42, b.th, b.v, 'bike', b); push(st.x, st.y, 0.6, st.th, st.v * (st.rate || 1), 'me', null); push(st.x + Math.sin(st.th) * .8, st.y + Math.cos(st.th) * .8, 0.6, st.th, st.v, 'me', null);
     for (const p of PEDS) if (p.on) push(p.x + p.dx, p.y + p.dy, 0.3, p.th, p.v, 'ped', p); for (const w of PED.W) if (Math.hypot(w.x - st.x, w.y - st.y) < R_CAR) push(w.x + w.dx, w.y + w.dy, 0.28, w.th, w.mv ? 1.2 : 0, 'ped', null); }
-  function ahead(g) { const car = g.kind === 'car', big = g.bus ? 4 : 0, hw = g.bus ? 1.3 : car ? 0.95 : 0.35, fr = big + (car ? 1.2 : 0.55), look = big + Math.min(30, g.v * g.v / 5 + 7), sn = Math.sin(g.th), cs = Math.cos(g.th); const slope = Math.min(.55, 1.4 / Math.max(1, g.v)); let best = 1e9, bv = 0, sd = 1e9; g.by = null; g.close = false; g.slow = false; g.oncoming = false;
+  function ahead(g) { const car = g.kind === 'car', big = g.bus ? 4 : 0, hw = g.bus ? 1.3 : car ? 0.95 : 0.35, fr = big + (car ? 1.2 : 0.55), look = big + Math.min(30, g.v * g.v / 5 + 7), sn = Math.sin(g.th), cs = Math.cos(g.th); const slope = Math.min(.55, 1.4 / Math.max(1, g.v)); let best = 1e9, bv = 0; g.by = null; g.close = false; g.slow = false; g.oncoming = false; g.oL = 1e9;
     for (const o of OB) { if (o.g === g || Math.abs(o.z - g.z) > 2) continue; const dx = o.x - g.x, dy = o.y - g.y, d2 = dx * dx + dy * dy; if (d2 > 2600) continue; const al = dx * sn + dy * cs, la = dx * cs - dy * sn, dir = (o.vx * sn + o.vy * cs);
-      if (car) { if ((o.k === 'me' || (o.k === 'bike' && dir > -0.6)) && al > -4.5 - big && al < (big ? 14 : 0) + (dir < -.6 ? 32 : 18) && Math.abs(la - g.lat) < (big ? 2.7 : 2.2) && Math.abs(al) < sd) { sd = Math.abs(al); g.slow = true; g.oL = la - g.lat; g.oD = dir; } if (o.k === 'car' && dir < -1 && al > -3 && al < 50 && la < 0.5 && la > -5) g.oncoming = true; }
-      if (car && o.k === 'me' && al > 1.2 + big && al < 4.6 + big && Math.abs(la) < (big ? 2 : 1.75)) g.close = al < 3.1 + big ? 2 : g.close || 1;
+      if (car) { if ((o.k === 'me' || (o.k === 'bike' && dir > -0.6)) && al > -4.5 - big && al < (big ? 14 : 0) + (dir < -.6 ? 32 : 18) && Math.abs(la - g.lat) < (big ? 2.7 : 2.2) && la - g.lat < g.oL) { g.slow = true; g.oL = la - g.lat; g.oD = dir; } if (o.k === 'car' && dir < -1 && al > -3 && al < 50 && la < 0.5 && la > -5) g.oncoming = true; }
+      if (car && o.k === 'me' && al > 1.2 + big && al < 4.6 + big && Math.abs(la) < (big ? 2 : 1.6)) g.close = al < 3.1 + big ? 2 : g.close || 1;
       if (d2 > (look + 3) ** 2 || al < -1) continue; if (g.ghost > 0 && o.k !== 'me' && !(o.k === 'car' && Math.abs(la) < 1.2 && al < 7 + big)) continue;
-      const rr = (o.r + hw) ** 2; for (let j = fr + 0.4; j < look; j += 1) { const i = Math.min(g.X.length - 2, Math.floor(g.s + j)); let tx = g.X[i + 1] - g.X[i], ty = g.Y[i + 1] - g.Y[i]; const L = Math.hypot(tx, ty) || 1, lt = car ? g.lat + Math.max(-j * slope, Math.min(j * slope, g.latT - g.lat)) : 0, px = g.X[i] - ty / L * lt, py = g.Y[i] + tx / L * lt; if ((px - o.x) ** 2 + (py - o.y) ** 2 < rr) { const gap = j - fr - 0.4; const gp = o.k === 'me' && car ? gap - (g.stuck > 3 ? g.bus ? .4 : 2 : 3.2) : gap; if (gp < best) { best = gp; g.by = o.g; bv = Math.max(0, dir); } break; } } }
+      const rr = (o.r + hw) ** 2; for (let j = fr + 0.4; j < look; j += 1) { const i = Math.min(g.X.length - 2, Math.floor(g.s + j)); let tx = g.X[i + 1] - g.X[i], ty = g.Y[i + 1] - g.Y[i]; const L = Math.hypot(tx, ty) || 1, lt = g.lat + Math.max(-j * slope, Math.min(j * slope, g.latT - g.lat)), px = g.X[i] - ty / L * lt, py = g.Y[i] + tx / L * lt; if ((px - o.x) ** 2 + (py - o.y) ** 2 < rr) { const gap = j - fr - 0.4; const gp = o.k === 'me' && car ? gap - (g.stuck > 3 ? g.bus ? .4 : 2 : 3.2) : gap; if (gp < best) { best = gp; g.by = o.g; bv = Math.max(0, dir); } break; } } }
     return [best, bv]; }
+  // a cyclist pulls out to the left of a slower one (or of you) when there is room, and back in again afterwards
+  function passing(g, dt, vt) { const sn = Math.sin(g.th), cs = Math.cos(g.th), fast = Math.min(g.V[Math.floor(g.s)] * g.pace, g.top); let T = 0, slow = null;
+    for (const o of OB) { if ((o.k !== 'bike' && o.k !== 'me') || o.g === g || Math.abs(o.z - g.z) > 2) continue; const dx = o.x - g.x, dy = o.y - g.y, al = dx * sn + dy * cs, oL = dx * cs - dy * sn - g.lat, dir = o.vx * sn + o.vy * cs;
+      if (al < -2.5 || al > (g.lat > .2 ? 7 : 11) || Math.abs(oL) > (o.k === 'me' ? 1.3 : .9) || dir < -.3 || dir > fast - (g.lat > .2 ? .2 : .6) || (al < 0 && g.lat < .2)) continue; const t = Math.min(1.9, 1.3 - oL); if (t > T) { T = t; slow = o; } }
+    if (slow && g.lat < .3) {      // only start where it is safe: no junction or red light just ahead, nothing coming, and nothing in the way out there
+      if (g.J.some(j => j.big && j.i1 > g.s && j.i0 - g.s < 12) || redGap(g)[0] < 18) T = 0;
+      for (const o of OB) { if (!T) break; if (o.g === g || o.g === slow.g || o.k === 'ped' || Math.abs(o.z - g.z) > 2) continue; const dx = o.x - g.x, dy = o.y - g.y, al = dx * sn + dy * cs, la = dx * cs - dy * sn + T - g.lat, dir = o.vx * sn + o.vy * cs;
+        if (Math.abs(la) < (o.k === 'car' ? 1.7 : 1) && al > (o.k === 'car' ? -9 : -3) && al < (dir < -.5 ? 35 : 9)) T = 0; }
+      for (let j = 2; T && j < 14; j += 2) { const i = Math.min(g.X.length - 2, Math.floor(g.s + j)), tx = g.X[i + 1] - g.X[i], ty = g.Y[i + 1] - g.Y[i], L = Math.hypot(tx, ty) || 1; if (blocked(g.X[i] - ty / L * T, g.Y[i] + tx / L * T)) T = 0; } }
+    g.latT = T; g.lat += Math.max(-.9 * dt, Math.min(1.1 * dt, T - g.lat)) * Math.min(1, g.v * .7); return T ? Math.min(g.V[Math.floor(g.s)] * g.pace * 1.1, g.top * 1.15) : vt; }
   function drive(g, dt) { const car = g.kind === 'car'; if (!extend(g) || Math.hypot(g.x - st.x, g.y - st.y) > (car ? R_CAR : R_BIKE) * 1.15) { spawn(g); return; }
     const [gap, ov] = ahead(g), A = car ? 2.6 : 1.8; let vt = Math.min(g.V[Math.floor(g.s)] * g.pace, car ? 99 : g.top);
     if (g.ghost > 0) { g.ghost -= dt; vt = Math.min(vt, 2.2); }
-    const keep = car ? 1.3 : 0.6; if (gap < 1e8) vt = Math.min(vt, Math.sqrt(Math.max(0, ov * ov * 0.9 + 2 * A * (gap - keep)))); const [rg, stop] = redGap(g); if (rg < 1e8) vt = rg < .5 ? 0 : Math.min(vt, Math.sqrt(2 * A * (rg - .4))); g.queue = g.v < 1.5 && (rg < 3 || gap < 6 && !!g.by && !!g.by.queue);
+    if (g.tight) vt = Math.min(vt, 5);      // close past a cyclist: take it easy
+    if (!car) vt = passing(g, dt, vt);
+    const keep = car ? 1.3 : 0.6; if (gap < 1e8) vt = Math.min(vt, Math.sqrt(Math.max(0, ov * ov * 0.9 + 2 * A * (gap - keep)))); const [rg, stop] = redGap(g); if (rg < 1e8) vt = rg < .5 ? 0 : Math.min(vt, Math.sqrt(2 * A * (rg - .4))); g.qd = rg < 3 ? 0 : gap < 6 && !!g.by && g.by.queue ? g.by.qd + 1 : 99; g.queue = g.v < 1.5 && g.qd < 12;      // counted from the light, so that two cars cannot queue behind each other for ever
     if (car) { const jg = junction(g, dt, stop); if (jg < 1e8) vt = Math.min(vt, Math.sqrt(2 * A * Math.max(0, jg - 0.4))); }
     if (car) { if (g.close === 2) vt = 0; if (g.close && g.stuck > 2.5) g.back = 1; if (!g.close) g.back = 0; if (g.back && g.s > 4 && !CARS.some(q => q !== g && q.on && (q.bus || g.bus ? inBox(q, g.x - Math.sin(g.th) * (g.bus ? 8 : 4.6), g.y - Math.cos(g.th) * (g.bus ? 8 : 4.6), 2) : Math.hypot(q.x - (g.x - Math.sin(g.th) * 4.6), q.y - (g.y - Math.cos(g.th) * 4.6)) < 2.3))) { g.v = 0; g.s -= .9 * dt; g.roll -= .9 * dt; g.brake = false; place(g); return; } }
     g.brake = vt < g.v - 0.25 || (g.v < 0.2 && vt < 0.4); g.v += Math.max(-7.5 * dt, Math.min((g.bus ? 1.2 : car ? 2.2 : 1.1) * dt, vt - g.v)); if (g.v < 0.02) g.v = 0;
     if (car && g.v < 1) { const o = CARS.find(q => q !== g && q.on && (q.bus ? inBox(q, g.x, g.y, .5) : !g.bus && Math.hypot(q.x - g.x, q.y - g.y) < 2.4)); if (o && Math.abs(o.z - g.z) < 2 && Math.hypot(g.x - st.x, g.y - st.y) > (VIEW.sees(g.x, g.y, 3) ? 60 : 12)) { spawn(g); return; } }
     if (g.queue) g.stuck = 0; if (g.v < 0.15) { g.stuck += dt; if (g.stuck > 9 && Math.hypot(g.x - st.x, g.y - st.y) > 40 && !VIEW.sees(g.x, g.y, 3)) { spawn(g); return; } if (g.stuck > 22 && g.ghost <= 0) { g.ghost = 5; g.stuck = 10; } } else if (g.v > 1.5) g.stuck = 0;
-    if (car) { const e = E[g.last[0]]; const nj = g.J.find(j => j.big && j.i1 > g.s); const room = e.ow ? 1.4 : [1.5, 1.3, 0.55][e.c], need = (g.bus ? 2.1 : 1.7) + (g.stuck > 5 ? .5 : 0); let T = 0; if (g.slow) { if (g.oL + need <= room) T = -Math.max(0, g.oL + need); else if (((!g.oncoming || (g.stuck > 8 && need - g.oL < 1.6)) && g.oD > -.6 && !(nj && nj.i0 - g.s < 12 && g.v > 1)) || g.lat > 1) T = Math.max(0, Math.min(3.3, need - g.oL)); } g.latT = T; g.lat += Math.max(-1.3 * dt, Math.min(1.6 * dt, g.latT - g.lat)) * Math.max(Math.min(1, g.v * .8), g.stuck > 3 && g.slow ? .2 : 0); }
+    if (car) { const e = E[g.last[0]]; const nj = g.J.find(j => j.big && j.i1 > g.s); const room = e.ow ? 1.4 : [1.5, 1.3, 0.55][e.c], need = (g.bus ? 2.1 : 1.7) + (g.stuck > 5 ? .5 : 0); let T = 0, tight = false; if (g.slow) { if (g.oL + need <= room) T = -Math.max(0, g.oL + need); else if (((!g.oncoming || (g.stuck > 8 && need - g.oL < 1.6)) && g.oD > -.6 && !(nj && nj.i0 - g.s < 12 && g.v > 1)) || g.lat > 1) T = Math.max(0, Math.min(3.3, need - g.oL)); else if (g.oncoming && g.oD > -.6 && !g.bus && !(nj && nj.i0 - g.s < 12 && g.v > 1)) { const stay = e.ow ? 0 : 2 * [2.2, 1.65, 1.1][e.c] - 2; if (1.6 - g.oL <= stay) { T = Math.max(0, Math.min(stay, need - g.oL)); tight = T < need - g.oL; } } } if (g.oncoming && g.stuck > 4 && g.lat > .5) T = 0;      // nose to nose with the traffic the other way: give up and pull back in
+      g.latT = T; g.tight = tight; g.lat += Math.max(-1.3 * dt, Math.min(1.6 * dt, g.latT - g.lat)) * Math.max(Math.min(1, g.v * .8), g.stuck > 3 && g.slow ? .2 : 0); }
     g.s += g.v * dt; g.roll += g.v * dt; place(g); }
 
   // ---- car bodies: a smooth lofted body, a glass cabin with pillars and roof, lamps, plates and wheels (no real makes)
@@ -1526,6 +1545,19 @@ const DEMO = (() => {
   function again() { reset(); if (goal()) NAV.solve(); tries++; if ((tries > 1 || !begin()) && !elsewhere()) { bad.clear(); if (!elsewhere()) set(false); } }
   function trim() { const n = Math.floor(P.s) - 60; if (n < 200) return; for (const a of ['X', 'Y', 'V', 'Z']) P[a].splice(0, n); P.s -= n; if (P.end !== undefined) P.end -= n; P.lead = Math.max(0, P.lead - n); P.L = P.L.filter(l => (l.i -= n) > -5); P.J = []; const k = P.seg.findIndex((q, i) => i === P.seg.length - 1 || P.seg[i + 1][0] > n); P.seg.splice(0, k); for (const q of P.seg) q[0] = Math.max(0, q[0] - n); }
   const V2 = { v: 0, want: 0 }; let why = [];
+  const PASS = -1.35;      // metres to the left of the line while passing
+  function overtake(v) {
+    const sn = Math.sin(st.th), cs = Math.cos(st.th);
+    if (side === PASS) {      // out there already: stay out until the other one is well behind
+      if (TRAFFIC.BIKES.some(o => { if (!o.on || Math.abs(o.z - st.z) > 2) return false; const dx = o.x - st.x, dy = o.y - st.y, al = dx * sn + dy * cs; return al > -3 && al < 9 && Math.abs(dx * cs - dy * sn) < 3 && Math.cos(o.th - st.th) > .5 && o.v / rate < v - .3; })) sideT = Math.max(sideT, .8);
+      return; }
+    if (side || st.v < 1.5 || v < 2) return;
+    let slow = null, far = 0;
+    for (const o of TRAFFIC.BIKES) { if (!o.on || Math.abs(o.z - st.z) > 2 || Math.cos(o.th - st.th) < .7 || o.v / rate > v - .7 || Math.hypot(o.x - st.x, o.y - st.y) > 16) continue; for (let j = 2; j < 14; j++) { const p = at(P.s + j); if (Math.hypot(o.x - p[0], o.y - p[1]) < .9) { slow = o; far = j; break; } } if (slow) break; }
+    if (!slow) return;
+    for (const c of TRAFFIC.CARS.concat(TRAFFIC.BIKES)) { if (!c.on || c === slow || Math.abs(c.z - st.z) > 2) continue; const dx = c.x - st.x, dy = c.y - st.y, al = dx * sn + dy * cs, la = dx * cs - dy * sn - PASS, on = Math.cos(c.th - st.th) < -.5; if (al > (c.kind === 'car' ? -8 : -3) && al < (on ? 40 : far + 6) && Math.abs(la) < (c.kind === 'car' ? 1.8 : 1)) return; }
+    for (let j = 1; j < far + 10; j++) { const p = at(P.s + j), o = PASS * Math.min(1, j / 3), x = p[0] + Math.cos(p[2]) * o, y = p[1] - Math.sin(p[2]) * o; if (!free(x, y, p[2], st.z, 0) || TRAFFIC.hit(x, y, p[2])) return; }
+    side = PASS; sideT = 2.5; }
   function drive(dt) {         // the speed and the turn of the front box that the rider wants now
     if (P.X.length - P.s < 150) { trim(); onward(); if (P.end === undefined && P.X.length - P.s < 12) { again(); return null; } }
     sideT -= dt; if (sideT <= 0) side = 0; const [s1, b, al, v0, want0] = aim(P.s, st.x, st.y, st.th, st.v, side); let v = v0, want = want0; P.s = s1;
@@ -1533,6 +1565,8 @@ const DEMO = (() => {
     if (P.end !== undefined) { const m = P.end - P.s; v = Math.min(v, Math.sqrt(2.2 * Math.max(0, m - .4))); if (m < .8 || m < 2 && st.v < .3) { const a = P.short; if (a && detour++ < 3 && begin()) return null; set(false, false); if (a) toast(tr('navClosest')(NAV.goal.label)); else NAV.arrived(); return null; } }
     // red lights
     const g = { kind: 'bike', L: P.L, s: P.s + .8, v: st.v }, [rg] = TRAFFIC.redGap(g); let red = false; if (rg < 1e8) { v = Math.min(v, rg < .4 ? 0 : Math.sqrt(3 * (rg - .3))); red = rg < 4; }
+    // a slower cyclist ahead: go past on the left when the way out there is clear
+    overtake(v);
     // others: where will they be when the bike gets there?
     let by = null, gap = 1e9; const s0 = Math.sin(st.th), c0 = Math.cos(st.th), reach = Math.min(18, 5 + st.v * 2.4);
     const near = (o, r, soft) => { const dx = o.x + (o.dx || 0) - st.x, dy = o.y + (o.dy || 0) - st.y; if (dx * dx + dy * dy > 900 || Math.abs((o.z || 0) - st.z) > 2) return; const ov = soft ? 0 : o.v / rate, ux = Math.sin(o.th) * ov, uy = Math.cos(o.th) * ov;
