@@ -3208,6 +3208,8 @@ import vestensborg3                                      # Vestensborg Alle from
 HOUSES += vestensborg3.HOUSES; CLEAR += vestensborg3.CLEAR; YARDS += vestensborg3.YARDS; LAWNS += vestensborg3.LAWNS; PAVED += vestensborg3.PAVED
 import vestensborg4                                      # Vestensborg Alle from the green to Merkurs Plads, in their own file
 HOUSES += vestensborg4.HOUSES; CLEAR += vestensborg4.CLEAR; YARDS += vestensborg4.YARDS; LAWNS += vestensborg4.LAWNS; PAVED += vestensborg4.PAVED
+import vestensborg5                                      # Vestensborg Alle from Merkurs Plads to the ring road, in their own file
+HOUSES += vestensborg5.HOUSES; CLEAR += vestensborg5.CLEAR; YARDS += vestensborg5.YARDS; LAWNS += vestensborg5.LAWNS; PAVED += vestensborg5.PAVED
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
