@@ -223,4 +223,4 @@ VK = [(27.0, 50), (26.4, 61), (23.6, 99), (21.7, 113), (21.3, 131), (21.2, 152),
 ASFALT.append(Polygon(VK + OK_[::-1]))
 MID = [(39.0, 234.6), (47.9, 261.3), (56.1, 285.9), (62.5, 305.4), (75.0, 333.5)]; VE = lambda o: [(x - .937 * o, y + .35 * o) for x, y in MID]
 PAVED = [(Polygon(VE(-1) + VE(6.4)[::-1]), (70, 70, 73)), (Polygon(VE(6.4) + VE(10.2)[::-1]), (138, 134, 127))]
-NYTRAE = [(37.8, 150.0, 1.75), (38.6, 143.4, 1.6), (38.2, 138.9, 1.55), (52.5, 91.8, 1.45)]        # the plane trees in front of the court and the copper beech behind no. 4
+NYTRAE = [(37.8, 150.0, 1.75), (38.6, 143.4, 1.6), (38.2, 138.9, 1.55), (52.5, 91.8, 1.45), (317.0, 691.5, 1.5)]        # the plane trees in front of the court and the copper beech behind no. 4, and the birch behind the hedge of no. 59
