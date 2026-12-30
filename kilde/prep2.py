@@ -187,7 +187,7 @@ print('own zone',sum(ownzone.values()),'of',len(pois),'| none:',[n for n in (P['
 S['disp']=DISP
 S['pois']=[dict(name=P['name'],kind=P['kind'],type=P['k'],x=round(P['p'][0],1),y=round(P['p'][1],1)) for P in pois]
 # lamp posts: along named streets every ~26 m, alternating sides, where there is room
-lamps=[]; clear=prep(unary_union([allb.buffer(0.8),Polygon([(30,111.5),(38,111.5),(38,120.5),(30,120.5)])]+[a.buffer(.35) for a in gadehuse.vestensborg.ASFALT]))
+lamps=[]; clear=prep(unary_union([allb.buffer(0.8),Polygon([(30,111.5),(38,111.5),(38,120.5),(30,120.5)])]+[a.buffer(.35) for a in gadehuse.vestensborg.ASFALT+gadehuse.toemmergade.VEJ]))
 seen=set()
 for nm,l in named:
     d=8.0; side=1
