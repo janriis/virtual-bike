@@ -106,6 +106,7 @@ huse.CLAIMED.update(hospital.CLAIMED)
 import villaer
 for p in hospital.LAWNS: fill(p, (88, 122, 62))
 for p, y_ in hospital.YARDS: fill(p, y_)
+for p, y_ in villaer.YARDS: fill(p, y_)
 for e in SHOPB:                                    # paved forecourt round the supermarkets, with the car park on top
     for p in polys_of(e): fill(p.buffer(17 if e['id'] == 159540344 else 9, join_style=2), (126, 118, 112))
 BP = [p for e in tagged('building') for p in polys_of(e) if math.hypot(p.centroid.x, p.centroid.y) > RC - 30]; BPT = STRtree(BP); nf = set()

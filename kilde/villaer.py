@@ -11,7 +11,7 @@ from huse import GLASS
 from gadehuse import Hus, B, WHITE, LGREY, GREY, STONE, DARK, haek, bar
 from hospital import Bygning, _el, osm, geoms, ZINC, FELT
 
-SKIP, HOUSES = set(), []
+SKIP, HOUSES, YARDS = set(), [], []
 YEL, CREAMB, REDB, BRB, MIXB = B(.50, .39, .22), B(.60, .52, .36), B(.31, .11, .07), B(.38, .25, .14), B(.31, .24, .17)
 PLW, PLG, PLY = (.74, .74, .71), (.55, .56, .56), (.72, .50, .16)
 BLK, DGR, BRN, RED, GRY = (.042, .043, .048), (.085, .085, .09), (.15, .085, .06), (.45, .14, .065), (.20, .20, .21)
@@ -76,22 +76,10 @@ def shed(i, wall=PLG, roof=FELT, e=2.3):
     SKIP.add(i); h = Villa(f'skur {i}'); h.krop(osm(i), e, wall, (), top=roof, cap=DWOOD); h.slut()
 
 # ------------------------------------------------------------------ the houses, street by street
-# Tunoevej
-villa(614431146, YEL, BLK, 'hip', frame=DARK)                                                   # nr. 2: yellow brick, hipped black tiles
-villa(614427792, YEL, BLK, 'hip', frame=DARK, chim=True)                                        # yellow bungalow with chimney
-villa(614431626, YEL, DGR, 'gable', gav=WOOD)                                                   # brown cladding in the gable
-villa(614431772, BRB, BLK, 'gable', r=2.3, gav=DWOOD, frame=DARK)
-villa(614431647, YEL, BLK, 'hip', frame=DARK)                                                   # nr. 8: long front, carport
-villa(614428270, YEL, BLK, 'gable', e=2.7, r=4.2, frame=DARK)                                   # nr. 12: steep tiled roof, one and a half storeys
-villa(614431007, CREAMB, BRN, 'gable', gav=DWOOD, frame=DARK)
-villa(614430047, YEL, DGR, 'gable', r=1.3)                                                      # nr. 13: long low house
-villa(614430994, CREAMB, BRN, 'gable', r=2.2, gav=WOOD)                                         # pale brick, wooden gable
-villa(614427879, BRB, DGR, 'flat', e=5.6, frame=DARK)                                           # nr. 14: two storeys, flat roof
-villa(614430460, YEL, DGR, 'flat', e=2.9)
-villa(614429833, PLW, BLK, 'gable', r=1.6, frame=DARK)
-villa(614431536, (.10, .075, .05), DGR, 'flat', e=5.4, frame=DARK)                              # dark house with balcony up the slope
-villa(614430503, PLW, DGR, 'gable', r=1.5)                                                      # G
-villa(614430138, YEL, BLK, 'gable', r=2.1, frame=WHITE)                                         # Danmarksvej/Tunoevej, with the glass wing
+# Tunoevej has its own file
+ROADS = {i: LineString([geo.xy(p) for p in next(e for e in _el if e['id'] == i and e['type'] == 'way')['geometry']]) for i in (30081905, 30082204, 30082045, 25507605)}
+import sys, tunoevej
+tunoevej.build(sys.modules[__name__])
 # Jyllandsvej
 villa(614430834, REDB, BLK, 'gable', r=2.6)
 villa(614429894, BRB, BLK, 'hip', r=1.7, frame=DARK)                                            # nr. 12: brown-yellow brick, wide eaves
@@ -131,7 +119,6 @@ for i in (319753898, 319753899, 1507402285, 1507402288, 1507402289, 9164150):
     if i in B_ and osm(i).area > 300: villa(i, REDB, RED, 'gable', e=2.6, r=2.1, solar=True, sp=3.0)
 
 # everything else along the three streets (G): out of sight behind hedges, so the common look of the quarter
-ROADS = {i: LineString([geo.xy(p) for p in next(e for e in _el if e['id'] == i and e['type'] == 'way')['geometry']]) for i in (30081905, 30082204, 30082045, 25507605)}
 LOOKS = [(YEL, BLK, 'hip'), (YEL, BLK, 'gable'), (REDB, DGR, 'gable'), (YEL, BRN, 'gable'), (BRB, BLK, 'hip'), (REDB, BLK, 'gable')]
 for i, e in sorted(B_.items()):
     if i in SKIP or e['tags']['building'] not in ('detached', 'house', 'yes'): continue
@@ -146,12 +133,11 @@ def greens():
     cross = unary_union([l.buffer(4.6, cap_style=2) for l in others if l.intersects(box(900, -1700, 1420, -900))])
     GRN, BEECH, WALL = (.045, .085, .025), (.07, .075, .025), (.33, .31, .28)
     south = lambda i: LineString(list(ROADS[i].coords)[::-1])
-    L_ = {'J': ROADS[30081905], 'T': ROADS[30082204], 'Ds': ROADS[30082045], 'Dn': south(25507605)}
+    L_ = {'J': ROADS[30081905], 'Ds': ROADS[30082045], 'Dn': south(25507605)}
     # (street, from, to along it, side +1 = left of travel, height, colour)
     H = [('J', 4, 35, 1, 1.8, GRN), ('J', 4, 35, -1, 1.7, GRN), ('J', 38, 70, 1, 1.1, BEECH), ('J', 38, 70, -1, 1.2, GRN), ('J', 72, 104, -1, .9, WHITE),
          ('J', 106, 140, 1, 1.6, GRN), ('J', 106, 140, -1, 1.4, GRN), ('J', 140, 178, 1, 1.8, GRN), ('J', 140, 178, -1, 1.7, GRN), ('J', 180, 452, 1, .85, BEECH),
          ('J', 182, 280, -1, 1.2, GRN), ('J', 282, 318, -1, 1.8, GRN), ('J', 320, 450, -1, .75, GRN),
-         ('T', 4, 33, 1, 1.0, GRN), ('T', 4, 33, -1, 1.1, GRN), ('T', 68, 100, -1, 1.4, GRN), ('T', 102, 140, 1, .55, WALL), ('T', 102, 140, -1, .7, WALL), ('T', 170, 228, -1, .65, WALL),
          ('Ds', 30, 100, 1, 1.2, GRN), ('Ds', 30, 100, -1, .9, GRN), ('Ds', 102, 262, -1, .7, GRN),
          ('Dn', 108, 275, 1, 1.5, GRN), ('Dn', 108, 275, -1, 1.5, GRN)]
     n = 0
@@ -169,6 +155,6 @@ def greens():
                 if col in (WHITE, WALL): bar(h, a, b, .25, z, col)
                 else: haek(h, a, b, .7, z, n, col, 6)
             s = t
-    h.trees = [(1150.5, -1324, 1.6), (1296, -1027, 1.35), (1289, -1036, 1.25), (1297, -1046, 1.1)]     # the red beech at nr. 8, the chestnuts on the green
+    h.trees = [(1296, -1027, 1.35), (1289, -1036, 1.25), (1297, -1046, 1.1)]     # the chestnuts on the green
     h.slut()
 greens()
