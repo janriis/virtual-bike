@@ -108,6 +108,8 @@ huse.CLAIMED.update(hospital.CLAIMED)
 import tankstation
 huse.CLAIMED.update(tankstation.CLAIMED)
 import villaer
+import soevej
+huse.CLAIMED.update(soevej.CLAIMED)
 for p in hospital.LAWNS: fill(p, (88, 122, 62))
 for p, y_ in hospital.YARDS: fill(p, y_)
 for p, y_ in villaer.YARDS: fill(p, y_)
@@ -260,7 +262,7 @@ def pal_index(t):
     PAL.append(t); return len(PAL) - 1
 for e in tagged('building'):
     t = e['tags']; bt = t['building']
-    if e['id'] in hospital.SKIP or e['id'] in villaer.SKIP or e['id'] in tankstation.SKIP: continue      # hospital.py, villaer.py, tankstation.py
+    if e['id'] in hospital.SKIP or e['id'] in villaer.SKIP or e['id'] in tankstation.SKIP or e['id'] in soevej.SKIP: continue      # hospital.py, villaer.py, tankstation.py
     for k, p00 in enumerate(polys_of(e)):
       if f"{e['id']}_{k}" in central: continue
       if e['id'] in huse.BUILD:                        # modelled by hand in huse.py: footprint for map and collisions, plus its own quads
@@ -379,7 +381,7 @@ for e in tagged('building'):
                             tsigns.append(dict(name=fx['name'], kind='mad' if food else 'butik', x=round((a[0] + b[0]) / 2, 2), y=round((a[1] + b[1]) / 2, 2), nx=round(nx, 4), ny=round(ny, 4), w=round(min(4.0, L - 0.8, 0.29 * len(fx['name']) + 1.6), 2)))
                         c0 = p.centroid; tpois.append(dict(name=fx['name'], kind='mad' if food else 'butik', type=fx['shop'], x=round(c0.x, 1), y=round(c0.y, 1)))
         rings_o += enc(ring); attr += [kind, fl, dm(Hm), style, tint, roof, rc_, axis]; bpolys.append(p)
-for H_ in gadehuse.HOUSES + hospital.HOUSES + villaer.HOUSES + tankstation.HOUSES:
+for H_ in gadehuse.HOUSES + hospital.HOUSES + villaer.HOUSES + tankstation.HOUSES + soevej.HOUSES:
     hand.append(H_.out(DISP))
     for q in H_.parts: rg = list(q.exterior.coords)[:-1]; rings_o += enc(rg if q.exterior.is_ccw else rg[::-1]); attr += [3, 1, 0, 0, 0, 0, 0, -1]; bpolys.append(q)
     htrees += getattr(H_, 'trees', []); tpois += [dict(name=n_, kind=k_, type=t_, x=round(at_[0], 1), y=round(at_[1], 1)) for n_, k_, t_, at_ in H_.pois]
