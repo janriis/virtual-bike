@@ -187,13 +187,13 @@ print('own zone',sum(ownzone.values()),'of',len(pois),'| none:',[n for n in (P['
 S['disp']=DISP
 S['pois']=[dict(name=P['name'],kind=P['kind'],type=P['k'],x=round(P['p'][0],1),y=round(P['p'][1],1)) for P in pois]
 # lamp posts: along named streets every ~26 m, alternating sides, where there is room
-lamps=[]; clear=prep(allb.buffer(0.8))
+lamps=[]; clear=prep(unary_union([allb.buffer(0.8),Polygon([(30,111.5),(38,111.5),(38,120.5),(30,120.5)])]+[a.buffer(.35) for a in gadehuse.vestensborg.ASFALT]))
 seen=set()
 for nm,l in named:
     d=8.0; side=1
     while d<l.length:
         p=l.interpolate(d); q=l.interpolate(min(l.length,d+0.5)); dx,dy=q.x-p.x,q.y-p.y; L=math.hypot(dx,dy) or 1
-        for off in (3.0,2.2,-3.0,-2.2):
+        for off in (3.0,2.2,-3.0,-2.2)+((5.0,-5.0,6.4,-6.4) if nm.startswith('Vestensborg') else ()):
             x,y=p.x-dy/L*off*side,p.y+dx/L*off*side
             if not clear.contains(Point(x,y)) and math.hypot(x,y)<215 and all(math.dist((x,y),o)>14 for o in lamps): lamps.append((round(x,2),round(y,2))); break
         d+=26; side=-side

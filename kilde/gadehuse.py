@@ -3200,6 +3200,8 @@ import toldbodgade                                       # Jyske Bank, Havnepakh
 HOUSES += toldbodgade.HOUSES; CLEAR += toldbodgade.CLEAR; YARDS += toldbodgade.YARDS
 import dronningensgade                                   # Dronningensgade and the east side of Torvet beside Helsam, in their own file
 HOUSES += dronningensgade.HOUSES; CLEAR += dronningensgade.CLEAR; YARDS += dronningensgade.YARDS; LAWNS += dronningensgade.LAWNS; LANES += dronningensgade.LANES
+import vestensborg                                       # Vestensborg Alle from Torvet to Engboulevarden with the flats at Groenttorvet, in their own file
+HOUSES += vestensborg.HOUSES; CLEAR += vestensborg.CLEAR; YARDS += vestensborg.YARDS; LAWNS += vestensborg.LAWNS; LANES += vestensborg.LANES; ASFALT += vestensborg.ASFALT; PAVED += vestensborg.PAVED
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
