@@ -2367,12 +2367,15 @@ def lidl():
     for y in range(3):                                     # rows of trolleys
         for x in range(9): a = (-158.9 + x * .42, 106.6 + y * 1.35); h.block([(a[0], a[1]), (a[0] + .3, a[1]), (a[0] + .3, a[1] + .6), (a[0], a[1] + .6)], .35, .95, (.34, .36, .38))
     # dark board fence along the south side of the car park, sign post and direction board by the way in
-    a, b = (-199.0, 91.9), (-131.5, 96.5); bar(h, a, b, .12, 1.75, (.085, .09, .10)); y = h.face(b, a); z_ = h.face(a, b); [u.rect(i * .5, i * .5 + .02, .05, 1.72, (.04, .045, .05), .075) for u in (y, z_) for i in range(int(u.L / .5))]
-    v = h.face((-200.9, 94.7), (-199.1, 94.5)); [v.box(x, x + .12, 0, 5.6, BL, .05, -.05) for x in (0, 1.69)]; [(u.rect(.1, 1.7, 2.6, 3.9, BL, 0), u.rect(.2, 1.6, 2.7, 3.1, YE, .012), u.label(.9, 3.5, 1.3, .35, .02, 'TILBUD', '#ffffff'), u.poly([(.9 + .85 * math.cos(t), 4.9 + .85 * math.sin(t)) for t in [math.pi * i / 12 for i in range(24)]], (.62, .03, .03), .06), u.poly([(.9 + .77 * math.cos(t), 4.9 + .77 * math.sin(t)) for t in [math.pi * i / 12 for i in range(24)]], YE, .07), u.label(.9, 4.9, 1.2, .5, .08, 'LIDL', '#123a8c')) for u in (v, h.face((-199.1, 94.5), (-200.9, 94.7)))]
+    a, b = (-161.0, 92.4), (-131.5, 96.5); bar(h, a, b, .12, 1.75, (.085, .09, .10)); y = h.face(b, a); z_ = h.face(a, b); [u.rect(i * .5, i * .5 + .02, .05, 1.72, (.04, .045, .05), .075) for u in (y, z_) for i in range(int(u.L / .5))]
+    # the sign post (Street View, Sept 2025): one blue post, the orange disc on a square board, a grey board with the opening hours; the folding board beside it
+    a, b = (-200.0, 92.5), (-198.3, 92.6); OR, RO = (.80, .33, .02), (.60, .035, .03); h.block([(-198.38, 92.52), (-198.22, 92.52), (-198.22, 92.68), (-198.38, 92.68)], 0, 5.25, BL)
+    for u in (h.face(a, b), h.face(b, a)): u.box(0, u.L, 3.55, 5.25, BL, .1, 0); m_ = u.L / 2; ci = lambda k: [(m_ + k * math.cos(t), 4.4 + k * math.sin(t)) for t in [math.pi * i / 12 for i in range(24)]]; u.poly(ci(.76), RO, .11); u.poly(ci(.70), OR, .12); u.label(m_, 4.4, 1.2, .48, .13, 'LIDL', '#123a8c'); u.box(.12, u.L - .12, 2.62, 3.45, (.17, .20, .22), .06, 0); u.label(m_, 3.22, 1.1, .3, .07, 'Alle dage', '#d8dcdc'); u.label(m_, 2.86, 1.1, .34, .07, '7-21.30', '#d8dcdc')
+    for a, b, s_ in (((-200.9, 94.6), (-200.0, 94.5), -.32), ((-200.0, 94.9), (-200.9, 95.0), -.32)): u = h.face(a, b); Z_ = [u.p(x, z, o) for x, z, o in ((0, .1, .1), (.9, .1, .1), (.9, 1.45, -.18), (0, 1.45, -.18))]; h.quad(Z_, (.045, .10, .32)); h.quad(Z_[::-1], (.03, .05, .12)); Y_ = [u.p(x, z, .1 - (z - .1) * .207 + .01) for x, z in ((.1, .3), (.8, .3), (.8, .85), (.1, .85))]; h.quad(Y_, (.62, .40, .16))
     v = h.face((-203.9, 106.4), (-203.4, 105.0)); v2 = h.face((-203.4, 105.0), (-203.9, 106.4)); [(u.rect(0, u.L, .1, 1.25, (.055, .055, .055), 0), u.label(u.L / 2, .7, 1.1, .6, .01, t, '#e8e8e6')) for u, t in ((v, 'P'), (v2, '← P'))]
     # lawn between pavement and wall, and along the car park
     for r in ([w.p(-6, 0, .05)[:2], w.p(w.L, 0, .05)[:2], w.p(w.L, 0, 3.4)[:2], w.p(-6, 0, 3.4)[:2]], [q(0, 0), q(-3.4, 0), (-205.2, 104.0), (-201.9, 104.0)][::1]): r = r if Polygon(r).exterior.is_ccw else r[::-1]; h.quad([(*p, .035) for p in r], (.085, .125, .035))
-    h.foot = Polygon([q(0, 0), q(WE, 0), q(WE, DE), q(W, DE), q(W, DP), q(8.1, DP), q(8.1, 70.2), q(0, 70.2)]); h.parts = [h.foot, Polygon(R_)] + P_ + [LineString([(-199.0, 91.9), (-131.5, 96.5)]).buffer(.15), Point(-200, 94.6).buffer(.9), LineString([(-203.9, 106.4), (-203.4, 105.0)]).buffer(.1)]
+    h.foot = Polygon([q(0, 0), q(WE, 0), q(WE, DE), q(W, DE), q(W, DP), q(8.1, DP), q(8.1, 70.2), q(0, 70.2)]); h.parts = [h.foot, Polygon(R_)] + P_ + [LineString([(-161.0, 92.4), (-131.5, 96.5)]).buffer(.15), Point(-198.3, 92.6).buffer(.2), Point(-200.45, 94.75).buffer(.5), LineString([(-203.9, 106.4), (-203.4, 105.0)]).buffer(.1)]
     h.trees = [(*w.p(s + x_, 0, 2.6)[:2], .55) for s in (54.4, 46.0, 38.0, 30.2)]; h.pois = [('Lidl', 'butik', 'supermarket', g.p(11.2, 0, 2.5)[:2])]; return [h]
 
 _MP = lambda s, d: (OG.F(s, 1)[0] + .754 * d, OG.F(s, 1)[1] + .657 * d)
@@ -3210,6 +3213,8 @@ import vestensborg4                                      # Vestensborg Alle from
 HOUSES += vestensborg4.HOUSES; CLEAR += vestensborg4.CLEAR; YARDS += vestensborg4.YARDS; LAWNS += vestensborg4.LAWNS; PAVED += vestensborg4.PAVED
 import vestensborg5                                      # Vestensborg Alle from Merkurs Plads to the ring road, in their own file
 HOUSES += vestensborg5.HOUSES; CLEAR += vestensborg5.CLEAR; YARDS += vestensborg5.YARDS; LAWNS += vestensborg5.LAWNS; PAVED += vestensborg5.PAVED
+import toemmergade                                       # Toemmergade with the silo and the flats at Sundbystraede, in their own file
+HOUSES += toemmergade.HOUSES; CLEAR += toemmergade.CLEAR; YARDS += toemmergade.YARDS; LAWNS += toemmergade.LAWNS; PAVED += toemmergade.PAVED; ASFALT += toemmergade.ASFALT
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
