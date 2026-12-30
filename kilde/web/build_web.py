@@ -14,9 +14,9 @@ scene=dict(size=S['size'],trees=[dict(xy=r2([t['xy']])[0],s=round(t['s'],2)) for
   rings=[r2(b['ring']) for b in S['buildings']],signs=S['signs'],disp=S['disp'],walk=S['walk'],pois=S['pois'],lamps=S['lamps'],roads=[dict(pts=r2(r['pts']),name=r['name']) for r in S['roads'] if r['hw'] not in('footway','path')],
   squares=[dict(name=n,ring=r2(r)) for n,r in squares])
 import glob
-people=[dict(glb='data:model/gltf-binary;base64,'+base64.b64encode(open(f,'rb').read()).decode()) for f in sorted(glob.glob(V+'people/*.glb'))]
+people=[dict(glb='data:model/gltf-binary;base64,'+base64.b64encode(open(f,'rb').read()).decode(),mask=wp(f[:-4]+'_m.webp')) for f in sorted(glob.glob(V+'people/*.glb'))]
 rf=V+'rider.glb'
-data=dict(rider=(dict(glb='data:model/gltf-binary;base64,'+base64.b64encode(open(rf,'rb').read()).decode()) if os.path.exists(rf) else None),people=people,anims=json.load(open(V+'xbot_anims.json')),geo=GEO,town=TOWN,net=json.load(open(V+'net.json')),mesh=mesh,scene=scene,tree=json.load(open(V+'materialer/trae.json')),cars=json.load(open(V+'materialer/biler.json')),mat=[[wp(f),wp(f.replace('_c.','_n.'))] for f in sorted(glob.glob(V+'materialer/[0-9]*_c.webp'))],
+data=dict(rider=(dict(glb='data:model/gltf-binary;base64,'+base64.b64encode(open(rf,'rb').read()).decode(),mask=wp(V+'rider_m.webp')) if os.path.exists(rf) else None),people=people,anims=json.load(open(V+'xbot_anims.json')),geo=GEO,town=TOWN,net=json.load(open(V+'net.json')),mesh=mesh,scene=scene,tree=json.load(open(V+'materialer/trae.json')),cars=json.load(open(V+'materialer/biler.json')),mat=[[wp(f),wp(f.replace('_c.','_n.'))] for f in sorted(glob.glob(V+'materialer/[0-9]*_c.webp'))],
   tex=dict(land=du('tex_land.png'),bus='data:image/jpeg;base64,'+base64.b64encode(open(V+'bus/folie.jpg','rb').read()).decode(),mask=du('tex_ground_mask.png'),shop_atlas=wp(V+'tex_shop_atlas.webp'),**{n:wp(V+f'materialer/{n}.webp') for n in ['biler_farve','biler_slags','ground_shop_n','blade','trae_fjern','trae_fjern_n']+[f'{a}_{k}{q}' for a in ('upper','ground_res') for k in range(4) for q in ('','_n')]}))
 mesh.pop('crown',None); mesh.pop('trunk',None)
 subprocess.run(['npx','esbuild','main.js','--bundle','--minify','--format=iife','--outfile=bundle.js','--log-level=warning'],check=True)
