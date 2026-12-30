@@ -628,6 +628,7 @@ def smoerrebroed(foot):
         if big and i_.geom_type == 'Polygon' and not i_.is_empty: tent(h, rg, list(i_.exterior.coords)[:-1], EV + .05, RG - .4, TILE)
         else: h.lid(rg, EV if big else 6, ZINC, True)
     h.foot = foot; h.door = P(1.7, -2); h.pois = [('KB Smørrebrød', 'mad', 'deli', h.door), ('GF Forsikring', 'kontor', 'insurance', s1.p(3.4, 0, 2)[:2])]; return h
+NOSTOP = LineString([(123.4, -354.9), (131.3, -369.5), (149.4, -405.5), (154.8, -415.4), (168.3, -443.7), (175.2, -452), (189.7, -462.1)]).buffer(6)       # Klosterstraede south of no. 24: no-stopping signs on both sides (Street View, October 2025)
 NOPARK = Polygon([(172, -266), (200, -233), (206, -240), (186.5, -263.5), (189, -274), (182, -276)])                 # lane and entrance in front of Hua Xin stay free of parked cars
 HUAXIN_SQ = [(Polygon([(222.5, -221.5), (212.2, -237.7), (222.1, -252.5), (196, -284), (179.7, -273), (173, -268), (200, -234), (217, -218)]), (70, 70, 73)),        # asphalt drive and car park, paved forecourt
              (Polygon([(203.2, -235.0), (190.6, -225.5), (193.1, -222.4), (197.2, -218.8), (203.5, -211.8), (216.0, -218.6)]), (138, 130, 120))]
