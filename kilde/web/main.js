@@ -275,13 +275,14 @@ gmat.onBeforeCompile = sh => {
       ${PBGL}`)
     .replace('#include <map_fragment>', `
       vec2 g=vec2(vWp.x,-vWp.z);
-      float inC=1.-smoothstep(uRC-14.,uRC+2.,length(g)+6.*(vnoise(g*0.12)-.5)); vec3 mk=texture2D(tMask,clamp(g/uSize+.5,0.,1.)).rgb*inC; float asph=mk.r,sett=mk.g,torv=mk.b;
+      float inC=1.-smoothstep(uRC-14.,uRC+2.,length(g)+6.*(vnoise(g*0.12)-.5)); vec3 mk=texture2D(tMask,clamp(g/uSize+.5,0.,1.)).rgb*inC; float lawn=smoothstep(.25,.75,min(mk.r,mk.g)+.3*(vnoise(g*2.3)-.5)*step(.05,min(mk.r,mk.g))); mk.rg*=1.-lawn; float asph=mk.r,sett=mk.g,torv=mk.b;
       vec2 gx=dFdx(g),gy=dFdy(g); vec3 gcol=vec3(0.),pn3=vec3(0.);
       if(inC>.003){ mat2 rt2=mat2(.94,.34,-.34,.94); vec2 tg=g*rt2; vec3 wt=vec3((1.-sett)*(1.-torv),sett*(1.-torv),torv)*(1.-asph);
         if(wt.x>.004){ gcol+=wt.x*vec3(.185,.172,.158)*pbC(0,g,gx,gy); pn3+=wt.x*pbN(0,g,gx,gy); }
         if(wt.y>.004){ gcol+=wt.y*vec3(.165,.153,.142)*pbC(1,g,gx,gy); pn3+=wt.y*pbN(1,g,gx,gy); }
         if(wt.z>.004){ vec3 ct=vec3(.215,.208,.20)*pbC(2,tg,gx*rt2,gy*rt2); vec2 gl=abs(fract(tg/vec2(14.,9.))-.5)*vec2(14.,9.); ct=mix(ct,ct*vec3(.85,.42,.26),smoothstep(.105+length(gx+gy),.105-length(gx+gy),min(gl.x,gl.y))); gcol+=wt.z*ct; pn3+=wt.z*pbN(2,tg,gx*rt2,gy*rt2); }
         if(asph>.004){ gcol+=asph*vec3(.070,.069,.067)*pbC(4,g,gx,gy); pn3+=asph*pbN(4,g,gx,gy); }
+        if(lawn>.004){ mat2 rl=mat2(.8,.6,-.6,.8)*.37; vec2 r3=g*rl; float ml=fbm(g*.11+4.),md=fbm(g*.7); gcol=mix(gcol,vec3(.080,.125,.035)*mix(vec3(1.22,1.06,.72),vec3(.80,.95,.88),ml)*(.72+.56*md)*pbC(5,g,gx,gy)*mix(vec3(1.),pbC(5,r3,gx*rl,gy*rl),.6),lawn); pn3=mix(pn3,pbN(5,g,gx,gy),lawn); }
         gcol*=.86+.28*fbm(g*.22+2.); }
       if(inC<.997){ vec2 luv=clamp((g-uRect.xy)/uRect.zw,0.002,0.998),lt=vec2(1.5)/uRect.zw; vec3 lc=.25*(texture2D(tLand,luv+lt).rgb+texture2D(tLand,luv-lt).rgb+texture2D(tLand,luv+vec2(lt.x,-lt.y)).rgb+texture2D(tLand,luv+vec2(-lt.x,lt.y)).rgb); float lum=dot(lc,vec3(.33)); float gr=smoothstep(.02,.24,(lc.g-max(lc.r,lc.b))/max(lc.g,.01)); gr=smoothstep(.40,.58,gr+.34*(fbm(g*.9)-.5)+.12*(vnoise(g*9.)-.5));   // the land map is coarse; break its soft edges into a natural border
         vec3 lcol=vec3(0.),ln=vec3(0.); float mac=fbm(g*.11+4.),mid=fbm(g*.7);
@@ -289,7 +290,7 @@ gmat.onBeforeCompile = sh => {
         if(gr<.996){ lcol+=(1.-gr)*mix(lc,vec3(lum)*vec3(1.03,1.,.96),.7)*(.72+.36*mid+.24*mac)*pbC(4,g,gx,gy); ln+=(1.-gr)*pbN(4,g,gx,gy); }
         gcol=mix(lcol,gcol,step(.003,inC)*inC); pn3=mix(ln,pn3,step(.003,inC)*inC); }
       gcol*=mix(.75,1.,pn3.z);
-      float pn=fbm(g*0.085+11.); float pud=smoothstep(uPud,uPud+0.03,pn+0.03*asph)*inC;
+      float pn=fbm(g*0.085+11.); float pud=smoothstep(uPud,uPud+0.03,pn+0.03*asph)*inC*(1.-lawn);
       float damp=fbm(g*0.6+3.);
       gcol*=mix(1.55,0.75+0.5*damp,uWet);
       float sn=uSnow*smoothstep(0.30,0.55,fbm(g*0.3+5.)+0.42-0.30*asph+0.2*(1.-inC))*(1.-pud);
@@ -1738,6 +1739,28 @@ const PLACE = { key: 'rundtur-sted',
     if (o && (!link || nav && nav.type === 'reload') && this.put(o.x, o.y, o.th, Number.isFinite(o.z) ? o.z : o.up ? 99 : 0)) { orb.dist = o.dist; orb.yaw = o.yaw; orb.pitch = o.pitch; hideIntro(); this.demo = o.demo; this.nav = o.nav; return WEATHER[o.w] ? o.w : 'sol'; }
     if (link) this.put(g('x'), g('y'), g('r') !== null ? g('r') * Math.PI / 180 : st.th, g('z') || (TOWN.LEVEL.deck(g('x'), g('y'), TOWN.LEVEL.near(g('x'), g('y'), 99)) ? 99 : 0)); return 'sol'; } };
 setWeather(PLACE.start()); step(0); st.camTh = st.th; step(0); if (Array.isArray(PLACE.nav)) NAV.go({ x: +PLACE.nav[0], y: +PLACE.nav[1], label: String(PLACE.nav[2]) }); if (PLACE.demo) DEMO.set(true, false);
-window.TOUR = { NAV, DEMO, TREES, toRoad, collides, COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: post.render, post, blocked, renderer };
+// ---------------------------------------------------------------- street name signs (places from kilde/prep_net.py). Blue enamel as seen on Enighedsvej, dark plates in the old town as on Vestergade (Street View, autumn 2025); where each one hangs is guessed
+const SIGNS = (() => {
+  const a = D.net.signs, list = []; for (let i = 0; i < a.length; i += 5) { const x = a[i], y = a[i + 1]; list.push({ x, y, th: a[i + 2], name: D.net.names[a[i + 3]], wall: a[i + 4], old: Math.hypot(x, y) < 260 }); }
+  const k = renderer.capabilities.maxTextureSize >= 4096 ? 1 : .5, CW = 512, CH = 64, COLS = 8, cells = new Map(), font = '600 40px "Helvetica Neue",Helvetica,Arial,sans-serif';
+  for (const s of list) { const key = (s.old ? 'o' : 'b') + s.name; if (!cells.has(key)) cells.set(key, { i: cells.size, name: s.name, old: s.old }); s.c = cells.get(key); }
+  const cv = document.createElement('canvas'); cv.width = CW * COLS * k; cv.height = 2 ** Math.ceil(Math.log2(Math.ceil(cells.size / COLS) * CH)) * k; const H = cv.height / k, g = cv.getContext('2d'); g.scale(k, k); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const c of cells.values()) { const x = (c.i % COLS) * CW, y = Math.floor(c.i / COLS) * CH; c.w = Math.min(CW, Math.ceil(g.measureText(c.name).width) + 44); c.x = x; c.y = y; g.fillStyle = c.old ? '#2c2d30' : '#12479c'; g.fillRect(x, y, c.w, CH); g.strokeStyle = '#eef0f2'; g.lineWidth = 3; g.strokeRect(x + 4.5, y + 4.5, c.w - 9, CH - 9); g.fillStyle = '#fff'; g.fillText(c.name, x + c.w / 2, y + CH / 2 + 2, c.w - 26); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .16, roughness: .45 });
+  const HH = .32, tiles = new Map(), posts = [];
+  for (const s of list) { const z = TOWN.LEVEL.near(s.x, s.y, 0) + (s.wall ? 2.85 : 2.62), len = s.c.w / CH * HH, ux = Math.sin(s.th), uy = Math.cos(s.th), key = Math.floor(s.x / 250) + ',' + Math.floor(s.y / 250), t = tiles.get(key) || tiles.set(key, { p: [], n: [], uv: [], ix: [] }).get(key);
+    if (!s.wall) posts.push([s.x, s.y, z - HH / 2]);
+    const u0 = s.c.x / (CW * COLS), u1 = (s.c.x + s.c.w) / (CW * COLS), v1 = 1 - s.c.y / H, v0 = 1 - (s.c.y + CH) / H;
+    for (const f of [1, -1]) { const nx = uy * f, ny = -ux * f, b = t.p.length / 3, rx = ux * f * len / 2, ry = uy * f * len / 2;      // two faces, each read from the left; (nx, ny) points out of the face
+      for (const [r, up, u, v] of [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]]) { t.p.push(s.x + rx * r + nx * .025, z + up * HH / 2, -(s.y + ry * r + ny * .025)); t.n.push(nx, 0, -ny); t.uv.push(u, v); }
+      t.ix.push(b, b + 1, b + 2, b, b + 2, b + 3); } }
+  for (const t of tiles.values()) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(t.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(t.n, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(t.uv, 2)); geo.setIndex(t.ix); geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; scene.add(m); }
+  const pg = new THREE.CylinderGeometry(.032, .032, 1, 8); pg.translate(0, .5, 0); const pm = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ color: 0x8d9194, roughness: .45, metalness: .3 }), posts.length), M = new THREE.Matrix4();
+  posts.forEach(([x, y, top], i) => { const z = TOWN.LEVEL.near(x, y, 0); pm.setMatrixAt(i, M.makeScale(1, top - z, 1).setPosition(x, z, -y)); }); pm.frustumCulled = false; scene.add(pm);
+  return list;
+})();
+
+window.TOUR = { SIGNS, NAV, DEMO, TREES, toRoad, collides, COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: post.render, post, blocked, renderer };
 addEventListener('pagehide', () => PLACE.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) PLACE.save(); }); setInterval(() => PLACE.save(), 1000);
 if (!TEST) requestAnimationFrame(frame); else { hud(1); post.render(); }

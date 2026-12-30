@@ -206,11 +206,68 @@ for name, cx, cy, R, off in SIGJ:
     n0 = len(cars); ns -= sum(1 for c in cars[:ns] if math.dist(c[:2], (cx, cy)) < 40 and any(a[3].distance(Point(c[:2])) < 4.5 and a[3].project(Point(c[:2])) < 24 for r in arms for a in r['ap']))
     cars[:] = [c for k, c in enumerate(cars) if not (math.dist(c[:2], (cx, cy)) < 40 and any(a[3].distance(Point(c[:2])) < 4.5 and a[3].project(Point(c[:2])) < 24 for r in arms for a in r['ap']))]
 print('parked: street', ns, 'lots', len(cars) - ns, 'in centre', sum(math.hypot(c[0], c[1]) < RC for c in cars))
+# ---- street name signs: at every junction where two named streets meet, one plate per arm of each street (post on the corner, or on the wall where the houses stand right at the road)
+ROADN = {e['name'] for e in E if e['name'] and e['c'] not in (5, 6)}      # a cycle track or footway that shares its road's name gets no sign of its own
+sarm = collections.defaultdict(list); npos = {}
+for i, e in enumerate(E):
+    if not e['name'] or e['c'] in (5, 6) and e['name'] in ROADN: continue
+    for n, ln_ in ((e['a'], e['ln']), (e['b'], LineString(list(e['ln'].coords)[::-1]))):
+        p, q = ln_.coords[0], ln_.interpolate(min(9, ln_.length)).coords[0]; npos[n] = p
+        sarm[n].append((e['name'], math.atan2(q[0] - p[0], q[1] - p[1]), e['c'], e['b'] if n == e['a'] else e['a'], e['L']))
+clus = []
+for n in sorted(n for n in sarm if len({a[0] for a in sarm[n]}) > 1):
+    c = next((c for c in clus if math.dist(npos[c[0]], npos[n]) < 20), None)
+    if c: c.append(n)
+    else: clus.append([n])
+road_ix = [i for i, e in enumerate(E) if e['c'] <= 4]; rt = STRtree([E[i]['ln'] for i in road_ix])
+poles_ = [(J['poles'][k], J['poles'][k + 1]) for J in sig for k in range(0, len(J['poles']), 3)]
+def onroad(x, y, m): p = Point(x, y); return any(E[road_ix[k]]['ln'].distance(p) < WID[E[road_ix[k]]['c']] / 2 + m for k in rt.query(p.buffer(8)))
+signs = []; nwall = nskip = 0
+def taken(x, y): return any(math.dist((x, y), (a[0], a[1])) < 1.6 for a in signs) or any(math.dist((x, y), q) < .9 for q in poles_)
+def hang(c, only=None):
+    global nwall, nskip
+    byname = collections.defaultdict(list)
+    for n in c:
+        for name, th, cl, other, L in sarm[n]:
+            if not (other in c and L < 22): byname[name].append((th, cl, npos[n]))
+    for name, arms in sorted(byname.items()):
+        if only and name != only: continue
+        picked = []
+        for a in sorted(arms, key=lambda a: a[1]):                  # the widest first
+            if all(adist(a[0], b[0]) > 1.2 for b in picked) and len(picked) < 2: picked.append(a)
+        half = (.16 * len(name) + .2) / 2
+        for th, cl, (jx, jy) in picked:
+            ux, uy = math.sin(th), math.cos(th); w = WID[cl] / 2
+            off = (2.7, 2.3, 1.9) if cl == 7 else (w + .65, w + 1.1, w + .4)
+            def free(x, y):
+                if onroad(x, y, .3) and cl != 7 or taken(x, y) or near(Point(x, y), .2): return False
+                return all(not near(Point(x + ux * k, y + uy * k), .08) and (cl == 7 or not onroad(x + ux * k, y + uy * k, .05)) for k in (-half, half))
+            spot = next(((x, y) for s in [2 + .5 * k for k in range(29)] for o in off for sd in (1, -1) for x, y in [(jx + ux * s + uy * o * sd, jy + uy * s - ux * o * sd)] if free(x, y)), None)
+            if spot: signs.append((spot[0], spot[1], th, name, 0)); continue
+            best = None                                              # no room for a post: flat on the nearest house wall
+            for sd in (1, -1):
+                P_ = Point(jx + ux * 7 + uy * (w + .5) * sd, jy + uy * 7 - ux * (w + .5) * sd)
+                for g in near(P_, 4):
+                    b = g.exterior; d = b.project(P_); q = b.interpolate(d); a_, b_ = b.interpolate(max(0, d - .4)), b.interpolate(min(b.length, d + .4))
+                    tx, ty = b_.x - a_.x, b_.y - a_.y; l = math.hypot(tx, ty) or 1; nx, ny = ty / l, -tx / l
+                    if g.contains(Point(q.x + nx * .2, q.y + ny * .2)): nx, ny = -nx, -ny
+                    x, y = q.x + nx * .09, q.y + ny * .09
+                    if not taken(x, y) and not onroad(x, y, -.2) and (best is None or P_.distance(q) < best[0]): best = (P_.distance(q), x, y, math.atan2(tx, ty))
+            if best: signs.append((best[1], best[2], best[3], name, 1)); nwall += 1
+            else: nskip += 1
+for c in clus: hang(c)
+meet = collections.Counter(n for e in E for n in (e['a'], e['b']))
+for name in sorted({a[0] for l in sarm.values() for a in l} - {a[3] for a in signs}):      # streets that only meet unnamed roads (or none at all): a sign where one comes in
+    ns_ = sorted((n for n in sarm if any(a[0] == name for a in sarm[n])), key=lambda n: (meet[n] < 2, meet[n] < 3))
+    for n in ns_:
+        hang([n], name)
+        if any(a[3] == name for a in signs): break
+print('name signs', len(signs), 'on walls', nwall, 'no room', nskip, 'junctions', len(clus), 'streets signed', len({a[3] for a in signs}), 'of', len({e['name'] for e in E if e['name']}))
 dm = lambda v: int(round(v * 10)); out = []
 for i, e in enumerate(E):
     f = e['ow'] | ((i, 0) in car) << 1 | ((i, 1) in car) << 2 | ((i, 0) in bike) << 3 | ((i, 1) in bike) << 4 | e['urban'] << 5 | e['rb'] << 6 | e['up'] << 7
     out += [e['c'], int(f), e['sp'], e['a'], e['b'], len(e['pts'])]; px = py = 0
     for x, y in e['pts']: out += [dm(x) - px, dm(y) - py]; px, py = dm(x), dm(y)
 NAMES = sorted({e['name'] for e in E}); NI = {n: i for i, n in enumerate(NAMES)}
-json.dump(dict(names=NAMES, en=[NI[e['name']] for e in E], sig=sig, edges=out, nn=len(nid), parked=[v for x, y, th, r in cars for v in (dm(x), dm(y), int(round(th * 100)), r)]), open('net.json', 'w'), separators=(',', ':'))
+json.dump(dict(signs=[v for x, y, th, name, wall in signs for v in (dm2(x), dm2(y), dm2(th), NI[name], wall)], names=NAMES, en=[NI[e['name']] for e in E], sig=sig, edges=out, nn=len(nid), parked=[v for x, y, th, r in cars for v in (dm(x), dm(y), int(round(th * 100)), r)]), open('net.json', 'w'), separators=(',', ':'))
 import os; print(os.path.getsize('net.json') // 1024, 'KB')
