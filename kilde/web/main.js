@@ -1739,6 +1739,28 @@ const PLACE = { key: 'rundtur-sted',
     if (o && (!link || nav && nav.type === 'reload') && this.put(o.x, o.y, o.th, Number.isFinite(o.z) ? o.z : o.up ? 99 : 0)) { orb.dist = o.dist; orb.yaw = o.yaw; orb.pitch = o.pitch; hideIntro(); this.demo = o.demo; this.nav = o.nav; return WEATHER[o.w] ? o.w : 'sol'; }
     if (link) this.put(g('x'), g('y'), g('r') !== null ? g('r') * Math.PI / 180 : st.th, g('z') || (TOWN.LEVEL.deck(g('x'), g('y'), TOWN.LEVEL.near(g('x'), g('y'), 99)) ? 99 : 0)); return 'sol'; } };
 setWeather(PLACE.start()); step(0); st.camTh = st.th; step(0); if (Array.isArray(PLACE.nav)) NAV.go({ x: +PLACE.nav[0], y: +PLACE.nav[1], label: String(PLACE.nav[2]) }); if (PLACE.demo) DEMO.set(true, false);
-window.TOUR = { NAV, DEMO, TREES, toRoad, collides, COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: post.render, post, blocked, renderer };
+// ---------------------------------------------------------------- street name signs (places from kilde/prep_net.py). Blue enamel as seen on Enighedsvej, dark plates in the old town as on Vestergade (Street View, autumn 2025); where each one hangs is guessed
+const SIGNS = (() => {
+  const a = D.net.signs, list = []; for (let i = 0; i < a.length; i += 5) { const x = a[i], y = a[i + 1]; list.push({ x, y, th: a[i + 2], name: D.net.names[a[i + 3]], wall: a[i + 4], old: Math.hypot(x, y) < 260 }); }
+  const k = renderer.capabilities.maxTextureSize >= 4096 ? 1 : .5, CW = 512, CH = 64, COLS = 8, cells = new Map(), font = '600 40px "Helvetica Neue",Helvetica,Arial,sans-serif';
+  for (const s of list) { const key = (s.old ? 'o' : 'b') + s.name; if (!cells.has(key)) cells.set(key, { i: cells.size, name: s.name, old: s.old }); s.c = cells.get(key); }
+  const cv = document.createElement('canvas'); cv.width = CW * COLS * k; cv.height = 2 ** Math.ceil(Math.log2(Math.ceil(cells.size / COLS) * CH)) * k; const H = cv.height / k, g = cv.getContext('2d'); g.scale(k, k); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const c of cells.values()) { const x = (c.i % COLS) * CW, y = Math.floor(c.i / COLS) * CH; c.w = Math.min(CW, Math.ceil(g.measureText(c.name).width) + 44); c.x = x; c.y = y; g.fillStyle = c.old ? '#2c2d30' : '#12479c'; g.fillRect(x, y, c.w, CH); g.strokeStyle = '#eef0f2'; g.lineWidth = 3; g.strokeRect(x + 4.5, y + 4.5, c.w - 9, CH - 9); g.fillStyle = '#fff'; g.fillText(c.name, x + c.w / 2, y + CH / 2 + 2, c.w - 26); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .16, roughness: .45 });
+  const HH = .32, tiles = new Map(), posts = [];
+  for (const s of list) { const z = TOWN.LEVEL.near(s.x, s.y, 0) + (s.wall ? 2.85 : 2.62), len = s.c.w / CH * HH, ux = Math.sin(s.th), uy = Math.cos(s.th), key = Math.floor(s.x / 250) + ',' + Math.floor(s.y / 250), t = tiles.get(key) || tiles.set(key, { p: [], n: [], uv: [], ix: [] }).get(key);
+    if (!s.wall) posts.push([s.x, s.y, z - HH / 2]);
+    const u0 = s.c.x / (CW * COLS), u1 = (s.c.x + s.c.w) / (CW * COLS), v1 = 1 - s.c.y / H, v0 = 1 - (s.c.y + CH) / H;
+    for (const f of [1, -1]) { const nx = uy * f, ny = -ux * f, b = t.p.length / 3, rx = ux * f * len / 2, ry = uy * f * len / 2;      // two faces, each read from the left; (nx, ny) points out of the face
+      for (const [r, up, u, v] of [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]]) { t.p.push(s.x + rx * r + nx * .025, z + up * HH / 2, -(s.y + ry * r + ny * .025)); t.n.push(nx, 0, -ny); t.uv.push(u, v); }
+      t.ix.push(b, b + 1, b + 2, b, b + 2, b + 3); } }
+  for (const t of tiles.values()) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(t.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(t.n, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(t.uv, 2)); geo.setIndex(t.ix); geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; scene.add(m); }
+  const pg = new THREE.CylinderGeometry(.032, .032, 1, 8); pg.translate(0, .5, 0); const pm = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ color: 0x8d9194, roughness: .45, metalness: .3 }), posts.length), M = new THREE.Matrix4();
+  posts.forEach(([x, y, top], i) => { const z = TOWN.LEVEL.near(x, y, 0); pm.setMatrixAt(i, M.makeScale(1, top - z, 1).setPosition(x, z, -y)); }); pm.frustumCulled = false; scene.add(pm);
+  return list;
+})();
+
+window.TOUR = { SIGNS, NAV, DEMO, TREES, toRoad, collides, COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: post.render, post, blocked, renderer };
 addEventListener('pagehide', () => PLACE.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) PLACE.save(); }); setInterval(() => PLACE.save(), 1000);
 if (!TEST) requestAnimationFrame(frame); else { hud(1); post.render(); }
