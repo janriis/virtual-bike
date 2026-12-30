@@ -80,42 +80,20 @@ def shed(i, wall=PLG, roof=FELT, e=2.3):
 ROADS = {i: LineString([geo.xy(p) for p in next(e for e in _el if e['id'] == i and e['type'] == 'way')['geometry']]) for i in (30081905, 30082204, 30082045, 25507605)}
 import sys, tunoevej
 tunoevej.build(sys.modules[__name__])
-# Jyllandsvej
-villa(614430834, REDB, BLK, 'gable', r=2.6)
-villa(614429894, BRB, BLK, 'hip', r=1.7, frame=DARK)                                            # nr. 12: brown-yellow brick, wide eaves
+import sydkvarter
+sydkvarter.build(sys.modules[__name__])
+# the houses behind, seen only between the others
 villa(614429224, PLW, DGR, 'gable', e=2.7, r=4.4, gav=DWOOD, frame=DARK)                        # nr. 10: tall dark gable
-villa(614431528, REDB, BLK, 'gable', r=1.8)
-villa(614431460, REDB, DGR, 'gable', r=2.0)
-villa(614428587, YEL, BRN, 'gable', r=2.0, gav=DWOOD)
-villa(614428949, BRB, BLK, 'hip', r=1.7, frame=DARK)
 villa(614429070, REDB, BLK, 'gable', r=1.9)                                                     # red brick with white trim
-villa(614430555, DWOOD, BLK, 'gable', r=2.8, gav=DWOOD)
 villa(614429726, MIXB, BLK, 'hip', r=1.8, frame=DARK)
-villa(614430915, YEL, BRN, 'gable', r=1.7)
-villa(614429991, YEL, BLK, 'hip', r=1.8, frame=DARK)
-villa(614428486, YEL, BLK, 'hip', r=1.7, frame=DARK)
 villa(614429291, REDB, DGR, 'gable', r=1.8)
 villa(614431226, YEL, BLK, 'gable', r=1.7, gav=DWOOD, frame=DARK)                               # nr. 12's neighbour: black gable boards
-# Danmarksvej
-villa(614428427, PLW, DGR, 'gable', r=2.2, frame=DARK)                                          # white render, gable to the street
-villa(614430978, YEL, BLK, 'gable', r=2.0)
-villa(614429827, YEL, BLK, 'gable', r=1.8)                                                      # long yellow house
-villa(614427811, PLG, RED, 'gable', e=2.8, r=3.6)                                               # pale house with red tiles at Gedservej
-villa(614429171, REDB, RED, 'gable', r=2.6)
-villa(614431033, PLW, GRY, 'gable', e=2.9, r=3.4)                                               # white, one and a half storeys
-villa(614431509, YEL, BRN, 'gable', r=1.9)
-villa(614430304, PLW, GRY, 'gable', r=1.8)
-villa(614429056, REDB, DGR, 'gable', r=2.2)
-villa(614427717, REDB, DGR, 'gable', r=2.6)
 villa(614428995, PLW, DGR, 'gable', r=1.4)
-villa(614430853, PLW, BLK, 'gable', r=2.2)
-villa(614428847, PLY, RED, 'gable', r=2.2)                                                      # yellow render at Finlandsvej
-villa(614431540, PLW, GRY, 'gable', r=2.0)
 villa(614427114, REDB, RED, 'gable', e=2.9, r=3.8, chim=True)                                   # red brick, steep red roof
 
-# the long single-storey rows between Jyllandsvej and Danmarksvej: red brick, red tiles, solar panels
+# the long single-storey rows north-east of Jyllandsvej: red brick, red tiles, solar panels
 B_ = {e['id']: e for e in _el if e.get('tags', {}).get('building') and e['type'] == 'way'}
-for i in (319753898, 319753899, 1507402285, 1507402288, 1507402289, 9164150):
+for i in (1507402288, 1507402289, 9164150):
     if i in B_ and osm(i).area > 300: villa(i, REDB, RED, 'gable', e=2.6, r=2.1, solar=True, sp=3.0)
 
 # everything else along the three streets (G): out of sight behind hedges, so the common look of the quarter
@@ -126,35 +104,6 @@ for i, e in sorted(B_.items()):
     if not 60 <= p.area <= 340 or min(p.distance(l) for l in ROADS.values()) > 28: continue
     villa(i, *LOOKS[i % len(LOOKS)])
 
-# ------------------------------------------------------------------ hedges, low walls, trees
-def greens():
-    h = Villa('Hække, Jyllandsvej-kvarteret'); houses = unary_union([p for x in HOUSES[:-1] for p in x.solid]).buffer(1.0)
-    others = [LineString([geo.xy(p) for p in e['geometry']]) for e in _el if e['type'] == 'way' and e.get('tags', {}).get('highway') and len(e.get('geometry', [])) > 1]
-    cross = unary_union([l.buffer(4.6, cap_style=2) for l in others if l.intersects(box(900, -1700, 1420, -900))])
-    GRN, BEECH, WALL = (.045, .085, .025), (.07, .075, .025), (.33, .31, .28)
-    south = lambda i: LineString(list(ROADS[i].coords)[::-1])
-    L_ = {'J': ROADS[30081905], 'Ds': ROADS[30082045], 'Dn': south(25507605)}
-    # (street, from, to along it, side +1 = left of travel, height, colour)
-    H = [('J', 4, 35, 1, 1.8, GRN), ('J', 4, 35, -1, 1.7, GRN), ('J', 38, 70, 1, 1.1, BEECH), ('J', 38, 70, -1, 1.2, GRN), ('J', 72, 104, -1, .9, WHITE),
-         ('J', 106, 140, 1, 1.6, GRN), ('J', 106, 140, -1, 1.4, GRN), ('J', 140, 178, 1, 1.8, GRN), ('J', 140, 178, -1, 1.7, GRN), ('J', 180, 452, 1, .85, BEECH),
-         ('J', 182, 280, -1, 1.2, GRN), ('J', 282, 318, -1, 1.8, GRN), ('J', 320, 450, -1, .75, GRN),
-         ('Ds', 30, 100, 1, 1.2, GRN), ('Ds', 30, 100, -1, .9, GRN), ('Ds', 102, 262, -1, .7, GRN),
-         ('Dn', 108, 275, 1, 1.5, GRN), ('Dn', 108, 275, -1, 1.5, GRN)]
-    n = 0
-    for st, s0, s1, side, z, col in H:
-        ln = L_[st]; s1 = min(s1, ln.length - 2)
-        def at(s):
-            a, b = ln.interpolate(max(0, s - 1)), ln.interpolate(min(ln.length, s + 1)); p = ln.interpolate(s); d = math.hypot(b.x - a.x, b.y - a.y)
-            return (p.x - (b.y - a.y) / d * 5.7 * side, p.y + (b.x - a.x) / d * 5.7 * side)
-        s = s0
-        while s < s1 - 1.5:
-            t = min(s1, s + 5.0); n += 1
-            if n % 5 == 0: s = s + 3.4; continue          # a driveway
-            a, b = at(s), at(t); seg = LineString([a, b])
-            if not seg.intersects(houses) and not seg.intersects(cross):
-                if col in (WHITE, WALL): bar(h, a, b, .25, z, col)
-                else: haek(h, a, b, .7, z, n, col, 6)
-            s = t
-    h.trees = [(1296, -1027, 1.35), (1289, -1036, 1.25), (1297, -1046, 1.1)]     # the chestnuts on the green
-    h.slut()
-greens()
+# the chestnuts and young trees on the green (hedges and walls are with each plot)
+HOUSES[-1].trees = list(getattr(HOUSES[-1], 'trees', None) or []) + [(1296, -1027, 1.35), (1289, -1036, 1.25), (1297, -1046, 1.1),
+    (1289, -1052, .75), (1293, -1062, .7), (1320, -1047, .8), (1317, -1066, .9), (1323, -1060, .7)]

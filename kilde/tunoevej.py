@@ -18,9 +18,8 @@ WALL, LWALL, WWALL = (.17, .155, .14), (.27, .25, .22), (.50, .47, .40)
 # ground colours (0-255)
 PAVER, SLAB, GRAVEL, ASPH, SOIL, LGRAV = (124, 115, 106), (122, 121, 114), (136, 127, 112), (92, 92, 94), (98, 82, 62), (158, 153, 142)
 
-def build(v):
-    L = v.ROADS[30082204]; T_ = []
-
+def plotter(v, L, street, T_):
+    """a plot class in the frame of one road; also used by sydkvarter.py"""
     class Plot:
         def __init__(P, i, nr):
             v.SKIP.add(i); p = v.osm(i)
@@ -28,7 +27,7 @@ def build(v):
             c = p.centroid; q = L.interpolate(L.project(c)); n = (c.x - q.x, c.y - q.y); m = math.hypot(*n)
             P.away = (n[0] / m, n[1] / m); P.t = (P.away[1], -P.away[0])          # t = the viewer's right
             u0 = min(x * P.t[0] + y * P.t[1] for x, y in p.exterior.coords); s = u0 - (q.x * P.t[0] + q.y * P.t[1])
-            P.o = (q.x + P.t[0] * s, q.y + P.t[1] * s); P.poly = p; P.h = v.Villa(f'Tunøvej {nr}'); P.seed = nr * 101; T_.append(P)
+            P.o = (q.x + P.t[0] * s, q.y + P.t[1] * s); P.poly = p; P.h = v.Villa(f'{street} {nr}'); P.seed = nr * 101; T_.append(P)
 
         def xy(P, u, d): return (P.o[0] + P.t[0] * u + P.away[0] * d, P.o[1] + P.t[1] * u + P.away[1] * d)
         def ud(P, p): x, y = p[0] - P.o[0], p[1] - P.o[1]; return (x * P.t[0] + y * P.t[1], x * P.away[0] + y * P.away[1])
@@ -148,6 +147,11 @@ def build(v):
                     P.h.quad([(*P.xy(a, b), .035) for a, b in ((u + .03, d + .03), (u + w - .03, d + .03), (u + w - .03, min(d1, d + .6) - .03), (u + .03, min(d1, d + .6) - .03))], (.21 * g, .205 * g, .19 * g))
                     u += .62
                 d += .6
+
+    return Plot
+
+def build(v):
+    T_ = []; Plot = plotter(v, v.ROADS[30082204], 'Tunøvej', T_)
 
     # ====================== odd numbers ======================
     # nr. 1: hipped black tiles, brown garage with flat roof on the right, conifer in a gravel bed, hedge on the left
