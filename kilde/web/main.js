@@ -469,8 +469,8 @@ const TOWN = (() => {
   for (const [x, y, r, dir, z, txt] of T.label) { const c = document.createElement('canvas'); c.width = 1024; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#1f6b63'; g.font = '700 150px "Helvetica Neue",Helvetica,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 512, 104, 1000); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; const span = 13 / r, th = Math.PI - dir * Math.PI / 180 - span / 2, o = new THREE.Mesh(new THREE.CylinderGeometry(r + .12, r + .12, 2.6, 24, 1, true, th, span), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .7 })); o.position.set(x, z, -y); scene.add(o); }
 
   // ---- roads, paths, railway: flat ribbons drawn in layers on top of the ground
-  const WID = [9, 7.5, 6, 3.4, 3, 2.6, 1.8, 6, 3.2, 13, 2.6, 6.8, 3.2, 6.6], RCOL = [[0.05, 0.05, 0.055], [0.055, 0.055, 0.06], [0.062, 0.062, 0.067], [0.08, 0.08, 0.084], [0.21, 0.185, 0.15], [0.085, 0.07, 0.066], [0.20, 0.19, 0.17], [0.22, 0.21, 0.19], [0.15, 0.14, 0.13], [0.22, 0.21, 0.19], [0.20, 0.19, 0.17], [0.175, 0.162, 0.148], [0.175, 0.162, 0.148], [0.15, 0.139, 0.127]];
-  const RKIND = [1, 1, 0, 0, 3, 0, 3, 2, 5, 2, 2, 2.4, 2.4, 2.3], ORDER = [-1, 13, 12, 11, 10, 6, 4, 3, 5, 9, 7, 2, 1, 0, 8], roads = [], segGrid = new Map(), SG = 200;
+  const WID = [9, 7.5, 6, 3.4, 3, 2.6, 1.8, 6, 3.2, 13, 2.6, 6.8, 3.2, 6.6, 6.6, 2.4], RCOL = [[0.05, 0.05, 0.055], [0.055, 0.055, 0.06], [0.062, 0.062, 0.067], [0.08, 0.08, 0.084], [0.21, 0.185, 0.15], [0.085, 0.07, 0.066], [0.20, 0.19, 0.17], [0.22, 0.21, 0.19], [0.15, 0.14, 0.13], [0.22, 0.21, 0.19], [0.20, 0.19, 0.17], [0.175, 0.162, 0.148], [0.175, 0.162, 0.148], [0.15, 0.139, 0.127], [0.05, 0.05, 0.055], [0.075, 0.075, 0.08]];
+  const RKIND = [1, 1, 0, 0, 3, 0, 3, 2, 5, 2, 2, 2.4, 2.4, 2.3, 1, 0], ORDER = [-1, 15, 14, 13, 12, 11, 10, 6, 4, 3, 5, 9, 7, 2, 1, 0, 8], roads = [], segGrid = new Map(), SG = 200;
   { let i = 0; const a = T.roads; while (i < a.length) { const c0 = a[i++], cls = c0 % 20, up = c0 >= 20, name = T.names[a[i++]]; let pts; [pts, i] = dec(a, i); roads.push({ cls, name, pts, up }); } }
   { const pos = [], col = [], rd = [], idx = [];
     const ribbon = (pts, w, c, kind, wk = w / 2) => { const n = pts.length, b = pos.length / 3; let len = 0;
@@ -1119,7 +1119,7 @@ const TRAFFIC = (() => {
   const GC = 150, cells = new Map(), ck = (x, y) => Math.floor(x / GC) * 4096 + Math.floor(y / GC);
   E.forEach((e, i) => { const p = at(e, e.L / 2), k = ck(p[0], p[1]); (cells.get(k) || cells.set(k, []).get(k)).push(i); e.mx = p[0]; e.my = p[1]; });
   function at(e, s) { s = Math.max(0, Math.min(e.L, s)); let i = 1; while (i < e.cum.length - 1 && e.cum[i] < s) i++; const a = e.pts[i - 1], b = e.pts[i], f = (s - e.cum[i - 1]) / ((e.cum[i] - e.cum[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
-  const offset = (kind, e, g) => kind === 'car' ? (e.ow ? 0 : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [3.9, 3.2, 1.55, 0, 0, 0.6, 0, 0][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
+  const offset = (kind, e, g) => kind === 'car' ? (e.ow ? (e.c === 0 && e.name === 'Brovejen' ? 1.55 : 0) : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [e.ow && e.name === 'Brovejen' ? 2.7 : 3.9, 3.2, 1.55, 0, 0, 0.6, 0, 0][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
 
   // ---- traffic lights: two phases per junction (0 = main road, 1 = side road), Danish order: red, red + yellow, green, yellow. D.net.sig comes from kilde/prep_net.py
   const SIG = D.net.sig, GREEN = [18, 12], YEL = 4, ALLRED = 3, CYC = GREEN[0] + GREEN[1] + 2 * (YEL + ALLRED), lights = new Map(); let sigT = Math.random() * CYC;

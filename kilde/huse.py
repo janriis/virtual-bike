@@ -208,7 +208,7 @@ def kvickly(foot):
     h.lid(arc, 10.3, DARK, True); f.box(12, 17, 2.75, 3.4, MUL, bul + .35, 1.5)
     f.label(14.5, 8.55, 6.6, 1.6, bul + .5, 'Kvickly', '#f4f4f2'); f.label(14.5, 3.08, 2.0, .55, bul + .4, '7-20', '#f4f4f2')
     f.box(19.5, 23.6, 0, 9.8, BR, .35); f.label(21.55, 8.7, 3.5, .95, .42, 'Kvickly', '#f4f4f2')
-    F[0].label(5.2, 5.7, 4.4, 1.05, .1, 'Kvickly', '#f4f4f2')              # towards Brovejen, next to the bridge
+    F[1].label(66.6, 6.0, 3.9, 1.05, .12, 'Kvickly', '#f4f4f2')             # towards Brovejen, at the far end (the wall itself gets its brick in brovejen.py)
     for k in (0, 1, 2, 3, 4, 5):                               # railing round the roof car park
         g = F[k]; g.box(0, g.L, H + 1, H + 1.05, (.4, .42, .44), -.1, -.14); m = max(1, round(g.L / 2.5)); [g.box(j * g.L / m - (.04 if j else 0), j * g.L / m + (.04 if j < m else 0), H, H + 1, (.4, .42, .44), -.1, -.14) for j in range(m + 1)]
     # on the roof: closed grey plant rooms behind the panels, stair houses, painted bays; a low brick parapet towards Oesterbrogade with an opening
