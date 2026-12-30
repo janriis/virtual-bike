@@ -435,7 +435,7 @@ def folketidende(foot):
     for s in (6.4, 7.2): post(P(s, 1.0), .14, 0, .6, (.33, .33, .32))
     h.foot = Polygon([N, P(8.6, 0)] + [P(*q_) for q_ in dr[1:]] + [P(18.6, 2.1), P(18.6, 0), S, W1, W2, T, V, X, A]); h.door = P(12.5, 3.2)
     h.pois = [('Folketidende', 'kontor', 'newspaper'), ('Radio Sydhavsøerne', 'kontor', 'radio')]; return h
-CLAIMED = {('Lolland-Falsters Folketidende A/S', 405, -162), ('Dhaba Indian Kitchen Nykøbing', 62.8, 26.8), ('Restaurant Asia', 338, -102), ('H&M', 352, -102), ('Hua Xin', 222.6, -235.8), ('Kb-smørrebrød', 224.3, -235.3)}         # address point lies in the block next door: the name belongs to a house modelled here
+CLAIMED = {('Lolland-Falsters Folketidende A/S', 405, -162), ('Dhaba Indian Kitchen Nykøbing', 62.8, 26.8), ('Restaurant Asia', 338, -102), ('H&M', 352, -102), ('Hua Xin', 222.6, -235.8), ('Kb-smørrebrød', 224.3, -235.3), ('Pomle Nakke på Slotsbryggen', -172, 462)}         # address point lies in the block next door: the name belongs to a house modelled here
 _st = lambda s, o: (425.1 - .4742 * s - .8804 * o, -123.4 - .8804 * s + .4742 * o)
 FOLKE_SQ = [(Polygon([(433.6, -128), (425.1, -123.4), (421.5, -118.5), (426, -110.5), (436.5, -109), (446, -121), (451, -130), (456.5, -139), (460, -150), (450, -166), (443, -171), (434, -166), (442.7, -151.9), (425.7, -142.8)]), (88, 86, 84)),   # paved yard, soil in the beds, cobbles by the porch
             (Polygon([_st(.4, 0), _st(5.6, 0), _st(5.6, 2.3), _st(.4, 2.3)]), (72, 58, 46)), (Polygon([_st(19, 0), _st(27, 0), _st(27, 2.2), _st(19, 2.2)]), (72, 58, 46)), (Polygon([_st(5.8, 0), _st(19, 0), _st(19, 2.9), _st(5.8, 2.9)]), (118, 113, 106))]
