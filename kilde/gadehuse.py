@@ -1104,9 +1104,13 @@ def slotsgade():
         t = i / 4; p = (a[0] + (bA[0] - a[0]) * (t * .96 + .02) - f.t[0] * -.2, a[1] + (bA[1] - a[1]) * (t * .96 + .02) - f.t[1] * -.2); sq = lambda k: [(p[0] - k, p[1] - k), (p[0] + k, p[1] - k), (p[0] + k, p[1] + k), (p[0] - k, p[1] + k)]
         c.block(sq(.2), 0, .7, tb); c.block(sq(.17), .7, z0, yl)
         ivy(c, p, .5, .5, 2.9, 90, i)
+    e_ = _aty(N_, y0); g_ = c.face((e_[0] - n[0] * D, e_[1] - n[1] * D), bB); n_ = round(g_.L / .95); g_.rect(0, g_.L, 0, e, yl, .12); [g_.window((i + .5) * g_.L / n_, 4.75, 5.7, .62, 2, 1, (.05, .05, .05), .13) for i in range(1, n_, 3)]      # timber on the garden side too, as seen from Rosenvaenget
+    timbered(g_, 0, g_.L, [(0, .5), (1.45, .16), (3.1, .2), (3.42, .2), (4.6, .15), (5.75, .25)], [i * (g_.L - .2) / n_ + .1 for i in range(n_ + 1)], [], o=.15); timbered(h, 0, h.L, [(z0, .25), (3.42, .2), (4.6, .15), (5.75, .25)], [.1, h.L / 3, h.L * 2 / 3, h.L - .1], [])
     c.clear = Polygon([a, b, bB, bA]).buffer(.1); add(c, ('Galleri Finnermann', 'butik', 'kultur', (-73, 207)))
     # the small orange wing on the north side of the warehouse
     a, b = (-62.2, 229.2), (-70.7, 227.6); oz = (.56, .22, .07); c = house('Slotsgade 30, sidefløj', [a, b], [P()], D=5.6, e=3.1, r=2.9, wall=oz, roof=tl); f = c.face(a, b); L = f.L; timbered(f, 0, L, [(0, .3), (1.5, .15), (2.9, .2)], [i * (L - .2) / 8 + .1 for i in range(9)], [(.3, 2.9)])
+    g_ = c.face((a[0] - f.n[0] * 5.6, a[1] - f.n[1] * 5.6), a); timbered(g_, 0, 5.6, [(0, .3), (1.5, .15), (2.9, .2)], [i * 5.4 / 4 + .1 for i in range(5)], [(.3, 2.9)]); g_.rect(2.7, 2.9, 3.1, 5.9, (.028, .025, .023), .07); g_.rect(1.5, 4.1, 4.3, 4.45, (.028, .025, .023), .07)
+    for x_ in (0, 5.6): g_.poly([(x_, 3.0), (x_ + (.3 if x_ < 1 else -.3), 3.0), (2.8, 5.75), (2.8, 6.0)] if x_ < 1 else [(x_ - .3, 3.0), (x_, 3.0), (2.8, 6.0), (2.8, 5.75)], (.028, .025, .023), .075)
     for x in (.22, .75): f.window(x * L, 1.1, 2.6, 1.0, 1, 1, (.05, .05, .05), .08, .1)
     x = .5 * L; f.rect(x - .5, x + .5, .1, 2.6, (.12, .125, .11), .1); add(c)
     return H
@@ -3221,6 +3225,8 @@ import nobel                                             # Nobelstraede, in its 
 HOUSES += nobel.HOUSES; CLEAR += nobel.CLEAR; LAWNS += nobel.LAWNS; ASFALT += nobel.ASFALT
 import raadhusgaarden                                    # Raadhusgaarden, the car park with the music school and the job centre, in its own file
 HOUSES += raadhusgaarden.HOUSES; CLEAR += raadhusgaarden.CLEAR; LAWNS += raadhusgaarden.LAWNS; ASFALT += raadhusgaarden.ASFALT
+import rosen                                             # Rosenvaenget from Slotsgade to no. 20, in its own file
+HOUSES += rosen.HOUSES; CLEAR += rosen.CLEAR; LAWNS += rosen.LAWNS; PAVED += rosen.PAVED; ASFALT += rosen.ASFALT
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
