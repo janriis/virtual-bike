@@ -21,7 +21,8 @@ Siden fylder ca. 28 MB og kræver en computer med tastatur og en nyere browser. 
 | M | stort eller lille kort |
 | K | vis eller skjul koordinater |
 | P | demo: cyklen kører selv; P igen, Esc eller en styretast stopper |
-| G | rute: kør til en adresse |
+| G | rute: kør til en adresse eller et sted |
+| B | budservice: spil, hvor du henter og bringer varer |
 | + og − | hurtigere eller langsommere, når cyklen kører selv |
 | mellemrum | fodgængerne går til side |
 
@@ -31,11 +32,19 @@ Sproget kan skiftes mellem dansk og engelsk øverst på siden.
 
 Tryk **▶ Demo** øverst (eller P), så kører cyklen selv fra det ene tilfældige sted i byen til det næste, uden ophør, til du trykker **■ Stop demo**. Den følger vejnettet, holder for rødt og viger for trafikken. Vejr, kamera og kort kan skiftes undervejs. Farten kan sættes til 1×, 1,5×, 2× eller 3×, også når cyklen kører en rute; resten af trafikken kører videre i normalt tempo. Koden er `DEMO` i `kilde/web/main.js`.
 
-## Rute til en adresse
+## Rute til en adresse eller et sted
 
 Tryk **⚑ Rute** øverst (eller G), og skriv, hvor du vil hen, fx `Jernbanegade 4` til `Tunøvej 5`. Står »Fra« tomt, begynder turen der, hvor cyklen er; ellers flyttes cyklen til fra-adressen. Vælg **Jeg kører selv** og følg den blå linje og svingene i feltet til venstre, eller **Lad cyklen køre**. Kører du forkert, findes en ny vej. Tager du styret undervejs, fortsætter ruten, til du er fremme eller lukker den.
 
-Ruten bruger veje, cykelstier, gågader og adgangsveje, men ikke gangstier. Koden er `NAV` i `kilde/web/main.js`. Husnumrene ligger i `kilde/adresser_osm.json` (OpenStreetMap, 30. december 2026) og gøres klar af `kilde/prep_adr.py`.
+Ruten bruger veje, cykelstier, gågader og adgangsveje, men ikke gangstier. Både »Fra« og »Til« kan også være et sted: skriv et navn (`Netto`, `Klosterkirken`) eller en slags (`hospitalet`, `stationen`, `apotek`, `butikker`), eller vælg på listen. Stederne samles af `kilde/prep_sted.py` fra turens egne butikker og `kilde/steder_osm.json` (OpenStreetMap, 30. december 2026).
+
+Koden er `NAV` i `kilde/web/main.js`. Anden kode kan bruge `NAV.PLACES`, `NAV.place(id)` og `NAV.go(til, fra, kørSelv)`. Husnumrene ligger i `kilde/adresser_osm.json` (OpenStreetMap, 30. december 2026) og gøres klar af `kilde/prep_adr.py`.
+
+## Budservice
+
+Tryk **📦 Budservice** øverst (eller B), og vælg en vagt på 10 minutter eller frit spil. Byens butikker, firmaer og private sender ordrer. Du vælger selv, hvilke du tager; resten kan du afvise eller lade ligge. Stop ved afhentningsstedet, læg varen i ladet (fire pladser, breve fylder ikke noget), og stop ved adressen for at aflevere. Hurtig levering giver flere drikkepenge. Tasterne 5–7 tager en ordre fra listen.
+
+Ordrer og private kunder er opdigtede. Koden er `kilde/web/bud.js`; stederne er de samme som i ruten (`NAV.PLACES`).
 
 ## Link til et bestemt sted
 
