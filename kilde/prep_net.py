@@ -2,7 +2,7 @@
 import json, math, random, collections
 import numpy as np
 from geo import *
-import huse, hospital, cykel
+import huse, hospital, cykel, underfoering
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
@@ -45,11 +45,11 @@ for e in ways:
         if use[nd[k]] > 1 or k == len(nd) - 1:
             pts = P[st:k + 1]; ln = LineString(pts)
             if ln.length > 0.6 and all(RECT.contains(Point(p)) for p in pts):
-                m = ln.interpolate(0.5, normalized=True); urban = len(near(m, 38)) >= 2
+                m = ln.interpolate(0.5, normalized=True); urban = len(near(m, 38)) >= 2 and not (c <= 2 and e['id'] != underfoering.SOVEJ and ln.intersection(underfoering.CUT).length > 5)      # people on foot take the paths through the underpass, not the lanes
                 left = [g for g in getattr(ln.difference(CLOSED), 'geoms', [ln.difference(CLOSED)]) if g.length > 2] if ln.intersects(CLOSED) else [ln]      # a road closed for building works ends blind on both sides
                 for j, g in enumerate(left):
                     end = lambda q, n, m: N(n) if math.dist(q, pts[m]) < .01 else N((e['id'], k, j, m))
-                    E.append(dict(name=t.get('name', ''), up=e['id'] in UPID, c=c, ow=ow, sp=sp, a=end(g.coords[0], nd[st], 0), b=end(g.coords[-1], nd[k], -1), ln=g, pts=list(g.simplify(0.15).coords), urban=urban, rb=rb, L=g.length))
+                    E.append(dict(sunk=e['id'] in underfoering.LANES and g.intersection(underfoering.CUT).length > 5, name=t.get('name', ''), up=e['id'] in UPID or e['id'] in underfoering.UPEDGE, c=c, ow=ow, sp=sp, a=end(g.coords[0], nd[st], 0), b=end(g.coords[-1], nd[k], -1), ln=g, pts=list(g.simplify(0.15).coords), urban=urban, rb=rb, L=g.length))
             st = k
 def scc(ok):                                  # directed edges that can go on for ever without a U-turn or a dead end
     D = [(i, d) for i, e in enumerate(E) if ok(e) for d in ((0,) if e['ow'] else (0, 1))]
@@ -62,7 +62,7 @@ def scc(ok):                                  # directed edges that can go on fo
     n, lab = connected_components(coo_matrix((np.ones(len(r)), (r, c)), shape=(len(D), len(D))), directed=True, connection='strong')
     big = collections.Counter(lab).most_common(1)[0][0]
     return {v for v, l in zip(D, lab) if l == big}
-car = scc(lambda e: e['c'] <= 2); bike = scc(lambda e: e['c'] in (0, 1, 2, 5))
+car = scc(lambda e: e['c'] <= 2); bike = scc(lambda e: e['c'] in (0, 1, 2, 5) and not e['sunk'])      # cyclists have their own paths through the underpass
 km = lambda s: round(sum(E[i]['L'] for i in {i for i, _ in s}) / 1000, 1)
 print('edges', len(E), 'nodes', len(nid), '| car km', km(car), '| bike km', km(bike))
 # ---- parked cars
@@ -71,7 +71,7 @@ drv = [e for e in E if e['c'] <= 3]; dt = STRtree([e['ln'] for e in drv]); LANE 
 def put(x, y, th, own=None, clear=0.9):
     g = translate(rotate(CB, -math.degrees(th), origin=(0, 0)), x, y); k = (int(x // 8), int(y // 8))
     if not RECT.contains(g) or near(g, 0.35): return False
-    if huse.NOSTOP.contains(Point(x, y)) or cykel.NOSTOP.contains(Point(x, y)): random.randrange(1 << 16); return False
+    if huse.NOSTOP.contains(Point(x, y)) or cykel.NOSTOP.contains(Point(x, y)) or underfoering.CUT.contains(Point(x, y)): random.randrange(1 << 16); return False
     for i in range(-1, 2):
         for j in range(-1, 2):
             if any(g.distance(q) < 0.45 for q in cell[(k[0] + i, k[1] + j)]): return False
