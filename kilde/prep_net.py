@@ -45,7 +45,7 @@ for e in ways:
             pts = P[st:k + 1]; ln = LineString(pts)
             if ln.length > 0.6 and all(RECT.contains(Point(p)) for p in pts):
                 m = ln.interpolate(0.5, normalized=True); urban = len(near(m, 38)) >= 2
-                E.append(dict(up=e['id'] in UPID, c=c, ow=ow, sp=sp, a=N(nd[st]), b=N(nd[k]), ln=ln, pts=list(ln.simplify(0.15).coords), urban=urban, rb=rb, L=ln.length))
+                E.append(dict(name=t.get('name', ''), up=e['id'] in UPID, c=c, ow=ow, sp=sp, a=N(nd[st]), b=N(nd[k]), ln=ln, pts=list(ln.simplify(0.15).coords), urban=urban, rb=rb, L=ln.length))
             st = k
 def scc(ok):                                  # directed edges that can go on for ever without a U-turn or a dead end
     D = [(i, d) for i, e in enumerate(E) if ok(e) for d in ((0,) if e['ow'] else (0, 1))]
@@ -210,5 +210,6 @@ for i, e in enumerate(E):
     f = e['ow'] | ((i, 0) in car) << 1 | ((i, 1) in car) << 2 | ((i, 0) in bike) << 3 | ((i, 1) in bike) << 4 | e['urban'] << 5 | e['rb'] << 6 | e['up'] << 7
     out += [e['c'], int(f), e['sp'], e['a'], e['b'], len(e['pts'])]; px = py = 0
     for x, y in e['pts']: out += [dm(x) - px, dm(y) - py]; px, py = dm(x), dm(y)
-json.dump(dict(sig=sig, edges=out, nn=len(nid), parked=[v for x, y, th, r in cars for v in (dm(x), dm(y), int(round(th * 100)), r)]), open('net.json', 'w'), separators=(',', ':'))
+NAMES = sorted({e['name'] for e in E}); NI = {n: i for i, n in enumerate(NAMES)}
+json.dump(dict(names=NAMES, en=[NI[e['name']] for e in E], sig=sig, edges=out, nn=len(nid), parked=[v for x, y, th, r in cars for v in (dm(x), dm(y), int(round(th * 100)), r)]), open('net.json', 'w'), separators=(',', ':'))
 import os; print(os.path.getsize('net.json') // 1024, 'KB')

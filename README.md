@@ -21,6 +21,7 @@ Siden fylder ca. 28 MB og kræver en computer med tastatur og en nyere browser. 
 | M | stort eller lille kort |
 | K | vis eller skjul koordinater |
 | P | demo: cyklen kører selv; P igen, Esc eller en styretast stopper |
+| G | rute: kør til en adresse |
 | mellemrum | fodgængerne går til side |
 
 Sproget kan skiftes mellem dansk og engelsk øverst på siden.
@@ -28,6 +29,12 @@ Sproget kan skiftes mellem dansk og engelsk øverst på siden.
 ## Demo
 
 Tryk **▶ Demo** øverst (eller P), så kører cyklen selv fra det ene tilfældige sted i byen til det næste, uden ophør, til du trykker **■ Stop demo**. Den følger vejnettet, holder for rødt og viger for trafikken. Vejr, kamera og kort kan skiftes undervejs. Koden er `DEMO` i `kilde/web/main.js`.
+
+## Rute til en adresse
+
+Tryk **⚑ Rute** øverst (eller G), og skriv, hvor du vil hen, fx `Jernbanegade 4` til `Tunøvej 5`. Står »Fra« tomt, begynder turen der, hvor cyklen er; ellers flyttes cyklen til fra-adressen. Vælg **Jeg kører selv** og følg den blå linje og svingene i feltet til venstre, eller **Lad cyklen køre**. Kører du forkert, findes en ny vej. Tager du styret undervejs, fortsætter ruten, til du er fremme eller lukker den.
+
+Ruten bruger veje, cykelstier, gågader og adgangsveje, men ikke gangstier. Koden er `NAV` i `kilde/web/main.js`. Husnumrene ligger i `kilde/adresser_osm.json` (OpenStreetMap, 30. december 2026) og gøres klar af `kilde/prep_adr.py`.
 
 ## Link til et bestemt sted
 
