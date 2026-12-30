@@ -61,6 +61,7 @@ cd kilde
 python3 materialer.py            # brosten, fliser, asfalt, græs, mursten, puds, tag
 python3 facade.py                # vinduer, døre og butiksfronter
 python3 trae.py                  # træer
+python3 folk.py                  # masker til folks tøj (jakke, bukser, hud)
 python3 biler.py                 # biler (målene skal passe med TYPES i web/main.js)
 ```
 
