@@ -22,6 +22,7 @@ Siden fylder ca. 28 MB og kræver en computer med tastatur og en nyere browser. 
 | K | vis eller skjul koordinater |
 | P | demo: cyklen kører selv; P igen, Esc eller en styretast stopper |
 | G | rute: kør til en adresse eller et sted |
+| B | budservice: spil, hvor du henter og bringer varer |
 | + og − | hurtigere eller langsommere, når cyklen kører selv |
 | mellemrum | fodgængerne går til side |
 
@@ -38,6 +39,12 @@ Tryk **⚑ Rute** øverst (eller G), og skriv, hvor du vil hen, fx `Jernbanegade
 Ruten bruger veje, cykelstier, gågader og adgangsveje, men ikke gangstier. Både »Fra« og »Til« kan også være et sted: skriv et navn (`Netto`, `Klosterkirken`) eller en slags (`hospitalet`, `stationen`, `apotek`, `butikker`), eller vælg på listen. Stederne samles af `kilde/prep_sted.py` fra turens egne butikker og `kilde/steder_osm.json` (OpenStreetMap, 30. december 2026).
 
 Koden er `NAV` i `kilde/web/main.js`. Anden kode kan bruge `NAV.PLACES`, `NAV.place(id)` og `NAV.go(til, fra, kørSelv)`. Husnumrene ligger i `kilde/adresser_osm.json` (OpenStreetMap, 30. december 2026) og gøres klar af `kilde/prep_adr.py`.
+
+## Budservice
+
+Tryk **📦 Budservice** øverst (eller B), og vælg en vagt på 10 minutter eller frit spil. Byens butikker, firmaer og private sender ordrer. Du vælger selv, hvilke du tager; resten kan du afvise eller lade ligge. Stop ved afhentningsstedet, læg varen i ladet (fire pladser, breve fylder ikke noget), og stop ved adressen for at aflevere. Hurtig levering giver flere drikkepenge. Tasterne 5–7 tager en ordre fra listen.
+
+Ordrer og private kunder er opdigtede. Koden er `kilde/web/bud.js`; stederne er de samme som i ruten (`NAV.PLACES`).
 
 ## Link til et bestemt sted
 
@@ -87,3 +94,5 @@ Bussernes folie er `kilde/bus/folie.jpg`. Den tegnes af `node kilde/bus/folie.mj
 - Personer og butiksvinduer er AI-genererede med Higgsfield.
 
 **Højder og broer:** Veje, der skal hæves på en bro, står i `BRIDGES` i `kilde/prep_by.py`. Tagparkeringen ved Kvickly er en cykelflade (`deck`) med vægge (`dwall`), der kun spærrer i deres egen højde; de beskrives i `kilde/huse.py` sammen med Kvickly, banegården og banelegemet.
+
+**Underføringen på Vesterskovvej:** Jorden er ellers flad i højde 0, men her er vejen gravet ned under banen og Søvej. Forløb, dybde, vægge og trapper står i `kilde/underfoering.py`, som skærer hullet i jorden og leverer tværsnittene; `kilde/web/underpass.js` bygger dem og svarer på højde, spærringer og kameraets plads.

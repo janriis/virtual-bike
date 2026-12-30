@@ -23,6 +23,8 @@ export function makeUnder(U) {
   const bar = (x, y, z) => { const v = find(x, y); if (!v) return undefined; if (z > -.7 && under(v[0]) >= 0) return undefined; const o = v.o, r = v[6] - v[5];
     if (r > .2 && Math.min(Math.abs(o - v[9]), Math.abs(o - v[10])) < .18) return true; if ((o < v[8] + .15 || o > v[11] - .15) && v[6] < -.12 && !stair(v)) return true;
     return posts.some(p => Math.hypot(v[0] - p[0], o - p[1]) < p[2] + .12) ? true : undefined; };
+  // people on foot keep to the raised walkways: on the south side beside the cycle track, on the north side along the path
+  const walk = (x, y) => { const v = find(x, y); if (!v) return [x, y]; const k = Math.min(1, -v[6] / .4), o = v.o; let t = o; if (o < -2.5 && o > v[8]) t = o + (Math.min(-7.2, o - 2.3 + Math.max(0, -7.9 - (o - 2.3))) - o) * k; else if (o > v[10] - 1.5 && o < v[11] + .3) t = o + (Math.max(v[10] + .4, Math.min(v[11] - .4, o)) - o) * k; return [v[1] + v[3] * t, v[2] + v[4] * t]; };
   // is there air at this point? (keeps the camera out of earth and concrete)
   const air = (x, y, z) => { const v = find(x, y); if (!v) return z > .25; const k = under(v[0]); if (k >= 0) return z < DECK[k][0] - .12 && z > height(v) + .2 || z > 1.1; return z > height(v) + .25; };
 
@@ -72,7 +74,7 @@ export function makeUnder(U) {
       for (const [s, o, d] of [[U.rail[0], .2, -1], [U.rail[1], 7.6, 1]]) { const r = lerpRow(s + d * .01), p = at(r, o), o3 = new THREE.Mesh(new THREE.CircleGeometry(.42, 28), mt), fx = r[4] * d, fy = -r[3] * d; o3.position.set(p[0] + fx * .3, -.15, -(p[1] + fy * .3)); o3.rotation.y = Math.atan2(fx, -fy); scene.add(o3); } }
     for (const [A, m] of [[G, grassMat], [C, wallMat], [M, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .3 })]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 4)); g.setIndex(A.idx); const o = new THREE.Mesh(g, m); o.castShadow = A !== G; o.receiveShadow = true; scene.add(o); }
   }
-  return { surf, bar, air, find, under, build, bounds: b, deckOf: (x, y) => { const v = find(x, y); return v ? under(v[0]) : -1; } };
+  return { surf, bar, air, walk, find, under, build, bounds: b, deckOf: (x, y) => { const v = find(x, y); return v ? under(v[0]) : -1; } };
 }
 // the ground plane with the cutting taken out: the squares it goes through are replaced by what is left of them
 export function groundGeometry(size, n, hole) {
