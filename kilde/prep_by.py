@@ -102,6 +102,7 @@ for p_, w_, y_ in gadehuse.YARDS: fill(LineString(p_).buffer(w_), y_)      # yar
 for p in gadehuse.LAWNS: fill(p, (88, 122, 62))
 for p, y_ in gadehuse.PAVED: fill(p, y_)
 import hospital
+huse.CLAIMED.update(hospital.CLAIMED)
 for p in hospital.LAWNS: fill(p, (88, 122, 62))
 for p, y_ in hospital.YARDS: fill(p, y_)
 for e in SHOPB:                                    # paved forecourt round the supermarkets, with the car park on top
