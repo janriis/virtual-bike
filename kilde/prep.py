@@ -62,7 +62,7 @@ for e in el:
             bld.append(B)
             polys.append(p)
 allb=unary_union(polys)
-trees=[dict(xy=xy(e),s=gadehuse.TREES.get(e['id'],0.8+0.5*h(e['id']))) for e in el if e['type']=='node' and e.get('tags',{}).get('natural')=='tree']
+trees=[dict(xy=xy(e),s=gadehuse.TREES.get(e['id'],0.8+0.5*h(e['id']))) for e in el if e['type']=='node' and e.get('tags',{}).get('natural')=='tree']+[dict(xy=(x,y),s=s) for x,y,s in gadehuse.vestensborg.NYTRAE]
 fountain=[rings(e)[0] for e in el if e.get('tags',{}).get('amenity')=='fountain' and e['type']=='way']
 
 # ---- roads
