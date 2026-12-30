@@ -3227,6 +3227,8 @@ import raadhusgaarden                                    # Raadhusgaarden, the c
 HOUSES += raadhusgaarden.HOUSES; CLEAR += raadhusgaarden.CLEAR; LAWNS += raadhusgaarden.LAWNS; ASFALT += raadhusgaarden.ASFALT
 import rosen                                             # Rosenvaenget from Slotsgade to no. 20, in its own file
 HOUSES += rosen.HOUSES; CLEAR += rosen.CLEAR; LAWNS += rosen.LAWNS; PAVED += rosen.PAVED; ASFALT += rosen.ASFALT
+import stald                                             # Staldgaarden, the path to Engvej and Soehusstraede, in its own file
+HOUSES += stald.HOUSES; CLEAR += stald.CLEAR; PAVED += stald.PAVED; KLASSE = {**KLASSE, **stald.KLASSE}
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
