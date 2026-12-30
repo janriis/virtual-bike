@@ -828,3 +828,4 @@ def railway(ways, keepout):
                 h.dwall.append(dict(p=[f(-.25, d - .25), f(.25, d - .25), f(.25, d + .25), f(-.25, d + .25)], z=zero))
             s += 42
     return res
+NOSTOP = NOSTOP.union(LineString([(-196, -3), (-162, -79), (-156, -126), (-157, -182), (-152.6, -208), (-134, -281), (-121.5, -318.5), (-95, -383), (-62.7, -454.7)]).buffer(6)).union(LineString([(-153, -208), (-108.5, -200.5)]).buffer(3))       # Havnepladsen: bike lanes on both sides, nobody parks on the road (Street View, October 2025)

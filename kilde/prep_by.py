@@ -100,6 +100,7 @@ for e in tagged('highway', None, ('way',)):         # paved from wall to wall: p
     if hw_ == 'pedestrian' or (hw_ in ('residential', 'tertiary', 'unclassified', 'living_street') and ln.interpolate(.5, normalized=True).distance(Point(0, 0)) < 480): fill(ln.buffer(9), (124, 119, 113))
 for p_, w_, y_ in gadehuse.YARDS: fill(LineString(p_).buffer(w_), y_)      # yards behind the rebuilt houses
 for p in gadehuse.LAWNS: fill(p, (88, 122, 62))
+for p, y_ in gadehuse.PAVED: fill(p, y_)
 for e in SHOPB:                                    # paved forecourt round the supermarkets, with the car park on top
     for p in polys_of(e): fill(p.buffer(17 if e['id'] == 159540344 else 9, join_style=2), (126, 118, 112))
 BP = [p for e in tagged('building') for p in polys_of(e) if math.hypot(p.centroid.x, p.centroid.y) > RC - 30]; BPT = STRtree(BP); nf = set()
