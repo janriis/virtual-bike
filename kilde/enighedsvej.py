@@ -25,7 +25,7 @@ def build(G):
 
     def frame(i, cut=None):
         """front a -> b (left to right seen from the street) and depth of the outline's rectangle; cut = the part of the front to use"""
-        poly = Polygon([geo.xy(q) for q in els[i]['geometry']]).buffer(0)
+        poly = Polygon(i if isinstance(i, list) else [geo.xy(q) for q in els[i]['geometry']]).buffer(0)   # an id, or the corners of one part
         c = list(poly.minimum_rotated_rectangle.exterior.coords)[:4]
         k = min(range(4), key=lambda j: L.distance(LineString([c[j], c[(j + 1) % 4]]).centroid))
         a, b = c[k], c[(k + 1) % 4]; back = (c[(k + 2) % 4], c[(k + 3) % 4]); D = math.dist(b, back[0])
@@ -265,9 +265,19 @@ def build(G):
         for g in (h.F[1], h.F[3], h.F[2]):
             for z in (1.9, 4.5, 6.8): windows(g, [g.L * t for t in ((.3, .7) if g.L < 20 else [(j + .5) / 10 for j in range(10)])], 1.2, z, z + 1.3, 2, 1)
         return h
-    lang_blok('Enighedsvej 52-58', 492843324); lang_blok('Enighedsvej 59-63', 492843323, True)
-    lang_blok('Enighedsvej 60-66', 492843326); lang_blok('Enighedsvej 65-71', 492843325, True)
-    lang_blok('Enighedsvej 68-72', 492843322, True)
+    # The long blocks are stepped (two bars offset about 3 m), and 68-72 has a cross wing at its north end.
+    # One rectangle round the whole outline reaches out into the road, so each part is built by itself (map corners).
+    for name, gavle, parts in (
+            ('Enighedsvej 52-58', False, ([(1104.7, -884.3), (1115.5, -887.4), (1107.3, -916.0), (1096.3, -913.6)], [(1099.3, -914.5), (1110.3, -916.8), (1101.7, -946.6), (1090.9, -943.5)])),
+            ('Enighedsvej 59-63', True, ([(1136.1, -894.3), (1146.8, -897.3), (1138.6, -925.9), (1127.6, -923.6)], [(1130.6, -924.4), (1141.6, -926.7), (1133.1, -956.5), (1122.3, -953.4)])),
+            ('Enighedsvej 60-66', False, ([(1094.1, -959.8), (1104.8, -962.9), (1096.6, -991.4), (1085.6, -989.1)], [(1088.6, -989.9), (1099.6, -992.3), (1091.1, -1022.0), (1080.2, -1019.0)])),
+            ('Enighedsvej 65-71', True, ([(1125.0, -972.3), (1135.8, -975.4), (1127.6, -1003.9), (1116.6, -1001.6)], [(1119.6, -1002.4), (1130.6, -1004.8), (1122.0, -1034.5), (1111.2, -1031.5)])),
+            ('Enighedsvej 68-72', True, ([(1114.2, -1061.3), (1125.1, -1064.1), (1113.2, -1106.6), (1102.4, -1103.6)],))):
+        for part in parts: lang_blok(name, part, gavle)
+    # the cross wing of 68-72 (its plan is from the map; windows guessed)
+    h = villa('Enighedsvej 68-72, tværfløj', [(1108.4, -1051.6), (1129.9, -1057.5), (1127.8, -1064.9), (1106.2, -1059.1)], wall=RED, roof=RT, axis='t', hip=(0, 0), e=8.1, r=3.4)
+    for g in (h.F[0], h.F[1], h.F[2], h.F[3]):
+        for z in (1.9, 4.5, 6.8): windows(g, [g.L * t for t in ((.3, .7) if g.L < 12 else (.15, .38, .62, .85))], 1.2, z, z + 1.3, 2, 1)
     bungalow('Enighedsvej 64', 492843327, RED, RT, True, (.5, .5, .5), hedge='h', e=3.0, r=2.6, win=(4.0,))
     mansardhus('Enighedsvej, huset ved krydset', 614429637, RED, RT, 'mid', base=(.20, .12, .09), hedge=None, D=9)
 
