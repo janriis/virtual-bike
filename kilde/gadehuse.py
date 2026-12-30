@@ -8,6 +8,7 @@ from shapely.ops import unary_union, substring
 import sys
 import huse
 import enighedsvej
+import gaabensevej
 from huse import House, Face, GLASS
 import geo
 
@@ -3146,7 +3147,7 @@ def frisegade_syd():
 TREES = {2321033292: 2.0, 2321034740: .5, 2321034763: .45, 2321034773: .5}         # the big chestnut on Kirkepladsen
 LAWNS = [Polygon([(90.2, -251.2), (96.1, -276.4), (110.6, -274.8), (110, -249.6)]), Polygon([(113.6, -249.6), (151, -247.6), (151, -264), (114, -266.2)]), Polygon([(97.6, -284.4), (107.5, -281.6), (112, -283.4), (116.5, -290.8), (117.6, -326), (102.2, -300.2)])]
 
-HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede() + klosterstraede() + klosterstraede2() + frisegade() + lidl() + mettef() + havnepladsen() + vestergade() + slotsbryggen() + frisegade_syd() + enighedsvej.build(sys.modules[__name__])
+HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede() + klosterstraede() + klosterstraede2() + frisegade() + lidl() + mettef() + havnepladsen() + vestergade() + slotsbryggen() + frisegade_syd() + enighedsvej.build(sys.modules[__name__]) + gaabensevej.build(sys.modules[__name__])
 # ways through to the car parks and yards behind the houses: kept open through the old block, and drawn as paths
 LANES = [([(185.7, -145.2), (186.9, -134.2), (186.4, -132.0), (191.0, -98.6)], 2.0), ([(320.9, -186.2), (325.2, -175.2), (324.2, -171.3), (322.3, -168.5)], 1.7), ([(438.9, -244.2), (434.4, -254.2), (424.5, -265.5), (419.6, -272.0), (414.2, -287.7)], 1.6)] + [([(51.2, -49.2), (55.2, -48.0), (74.6, -41.9), (79.0, -37.0), (80.5, -33.0)], 2.0)]
 LANES += [([(-12.5, -162.6), (-10.4, -162.35), (-.45, -161.0), (3.5, -162.0)], 2.0)]
@@ -3192,6 +3193,7 @@ LANES += [([(59.0, -396.4), (56.2, -397.9), (51.5, -400.5)], 1.75), ([(11.9, -28
 YARDS += [([(57.6, -397.2), (52.5, -400.0), (51.0, -411.0)], 7, (121, 112, 108)), ([(57, -393), (43, -400)], 4.2, (121, 112, 108)), ([(63.5, -388.2), (72.8, -383.4)], 5, (124, 119, 113)), ([(105.5, -471.5), (116, -465.5)], 5.5, (136, 133, 128))]
 CLEAR += [Polygon(_way(i)).buffer(.1) for i in (301195294, 301195293, 301195292, 492843362, 492843354, 615805842, 698045406, 615807642)] + [Polygon([(-120, 382.6), (-93, 382.6), (-93, 414.5), (-120, 414.5)])]        # Slotsbryggen: replaced whole
 PAVED += [(Polygon([(-232, 407), (-234, 432), (-214, 434.5), (-194, 471), (-203, 485.5), (-186, 484.5), (-174, 489.5), (-104, 455), (-104, 446), (-110, 446), (-128, 452), (-145, 419), (-137, 415.5), (-104, 415.5), (-104, 404)]), (58, 58, 60)), (Polygon([(-91, 446), (-97, 446), (-97, 460), (-181, 503), (-204.5, 496), (-222, 505), (-310, 548), (-313, 560), (-296, 566), (-291, 556), (-246, 531), (-222, 520), (-202, 521.5), (-198, 528), (-84, 470), (-86, 462)]), (58, 58, 60)), (Polygon([(-111, 421.5), (-92, 421.5), (-91, 447), (-107.5, 447), (-109, 452), (-128, 452), (-118, 446), (-113, 437)]), (150, 148, 143)), (Polygon([(-82, 440), (-44, 443), (-44, 429), (-68, 428), (-68, 372), (-83, 372)]), (112, 110, 106))]
+PAVED += gaabensevej.PAVED
 ASFSTI = {112505929, 131551389, 80763192}        # paths that are asphalt like the quay around them, not gravel
 ASFALT = [Polygon([(-122.5, 57), (-116.5, 57), (-115.5, 76), (-114, 96.5), (-119, 97.5), (-121, 90)]), Polygon([(-120, 97.5), (-114.6, 97.5), (-114.9, 111), (-119, 112)])]        # drawn as asphalt in the centre's ground mask: forecourts of the police station
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
