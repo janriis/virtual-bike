@@ -3143,7 +3143,7 @@ def frisegade_syd():
     slut(h, ('Lokalhistorisk Arkiv, Museet Falsters Minder', 'kultur', 'museum', f.p(X(78.1), 0, 2.0)[:2]))
     return H
 
-TREES = {2321033292: 2.0, 2321034740: .5, 2321034763: .45, 2321034773: .5, 2321037331: 0}         # 0 = no longer there; the big chestnut on Kirkepladsen
+TREES = {2321033292: 2.0, 2321034740: .5, 2321034763: .45, 2321034773: .5, 2321037331: 0, 2321032948: 0}         # 0 = no longer there; the big chestnut on Kirkepladsen
 LAWNS = [Polygon([(90.2, -251.2), (96.1, -276.4), (110.6, -274.8), (110, -249.6)]), Polygon([(113.6, -249.6), (151, -247.6), (151, -264), (114, -266.2)]), Polygon([(97.6, -284.4), (107.5, -281.6), (112, -283.4), (116.5, -290.8), (117.6, -326), (102.2, -300.2)])]
 
 HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede() + klosterstraede() + klosterstraede2() + frisegade() + lidl() + mettef() + havnepladsen() + vestergade() + slotsbryggen() + frisegade_syd() + enighedsvej.build(sys.modules[__name__]) + gaabensevej.build(sys.modules[__name__]) + kraghave.build(sys.modules[__name__])
@@ -3239,6 +3239,8 @@ import markedsgade                                       # Markedsgade with the 
 HOUSES += markedsgade.HOUSES; CLEAR += markedsgade.CLEAR; PAVED += markedsgade.PAVED; LAWNS += markedsgade.LAWNS
 import loeyesgade                                        # Loeyesgade and Lollandsgade, in its own file
 HOUSES += loeyesgade.HOUSES; CLEAR += loeyesgade.CLEAR; PAVED += loeyesgade.PAVED; LAWNS += loeyesgade.LAWNS
+import hoejbrogade                                       # Hoejbrogade nos. 9-19 and Brovejen 12-14, in its own file
+HOUSES += hoejbrogade.HOUSES; CLEAR += hoejbrogade.CLEAR; PAVED += hoejbrogade.PAVED; LAWNS += hoejbrogade.LAWNS
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
