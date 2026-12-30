@@ -28,5 +28,7 @@ with tempfile.TemporaryDirectory() as T:                 # the packed data must 
     for n,x in (('p',P),('d',data)): json.dump(x,open(f'{T}/{n}.json','w'),ensure_ascii=False,separators=(',',':'))
     subprocess.run(['node','pak_check.mjs',f'{T}/p.json',f'{T}/d.json'],check=True,env={**os.environ,'NODE_NO_WARNINGS':'1'})
 html=open('template.html').read().replace('/*DATA*/',json.dumps(P,ensure_ascii=False,separators=(',',':'))).replace('/*BUNDLE*/',js)
+lyd={n:base64.b64encode(open(f'lyd/{n}.mp3','rb').read()).decode() for n in ('by','fugle','regn','vind')}      # ambient sound, played by lyd.js
+html=html.replace('/*LYD*/',json.dumps(lyd))
 html=html.replace('/*MB*/',str(round(len(zlib.compress(html.encode(),6))/1e6)))          # what the browser fetches (GitHub Pages sends the page gzipped)
 os.makedirs(V+'out',exist_ok=True); open(V+'out/Rundtur-Torvet.html','w').write(html); print(len(html)//1024,'KB')

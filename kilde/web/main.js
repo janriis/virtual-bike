@@ -8,6 +8,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { makePost } from './post.js';
 import { joinUnder, groundGeometry } from './underpass.js';
 import { makeBud } from './bud.js';
+import { createSound } from './lyd.js';
 
 const D = window.DATA, S = D.scene;
 const TEST = location.hash.includes('test');
@@ -580,7 +581,7 @@ const rainFx = precip(7000, true), snowFx = precip(5000, false);
 // ---------------------------------------------------------------- weather / season presets
 // ---------------------------------------------------------------- language (Danish / English) for menus, help and messages; street and shop names stay as they are
 const I18N = {
-  da: { html: 'da', wx: 'Vejr', regn: 'Regn', sol: 'Solskin', sommer: 'Sommer', vinter: 'Vinter', sndOn: '🔊 Lyd til', sndOff: '🔇 Lyd fra', sndTitle: 'Slå lyd til eller fra (L)', tOn: 'Lyd til', tOff: 'Lyd fra',
+  da: { html: 'da', wx: 'Vejr', lyd: 'Lyd', regn: 'Regn', sol: 'Solskin', sommer: 'Sommer', vinter: 'Vinter', sndOn: '🔊 Lyd til', sndOff: '🔇 Lyd fra', sndTitle: 'Slå lyd til eller fra (L)', tOn: 'Lyd til', tOff: 'Lyd fra',
     compass: ['N', 'Ø', 'S', 'V'], compassTitle: 'Kompas: N viser, hvor nord er', langBtn: 'English', langTitle: 'Change language to English', langCode: 'en', unit: 'km/t', near: 'Lige her: ', copyBtn: 'Kopiér', copied: 'Kopieret – sæt det ind i din besked', posT: 'Position', aimT: 'Udpeget', coHelp: 'Shift+klik: udpeg et sted · K: skjul/vis', roof: 'Kvickly, parkering på taget', bridge: 'Højbroen', edge: 'Her slutter kortet – vend om.', back: 'Tilbage på vejen', stuck: 'Sidder du fast? Tryk R for at komme til nærmeste vej.', stuckT: 'Sidder du fast? Tryk på ↺ for at komme til nærmeste vej.', padR: 'Til nærmeste vej', demoOn: '▶ Demo', demoOff: '■ Stop demo', demoTitle: 'Demo: cyklen kører selv rundt i byen (P)', demoGo: 'Demo: cyklen kører selv. Tryk P eller »Stop demo« for at stoppe.', demoEnd: 'Demoen er stoppet – nu styrer du selv.', demoI: '▶ Se demo – cyklen kører selv', spd: 'Fart', spdTitle: k => `Cyklen kører selv med ${k} gange normal fart (+ og −)`, navBtn: '⚑ Rute', navTitle: 'Rute: kør til en adresse eller et sted (G)', navI: '⚑ Kør til en adresse eller et sted', navH: 'Hvor vil du hen?', navFrom: 'Fra', navTo: 'Til', navHere: 'Her, hvor jeg er nu', navEx: 'fx Tunøvej 5, stationen eller Netto', navSwap: 'Byt om på fra og til', navGo: 'Jeg kører selv', navAuto: '▶ Lad cyklen køre', navClose: 'Luk', navNone: 'Adressen eller stedet findes ikke på kortet.', navNo: 'Der er ingen vej dertil for cyklen.', navPick: 'Vælg på listen.', navNeed: 'Skriv, hvor du vil hen.', navSame: 'Fra og til er samme sted.', navNear: 'nærmeste nummer', navOwn: 'Nu styrer du selv – følg den blå linje.', navRide: 'Cyklen kører selv. En styretast giver dig styret tilbage.', navSteer: '■ Styr selv', navEnd: 'Afslut rute', navClosest: a => `Cyklen kan ikke selv komme tættere på ${a}. Følg linjen det sidste stykke.`,
     navAt: (a, s) => `Du er fremme: ${a} ligger ${s > 0 ? 'på højre side' : s < 0 ? 'på venstre side' : 'her'}.`, navFar: (a, d) => `Vejen på kortet slutter her. ${a} ligger ca. ${d} herfra.`, navLeft: (d, m) => `${d} · ca. ${m} min`, navIn: d => `Om ${d}`, navGoal: 'er du fremme', navBack: 'Vend om', navTurn: (t, n) => (t.rb ? 'i rundkørslen ' : '') + ({ L: 'til venstre', R: 'til højre', l: 'skråt til venstre', r: 'skråt til højre', s: 'ligeud' })[t.d] + (n ? ' ad ' + n : ''), mapTitle: 'M: stort/lille kort',
     pad: ['Træd', 'Venstre', 'Brems', 'Højre'],
@@ -588,9 +589,9 @@ const I18N = {
     h: 'Rundt i Nykøbing F. på ladcykel',
     p: 'Start på Torvet og cykl ud i hele Nykøbing F. – villavejene, havnen, broen over Guldborgsund og ud til bygrænsen. Tryk M for et større kort. Vælg vejr øverst: regn, solskin, sommer eller vinter. I regnvejr spejler husene og himlen sig i vandpytterne. Butikkernes navne står på skilte over vinduerne og øverst til venstre, når du er tæt på.',
     rows: [['<kbd>↑</kbd> / <kbd>W</kbd>', 'træd i pedalerne'], ['<kbd>↓</kbd> / <kbd>S</kbd>', 'brems og bak'], ['<kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd>', 'styr'], ['musehjul', 'zoom ind og ud – helt ud til fugleperspektiv'], ['træk med musen', 'se dig omkring (dobbeltklik nulstiller)'],
-      ['<kbd>C</kbd>', 'skift mellem at se cyklen udefra og fra sadlen'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'vejr: regn, solskin, sommer, vinter'], ['<kbd>M</kbd>', 'stort eller lille kort'], ['<kbd>R</kbd>', 'sidder du fast: flyt til nærmeste vej'], ['<kbd>P</kbd>', 'demo: cyklen kører selv rundt i byen'], ['<kbd>G</kbd>', 'rute: kør til en adresse eller et sted, fx stationen'], ['<kbd>B</kbd>', 'budservice: spil, hvor du henter og bringer varer'], ['<kbd>+</kbd> / <kbd>−</kbd>', 'hurtigere eller langsommere, når cyklen kører selv'], ['<kbd>K</kbd>', 'vis eller skjul koordinater til fejlmelding (Shift+klik udpeger et sted)'], ['<kbd>mellemrum</kbd>', 'fodgængerne går til side']],
+      ['<kbd>C</kbd>', 'skift mellem at se cyklen udefra og fra sadlen'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'vejr: regn, solskin, sommer, vinter'], ['<kbd>M</kbd>', 'stort eller lille kort'], ['<kbd>L</kbd>', 'slå byens lyde til eller fra'], ['<kbd>R</kbd>', 'sidder du fast: flyt til nærmeste vej'], ['<kbd>P</kbd>', 'demo: cyklen kører selv rundt i byen'], ['<kbd>G</kbd>', 'rute: kør til en adresse eller et sted, fx stationen'], ['<kbd>B</kbd>', 'budservice: spil, hvor du henter og bringer varer'], ['<kbd>+</kbd> / <kbd>−</kbd>', 'hurtigere eller langsommere, når cyklen kører selv'], ['<kbd>K</kbd>', 'vis eller skjul koordinater til fejlmelding (Shift+klik udpeger et sted)'], ['<kbd>mellemrum</kbd>', 'fodgængerne går til side']],
     go: 'Tryk på en piletast for at køre.' },
-  en: { html: 'en', wx: 'Weather', regn: 'Rain', sol: 'Sunshine', sommer: 'Summer', vinter: 'Winter', sndOn: '🔊 Sound on', sndOff: '🔇 Sound off', sndTitle: 'Turn sound on or off (L)', tOn: 'Sound on', tOff: 'Sound off',
+  en: { html: 'en', wx: 'Weather', lyd: 'Sound', regn: 'Rain', sol: 'Sunshine', sommer: 'Summer', vinter: 'Winter', sndOn: '🔊 Sound on', sndOff: '🔇 Sound off', sndTitle: 'Turn sound on or off (L)', tOn: 'Sound on', tOff: 'Sound off',
     compass: ['N', 'E', 'S', 'W'], compassTitle: 'Compass: N shows where north is', langBtn: 'Dansk', langTitle: 'Skift sprog til dansk', langCode: 'da', unit: 'km/h', near: 'Right here: ', copyBtn: 'Copy', copied: 'Copied – paste it into your message', posT: 'Position', aimT: 'Marked', coHelp: 'Shift+click: mark a spot · K: hide/show', roof: 'Kvickly rooftop car park', bridge: 'Højbroen', edge: 'The map ends here – turn around.', back: 'Back on the road', stuck: 'Stuck? Press R to go to the nearest road.', stuckT: 'Stuck? Tap ↺ to go to the nearest road.', padR: 'To the nearest road', demoOn: '▶ Demo', demoOff: '■ Stop demo', demoTitle: 'Demo: the bike rides around town by itself (P)', demoGo: 'Demo: the bike rides by itself. Press P or “Stop demo” to stop.', demoEnd: 'The demo has stopped – you are in control.', demoI: '▶ Watch the demo – the bike rides by itself', spd: 'Speed', spdTitle: k => `The bike rides by itself at ${k} times normal speed (+ and −)`, navBtn: '⚑ Route', navTitle: 'Route: ride to an address or a place (G)', navI: '⚑ Ride to an address or a place', navH: 'Where do you want to go?', navFrom: 'From', navTo: 'To', navHere: 'Where I am now', navEx: 'e.g. Tunøvej 5, station or Netto', navSwap: 'Swap from and to', navGo: 'I ride myself', navAuto: '▶ Let the bike ride', navClose: 'Close', navNone: 'That address or place is not on the map.', navNo: 'There is no way there for the bike.', navPick: 'Choose from the list.', navNeed: 'Type where you want to go.', navSame: 'From and to are the same place.', navNear: 'nearest number', navOwn: 'You are in control – follow the blue line.', navRide: 'The bike rides by itself. Any steering key gives you control.', navSteer: '■ Steer myself', navEnd: 'End route', navClosest: a => `The bike cannot get closer to ${a} by itself. Follow the line for the last bit.`,
     navAt: (a, s) => `You have arrived: ${a} is ${s > 0 ? 'on the right' : s < 0 ? 'on the left' : 'here'}.`, navFar: (a, d) => `The road on the map ends here. ${a} is about ${d} away.`, navLeft: (d, m) => `${d} · about ${m} min`, navIn: d => `In ${d}`, navGoal: 'you are there', navBack: 'Turn around', navTurn: (t, n) => (t.rb ? 'at the roundabout ' : '') + ({ L: 'turn left', R: 'turn right', l: 'bear left', r: 'bear right', s: 'straight on' })[t.d] + (n ? (t.d === 's' ? ' along ' : ' into ') + n : ''), mapTitle: 'M: large/small map',
     pad: ['Pedal', 'Left', 'Brake', 'Right'],
@@ -598,14 +599,14 @@ const I18N = {
     h: 'Around Nykøbing F. on a cargo bike',
     p: 'Start at Torvet, the town square, and ride out into all of Nykøbing F. – the residential streets, the harbour, the bridge across Guldborgsund and out to the edge of town. Press M for a larger map. Choose the weather at the top: rain, sunshine, summer or winter. In the rain the houses and the sky are mirrored in the puddles. Shop names are on the signs above the windows, and at the top left when you are close.',
     rows: [['<kbd>↑</kbd> / <kbd>W</kbd>', 'pedal'], ['<kbd>↓</kbd> / <kbd>S</kbd>', 'brake and reverse'], ['<kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd>', 'steer'], ['mouse wheel', 'zoom in and out – all the way to a bird\'s-eye view'], ['drag with the mouse', 'look around (double-click resets)'],
-      ['<kbd>C</kbd>', 'switch between seeing the bike from outside and from the saddle'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'weather: rain, sunshine, summer, winter'], ['<kbd>M</kbd>', 'large or small map'], ['<kbd>R</kbd>', 'stuck? move to the nearest road'], ['<kbd>P</kbd>', 'demo: the bike rides around by itself'], ['<kbd>G</kbd>', 'route: ride to an address or a place, such as the station'], ['<kbd>B</kbd>', 'courier: a game where you fetch and deliver goods'], ['<kbd>+</kbd> / <kbd>−</kbd>', 'faster or slower when the bike rides by itself'], ['<kbd>K</kbd>', 'show or hide coordinates for reporting errors (Shift+click marks a spot)'], ['<kbd>space</kbd>', 'pedestrians step aside']],
+      ['<kbd>C</kbd>', 'switch between seeing the bike from outside and from the saddle'], ['<kbd>1</kbd>–<kbd>4</kbd>', 'weather: rain, sunshine, summer, winter'], ['<kbd>M</kbd>', 'large or small map'], ['<kbd>L</kbd>', 'turn the sounds of the town on or off'], ['<kbd>R</kbd>', 'stuck? move to the nearest road'], ['<kbd>P</kbd>', 'demo: the bike rides around by itself'], ['<kbd>G</kbd>', 'route: ride to an address or a place, such as the station'], ['<kbd>B</kbd>', 'courier: a game where you fetch and deliver goods'], ['<kbd>+</kbd> / <kbd>−</kbd>', 'faster or slower when the bike rides by itself'], ['<kbd>K</kbd>', 'show or hide coordinates for reporting errors (Shift+click marks a spot)'], ['<kbd>space</kbd>', 'pedestrians step aside']],
     go: 'Press an arrow key to ride.' } };
 let LANG = 'da', curW = 'sol'; try { if (localStorage.getItem('rundtur-sprog') === 'en') LANG = 'en'; } catch (e) { }
 const tr = k => I18N[LANG][k];
 function applyLang() {
   const L = I18N[LANG]; document.documentElement.lang = L.html; $('wxl').textContent = L.wx; $('wx').setAttribute('aria-label', L.wx);
   document.querySelectorAll('#wx button[data-w]').forEach(b => { b.textContent = L[b.dataset.w]; }); $('wlabel').textContent = L[curW];
-  const lb = $('lang'); lb.textContent = L.langBtn; lb.title = L.langTitle; lb.lang = L.langCode; $('snd').title = L.sndTitle; SND.label();
+  const lb = $('lang'); lb.textContent = L.langBtn; lb.title = L.langTitle; lb.lang = L.langCode; $('snd').title = L.sndTitle; sndLabel(); $('lc').textContent = L.lyd;
   $('unit').textContent = L.unit; $('co_c').textContent = L.copyBtn; $('co_h').textContent = L.coHelp; $('keys').innerHTML = L.keys; $('map').title = L.mapTitle; document.querySelectorAll('#pad button[data-k]').forEach((b, i) => b.setAttribute('aria-label', L.pad[i])); $('back').setAttribute('aria-label', L.padR);
   $('i_h').textContent = L.h; $('i_p').textContent = L.p; $('i_t').innerHTML = L.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); $('i_go').textContent = L.go; $('i_demo').textContent = L.demoI; $('i_demo').hidden = false; $('demo').textContent = st.demo ? L.demoOff : L.demoOn; $('demo').title = L.demoTitle;
   $('nav').textContent = L.navBtn; $('nav').title = L.navTitle; $('i_nav').textContent = L.navI; $('i_nav').hidden = false; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = L[e.dataset.t]; }); $('n_from').placeholder = L.navHere; $('n_to').placeholder = L.navEx; for (const [i, k] of [['n_swap', 'navSwap'], ['n_x', 'navClose'], ['v_x', 'navEnd']]) { $(i).title = L[k]; $(i).setAttribute('aria-label', L[k]); }
@@ -783,7 +784,7 @@ const st = { z: 0, pit: 0, x: 12, y: -14, th: -0.6, v: 0, steer: 0, cam: 0, camT
 const orb = { yaw: 0, pitch: 0.34, dist: 5.0, idle: 9, fpPitch: -0.06 };
 const keys = {};
 const KM = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
-addEventListener('keydown', e => { if (KM[e.code]) { DEMO.set(false); keys[KM[e.code]] = 1; e.preventDefault(); hideIntro(); } if ((e.code === 'KeyP' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat)) { DEMO.toggle(); } if (e.code === 'Escape') DEMO.set(false); if (DEMO.on && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === '+' || e.key === '-')) DEMO.faster(e.key === '+' ? 1 : -1); if (e.code === 'KeyG' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { e.preventDefault(); NAV.open(); } SND.init(); if (SOUND && e.code === 'KeyL') SND.toggle(); if (e.code === 'KeyC') { orb.dist = orb.dist < 1.3 ? 5.0 : 0.8; orb.yaw = 0; } const wk = { Digit1: 'regn', Digit2: 'sol', Digit3: 'sommer', Digit4: 'vinter' }[e.code]; if (wk) setWeather(wk); if (e.code === 'Space') { bell(); PED.ring(); e.preventDefault(); } if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { hideIntro(); if (toRoad() && DEMO.on) DEMO.again(); } if (e.code === 'KeyM') $('map').classList.toggle('big'); });
+addEventListener('keydown', e => { if (KM[e.code]) { DEMO.set(false); keys[KM[e.code]] = 1; e.preventDefault(); hideIntro(); } if ((e.code === 'KeyP' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat)) { DEMO.toggle(); } if (e.code === 'Escape') DEMO.set(false); if (DEMO.on && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === '+' || e.key === '-')) DEMO.faster(e.key === '+' ? 1 : -1); if (e.code === 'KeyG' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { e.preventDefault(); NAV.open(); } SND.init(); if (e.code === 'KeyL' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) sndToggle(); if (e.code === 'KeyC') { orb.dist = orb.dist < 1.3 ? 5.0 : 0.8; orb.yaw = 0; } const wk = { Digit1: 'regn', Digit2: 'sol', Digit3: 'sommer', Digit4: 'vinter' }[e.code]; if (wk) setWeather(wk); if (e.code === 'Space') { PED.ring(); e.preventDefault(); } if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { hideIntro(); if (toRoad() && DEMO.on) DEMO.again(); } if (e.code === 'KeyM') $('map').classList.toggle('big'); });
 addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = 0; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
 $('back').addEventListener('click', () => { hideIntro(); if (toRoad() && DEMO.on) DEMO.again(); });
@@ -798,78 +799,12 @@ document.querySelectorAll('#pad button[data-k]').forEach(b => { const k = b.data
   addEventListener('wheel', e => { e.preventDefault(); orb.dist = Math.max(0.8, Math.min(140, orb.dist * Math.exp(e.deltaY * 0.0014))); orb.idle = 0; hideIntro(); }, { passive: false }); }
 function hideIntro() { $('intro').classList.add('gone'); }
 $('intro').addEventListener('click', hideIntro);
-// Bicycle bell ("dring-dring"): a thumb-lever bell is a small hammer striking a steel dome many times a second.
-// Each strike = a short metallic click + the dome's inharmonic partials ringing out; two bursts of strikes, the last one left to ring.
-let actx;
-function bell() {
-  if (!SOUND || !SND.on) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
-    const t0 = actx.currentTime + 0.02, out = actx.createGain(); out.gain.value = 0.5;
-    const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; out.connect(hp).connect(actx.destination);
-    // dome partials: [frequency Hz, level, decay s] – slightly detuned pairs give the shimmering beat of a real bell
-    const PART = [[2140, 1.0, 1.5], [2153, 0.7, 1.4], [3480, 0.45, 0.9], [4720, 0.55, 0.75], [4741, 0.35, 0.7], [6260, 0.30, 0.45], [8150, 0.22, 0.3], [10400, 0.12, 0.2]];
-    const strikes = []; for (const start of [0, 0.42]) for (let k = 0; k < 7; k++) strikes.push(start + k * 0.036 + (Math.random() - 0.5) * 0.004);
-    const end = strikes[strikes.length - 1];
-    for (const [f, lvl, dec] of PART) {
-      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f * (1 + (Math.random() - 0.5) * 0.002); g.gain.setValueAtTime(0.0001, t0);
-      strikes.forEach((s, i) => { const hit = lvl * (0.75 + Math.random() * 0.25) * 0.16, ts = t0 + s;
-        g.gain.setValueAtTime(Math.max(0.0001, hit * 0.35), ts); g.gain.linearRampToValueAtTime(hit, ts + 0.002);
-        const next = strikes[i + 1]; if (next !== undefined) g.gain.exponentialRampToValueAtTime(Math.max(0.0001, hit * Math.exp(-(next - s) / (dec * 0.22))), t0 + next - 0.001); });
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + end + dec * 1.6); o.connect(g).connect(out); o.start(t0); o.stop(t0 + end + dec * 1.6 + 0.05);
-    }
-    // hammer clicks
-    const len = Math.floor(actx.sampleRate * 0.012), nb = actx.createBuffer(1, len, actx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-    for (const s of strikes) { const n = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain(); n.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 1.2; g.gain.value = 0.22; n.connect(bp).connect(g).connect(out); n.start(t0 + s); }
-  } catch (e) { }
-}
-// Bike sound: tyres on the paving, the cargo box rattling, the chain while pedalling, the freewheel ticking while coasting,
-// brake rub, wind at speed and tyre hiss on a wet road. Starts on the first key press (browsers require a user gesture).
-const SOUND = false;      // sound is switched off entirely; set to true to bring back the bike sounds, the bell and the sound button
-const SND = {
-  // Bike sound built from the bike's own mechanical noises instead of hiss:
-  // freewheel ticking while coasting, the chain purring and the pedal strokes while pedalling, knocks from the cargo box, a soft brake rub.
-  on: true, ready: false, fw: 0, rat: 0, cad: 0, VOL: 1.0,
-  init() {
-    if (this.ready || !SOUND) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
-      const sr = actx.sampleRate, nb = actx.createBuffer(1, sr, sr), d = nb.getChannelData(0); let br = 0; for (let i = 0; i < d.length; i++) { br = (br + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = br * 3.5; }   // deep rumble only, no hiss
-      this.nb = nb; this.master = actx.createGain(); this.master.gain.value = this.VOL; this.master.connect(actx.destination);
-      // tyres on the paving: a low rumble
-      { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = nb; s.loop = true; fl.type = 'lowpass'; fl.frequency.value = 140; g.gain.value = 0; s.connect(fl).connect(g).connect(this.master); s.start(); this.rumble = { g, fl }; }
-      // chain running over the sprockets: a soft purr whose pitch follows the pedalling
-      { const o = actx.createOscillator(), fl = actx.createBiquadFilter(), g = actx.createGain(); o.type = 'sawtooth'; o.frequency.value = 30; fl.type = 'bandpass'; fl.frequency.value = 620; fl.Q.value = 0.9; g.gain.value = 0; o.connect(fl).connect(g).connect(this.master); o.start(); this.chain = { g, o }; }
-      // brake blocks rubbing on the rim: a narrow, pitched scrape
-      { const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = nb; s.loop = true; s.playbackRate.value = 6; fl.type = 'bandpass'; fl.frequency.value = 1250; fl.Q.value = 9; g.gain.value = 0; s.connect(fl).connect(g).connect(this.master); s.start(); this.brake = { g }; }
-      this.ready = true;
-    } catch (e) { }
-  },
-  // a short ringing tone: f in Hz, decay in seconds
-  ping(f, dec, vol, when, type) { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + (when || 0); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); o.connect(g).connect(this.master); o.start(t); o.stop(t + dec + 0.02); },
-  label() { const b = $('snd'); b.textContent = tr(this.on ? 'sndOn' : 'sndOff'); b.setAttribute('aria-pressed', this.on); b.classList.toggle('off', !this.on); },
-  toggle() { this.init(); this.on = !this.on; this.label(); if (this.ready) this.master.gain.setTargetAtTime(this.on ? this.VOL : 0, actx.currentTime, 0.05); toast(tr(this.on ? 'tOn' : 'tOff')); },
-  update(dt, pedalling, braking) {
-    if (!this.ready || !this.on) return;
-    const v = Math.abs(st.v), k = Math.min(1, v / 7.5), t = actx.currentTime, snow = WX.snow.value > 0.3 ? 0.4 : 1, fwd = st.v > 0.3;
-    this.rumble.g.gain.setTargetAtTime(0.09 * k * snow, t, 0.1); this.rumble.fl.frequency.setTargetAtTime(90 + 110 * k, t, 0.1);
-    const ped = pedalling && st.v > 0.1, cadHz = v * 1.35 / 6.283;                                   // crank revolutions per second
-    this.chain.o.frequency.setTargetAtTime(Math.max(8, cadHz * 38), t, 0.05);                         // 38 chainring teeth
-    this.chain.g.gain.setTargetAtTime(ped ? 0.07 + 0.06 * k : 0, t, 0.05);
-    this.brake.g.gain.setTargetAtTime(braking && st.v > 0.4 ? 0.10 + 0.12 * k : 0, t, 0.04);
-    // pedal strokes: a soft push twice per crank revolution
-    const c0 = this.cad; this.cad += dt * v * 1.35;
-    if (ped && Math.floor(this.cad / Math.PI) !== Math.floor(c0 / Math.PI)) { this.ping(88 + Math.random() * 10, 0.13, 0.20); this.ping(1250 + Math.random() * 300, 0.02, 0.018, 0.012); }
-    // freewheel: tick-tick-tick while rolling without pedalling, faster with speed (about 8 ticks per metre)
-    if (!pedalling && fwd) { this.fw += st.v * dt * 8; let n = 0; while (this.fw >= 1 && n < 6) { this.fw -= 1; const w = n * dt / Math.max(1, st.v * dt * 8), j = 1 + (Math.random() - 0.5) * 0.04; this.ping(2950 * j, 0.022, 0.075, w); this.ping(5300 * j, 0.012, 0.045, w); this.ping(1480 * j, 0.03, 0.03, w); n++; } if (this.fw > 1) this.fw = 0; } else this.fw = 0.6;
-    // the cargo box and mudguards knocking over the setts
-    this.rat += v * dt * (0.5 + Math.random() * 0.9);
-    if (this.rat >= 1) { this.rat = 0; if (v > 0.8) { const f = 150 + Math.random() * 90; this.ping(f, 0.07, 0.10 * snow * (0.4 + k)); this.ping(f * 2.7, 0.03, 0.03 * snow * (0.4 + k)); if (Math.random() < 0.3) this.ping(2300 + Math.random() * 1200, 0.045, 0.012 + 0.012 * k, 0.015); } }
-  }
-};
-addEventListener('pointerdown', () => SND.init());
-$('snd').addEventListener('click', e => { SND.toggle(); e.currentTarget.blur(); }); SND.label(); applyLang(); if (!SOUND) { $('snd').style.display = 'none'; $('snd').previousElementSibling.style.display = 'none'; }
-document.addEventListener('visibilitychange', () => { if (SND.ready) SND.master.gain.setTargetAtTime(document.hidden || !SND.on ? 0 : SND.VOL, actx.currentTime, 0.05); });
+// ambient sound of the town (lyd.js). The sound button and the L key turn it off; the choice is remembered
+const SND = createSound({ st, weather: () => curW, cars: () => TRAFFIC.CARS });
+function sndLabel() { const b = $('snd'); b.textContent = tr(SND.on ? 'sndOn' : 'sndOff'); b.setAttribute('aria-pressed', SND.on); b.classList.toggle('off', !SND.on); }
+function sndToggle() { SND.toggle(); sndLabel(); toast(tr(SND.on ? 'tOn' : 'tOff')); }
+for (const t of ['pointerdown', 'touchend', 'click']) addEventListener(t, e => { if (e.target.id !== 'snd') SND.init(); }, true);
+$('snd').addEventListener('click', e => { sndToggle(); e.currentTarget.blur(); }); sndLabel(); applyLang();
 
 const hitPts = [[0, 1.45], [0.38, 1.3], [-0.38, 1.3], [0, 0.4], [0, -0.9]];   // [lateral, forward] in metres
 const barred = (x, y, z, on) => { const b = TOWN.LEVEL.bar(x, y, z, on); return b === undefined ? blocked(x, y) : b; };
@@ -915,7 +850,7 @@ function step(dt) {
   st.t += dt;
   st.rate = DEMO.on ? DEMO.rate : 1; const n = Math.ceil(st.rate), T = dt * st.rate;      // riding by itself at 1.5, 2 or 3 times the speed: time goes faster for the bike, but not for the town around it
   for (let i = 0; i < n; i++) ride(T / n);
-  SND.update(dt, !!keys.f, !!keys.b);
+  SND.update(dt);
   // place bike
   bike.rotation.order = 'YXZ'; bike.position.set(st.x, st.z, -st.y); bike.rotation.y = -st.th; bike.rotation.x = st.pit;
   front.rotation.y = -st.steer * 0.6; bike.rotation.z = -st.steer * Math.min(st.v, 6) * 0.02;
@@ -1850,7 +1785,7 @@ addEventListener('resize', resize); resize();
 let last = performance.now();
 // full screen sharpness if the computer can keep up, otherwise a little less
 let fT = 0, fN = 0; function pace(ms) { if (ms > 250 || document.hidden) { fT = fN = 0; return; } fT += ms; if (++fN < 45) return; const a = fT / fN; fT = fN = 0; if (a > 24 && pixR > 1) { pixMax = pixR = Math.max(1, pixR - (a > 40 ? .5 : .25)); renderer.setPixelRatio(pixR); } }
-function frame(now) { pace(now - last);  const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt); hud(dt); COMPASS.draw(); post.render(); if (!TEST) requestAnimationFrame(frame); }
+function frame(now) { pace(now - last);  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; step(dt); hud(dt); COMPASS.draw(); post.render(); if (!TEST) requestAnimationFrame(frame); }
 // where to start: a reload carries on where the rider was (kept per browser tab); otherwise a link with coordinates, otherwise Torvet
 const PLACE = { key: 'rundtur-sted',
   free(x, y, th, z) { const at = (u, v) => { const h = TOWN.LEVEL.near(u, v, z); return collides(u, v, th, h) ? null : [u, v, h]; }; let p = at(x, y); if (p) return p; for (let r = .5; r < 12; r += .5) for (let a = 0; a < 16; a++) if (p = at(x + r * Math.cos(a * Math.PI / 8), y + r * Math.sin(a * Math.PI / 8))) return p; return null; },   // houses may have changed since
@@ -1885,6 +1820,6 @@ const SIGNS = (() => {
   return list;
 })();
 
-window.TOUR = { SIGNS, NAV, BUD, DEMO, TREES, toRoad, collides, COORD, TRAFFIC, bell, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: post.render, post, blocked, renderer };
+window.TOUR = { SIGNS, NAV, BUD, DEMO, TREES, toRoad, collides, COORD, TRAFFIC, TOWN, SND, PED, orb, setWeather, sun, camera, scene, st, keys, step, hud, render: post.render, post, blocked, renderer };
 addEventListener('pagehide', () => PLACE.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) { PLACE.save(); BUD.save(); } }); setInterval(() => { PLACE.save(); BUD.save(); }, 1000);
 if (!TEST) requestAnimationFrame(frame); else { hud(1); post.render(); }
