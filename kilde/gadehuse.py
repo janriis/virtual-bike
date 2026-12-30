@@ -3215,6 +3215,8 @@ import vestensborg5                                      # Vestensborg Alle from
 HOUSES += vestensborg5.HOUSES; CLEAR += vestensborg5.CLEAR; YARDS += vestensborg5.YARDS; LAWNS += vestensborg5.LAWNS; PAVED += vestensborg5.PAVED
 import toemmergade                                       # Toemmergade with the silo and the flats at Sundbystraede, in their own file
 HOUSES += toemmergade.HOUSES; CLEAR += toemmergade.CLEAR; YARDS += toemmergade.YARDS; LAWNS += toemmergade.LAWNS; PAVED += toemmergade.PAVED; ASFALT += toemmergade.ASFALT
+import havnen                                            # Femoegade and Tankgade inside the harbour fence, in their own file
+HOUSES += havnen.HOUSES; CLEAR += havnen.CLEAR; LAWNS += havnen.LAWNS; PAVED += havnen.PAVED; ASFALT += havnen.ASFALT
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
