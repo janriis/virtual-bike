@@ -42,7 +42,7 @@ Koden er `NAV` i `kilde/web/main.js`. Anden kode kan bruge `NAV.PLACES`, `NAV.pl
 
 ## Budservice
 
-Tryk **📦 Budservice** øverst (eller B), og vælg en vagt på 10 minutter eller frit spil. Byens butikker, firmaer og private sender ordrer. Du vælger selv, hvilke du tager; resten kan du afvise eller lade ligge. Stop ved afhentningsstedet, læg varen i ladet (fire pladser, breve fylder ikke noget), og stop ved adressen for at aflevere. Hurtig levering giver flere drikkepenge. Når varen er hentet, kan du køre selv eller lade cyklen køre (P); det sidste koster halvdelen af ordrens drikkepenge. Tasterne 5–7 tager en ordre fra listen.
+Tryk **📦 Budservice** øverst (eller B), og vælg en vagt på 10 minutter eller frit spil. Byens butikker, firmaer og private sender ordrer. Du vælger selv, hvilke du tager; resten kan du afvise eller lade ligge. Stop ved afhentningsstedet, læg varen i ladet (fire pladser, breve fylder ikke noget), og stop ved adressen for at aflevere. Hurtig levering giver flere drikkepenge. Når du har taget en ordre, kan du køre selv eller lade cyklen køre (P), både til afhentning og aflevering; det sidste koster halvdelen af ordrens drikkepenge, én gang pr. ordre. Tasterne 5–7 tager en ordre fra listen.
 
 Ordrer og private kunder er opdigtede. Koden er `kilde/web/bud.js`; stederne er de samme som i ruten (`NAV.PLACES`).
 
