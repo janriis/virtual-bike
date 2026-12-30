@@ -275,13 +275,14 @@ gmat.onBeforeCompile = sh => {
       ${PBGL}`)
     .replace('#include <map_fragment>', `
       vec2 g=vec2(vWp.x,-vWp.z);
-      float inC=1.-smoothstep(uRC-14.,uRC+2.,length(g)+6.*(vnoise(g*0.12)-.5)); vec3 mk=texture2D(tMask,clamp(g/uSize+.5,0.,1.)).rgb*inC; float asph=mk.r,sett=mk.g,torv=mk.b;
+      float inC=1.-smoothstep(uRC-14.,uRC+2.,length(g)+6.*(vnoise(g*0.12)-.5)); vec3 mk=texture2D(tMask,clamp(g/uSize+.5,0.,1.)).rgb*inC; float lawn=smoothstep(.25,.75,min(mk.r,mk.g)+.3*(vnoise(g*2.3)-.5)*step(.05,min(mk.r,mk.g))); mk.rg*=1.-lawn; float asph=mk.r,sett=mk.g,torv=mk.b;
       vec2 gx=dFdx(g),gy=dFdy(g); vec3 gcol=vec3(0.),pn3=vec3(0.);
       if(inC>.003){ mat2 rt2=mat2(.94,.34,-.34,.94); vec2 tg=g*rt2; vec3 wt=vec3((1.-sett)*(1.-torv),sett*(1.-torv),torv)*(1.-asph);
         if(wt.x>.004){ gcol+=wt.x*vec3(.185,.172,.158)*pbC(0,g,gx,gy); pn3+=wt.x*pbN(0,g,gx,gy); }
         if(wt.y>.004){ gcol+=wt.y*vec3(.165,.153,.142)*pbC(1,g,gx,gy); pn3+=wt.y*pbN(1,g,gx,gy); }
         if(wt.z>.004){ vec3 ct=vec3(.215,.208,.20)*pbC(2,tg,gx*rt2,gy*rt2); vec2 gl=abs(fract(tg/vec2(14.,9.))-.5)*vec2(14.,9.); ct=mix(ct,ct*vec3(.85,.42,.26),smoothstep(.105+length(gx+gy),.105-length(gx+gy),min(gl.x,gl.y))); gcol+=wt.z*ct; pn3+=wt.z*pbN(2,tg,gx*rt2,gy*rt2); }
         if(asph>.004){ gcol+=asph*vec3(.070,.069,.067)*pbC(4,g,gx,gy); pn3+=asph*pbN(4,g,gx,gy); }
+        if(lawn>.004){ mat2 rl=mat2(.8,.6,-.6,.8)*.37; vec2 r3=g*rl; float ml=fbm(g*.11+4.),md=fbm(g*.7); gcol=mix(gcol,vec3(.080,.125,.035)*mix(vec3(1.22,1.06,.72),vec3(.80,.95,.88),ml)*(.72+.56*md)*pbC(5,g,gx,gy)*mix(vec3(1.),pbC(5,r3,gx*rl,gy*rl),.6),lawn); pn3=mix(pn3,pbN(5,g,gx,gy),lawn); }
         gcol*=.86+.28*fbm(g*.22+2.); }
       if(inC<.997){ vec2 luv=clamp((g-uRect.xy)/uRect.zw,0.002,0.998),lt=vec2(1.5)/uRect.zw; vec3 lc=.25*(texture2D(tLand,luv+lt).rgb+texture2D(tLand,luv-lt).rgb+texture2D(tLand,luv+vec2(lt.x,-lt.y)).rgb+texture2D(tLand,luv+vec2(-lt.x,lt.y)).rgb); float lum=dot(lc,vec3(.33)); float gr=smoothstep(.02,.24,(lc.g-max(lc.r,lc.b))/max(lc.g,.01)); gr=smoothstep(.40,.58,gr+.34*(fbm(g*.9)-.5)+.12*(vnoise(g*9.)-.5));   // the land map is coarse; break its soft edges into a natural border
         vec3 lcol=vec3(0.),ln=vec3(0.); float mac=fbm(g*.11+4.),mid=fbm(g*.7);
@@ -289,7 +290,7 @@ gmat.onBeforeCompile = sh => {
         if(gr<.996){ lcol+=(1.-gr)*mix(lc,vec3(lum)*vec3(1.03,1.,.96),.7)*(.72+.36*mid+.24*mac)*pbC(4,g,gx,gy); ln+=(1.-gr)*pbN(4,g,gx,gy); }
         gcol=mix(lcol,gcol,step(.003,inC)*inC); pn3=mix(ln,pn3,step(.003,inC)*inC); }
       gcol*=mix(.75,1.,pn3.z);
-      float pn=fbm(g*0.085+11.); float pud=smoothstep(uPud,uPud+0.03,pn+0.03*asph)*inC;
+      float pn=fbm(g*0.085+11.); float pud=smoothstep(uPud,uPud+0.03,pn+0.03*asph)*inC*(1.-lawn);
       float damp=fbm(g*0.6+3.);
       gcol*=mix(1.55,0.75+0.5*damp,uWet);
       float sn=uSnow*smoothstep(0.30,0.55,fbm(g*0.3+5.)+0.42-0.30*asph+0.2*(1.-inC))*(1.-pud);

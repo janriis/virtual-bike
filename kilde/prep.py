@@ -62,7 +62,7 @@ for e in el:
             bld.append(B)
             polys.append(p)
 allb=unary_union(polys)
-trees=[dict(xy=xy(e),s=0.8+0.5*h(e['id'])) for e in el if e['type']=='node' and e.get('tags',{}).get('natural')=='tree']
+trees=[dict(xy=xy(e),s=gadehuse.TREES.get(e['id'],0.8+0.5*h(e['id']))) for e in el if e['type']=='node' and e.get('tags',{}).get('natural')=='tree']
 fountain=[rings(e)[0] for e in el if e.get('tags',{}).get('amenity')=='fountain' and e['type']=='way']
 
 # ---- roads
@@ -75,7 +75,7 @@ for e in el:
     roads.append(dict(pts=pts,hw=t['highway'],name=t.get('name'),surface=t.get('surface'),area=t.get('area')=='yes'))
 squares=[(e['tags']['name'],rings(e)[0]) for e in el if e.get('tags',{}).get('place')=='square' and e['type']=='way']
 
-# ---- ground mask image: R = asphalt, G = sett/cobble (else paving stones)
+# ---- ground mask image: R = asphalt, G = sett/cobble, R+G = grass (else paving stones)
 N=2048; SIZE=560.0
 surf=cairo.ImageSurface(cairo.FORMAT_RGB24,N,N); c=cairo.Context(surf)
 c.scale(N/SIZE,-N/SIZE); c.translate(SIZE/2,-SIZE/2)
@@ -83,6 +83,11 @@ c.set_source_rgb(0,0,0); c.paint(); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_
 def path(pts):
     c.move_to(*pts[0])
     for p in pts[1:]: c.line_to(*p)
+c.set_source_rgb(1,0,0)                          # car parks are asphalt
+for e in el:
+    t=e.get('tags',{})
+    if t.get('amenity')=='parking' and e['type']=='way' and t.get('parking') not in('underground','multi-storey','rooftop') and t.get('surface') in(None,'asphalt'): path(rings(e)[0]); c.fill()
+for p in gadehuse.ASFALT: path(list(p.exterior.coords)); c.fill()
 for pass_ in ('asphalt','sett'):
     for r in roads:
         asph = r['surface']=='asphalt' or (r['surface'] is None and r['hw'] in('residential','tertiary','unclassified','service','primary'))
@@ -102,6 +107,8 @@ for r in roads:
         path(r['pts'])
         if r['area']: c.fill()
         else: c.set_line_width(17 if r['name']=='Jernbanegade' else 7); c.stroke()
+c.set_source_rgb(1,1,0)                          # red + green = grass
+for p in gadehuse.LAWNS: path(list(p.exterior.coords)); c.fill()
 surf.write_to_png('tex_ground_mask.png')
 
 # ---- stops, snapped to named streets
