@@ -5,7 +5,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { makePost } from './post.js';
-import { makeUnder, groundGeometry } from './underpass.js';
+import { joinUnder, groundGeometry } from './underpass.js';
 import { makeBud } from './bud.js';
 
 const D = window.DATA, S = D.scene;
@@ -440,7 +440,7 @@ const TOWN = (() => {
   const flat = l => l.map(d => ({ ...d, b: [Math.min(...d.p.map(q => q[0])), Math.min(...d.p.map(q => q[1])), Math.max(...d.p.map(q => q[0])), Math.max(...d.p.map(q => q[1]))] })), decks = flat(T.deck), walls = flat(T.dwall);
   const has = (d, x, y) => { if (x < d.b[0] || y < d.b[1] || x > d.b[2] || y > d.b[3]) return false; let c = false; const r = d.p; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
   const plane = (d, x, y) => Math.min(d.z[7], Math.max(d.z[6], d.z[4] + d.z[5] * ((x - d.z[0]) * d.z[2] + (y - d.z[1]) * d.z[3])));
-  const UND = makeUnder(T.under);          // the underpass on Vesterskovvej: the only place where the ground lies below 0
+  const UND = joinUnder(T.under.sites);          // the underpass on Vesterskovvej and the cuttings under the railway: the only places where the ground lies below 0
   const LEVEL = { UND, surf(x, y) { const u = UND.surf(x, y); if (u) return u; let fill = 0, top = -1;
       for (const w of UP3) { if (x < w.b[0] - w.r || y < w.b[1] - w.r || x > w.b[2] + w.r || y > w.b[3] + w.r) continue; let bd = 1e9, bz = 0, bb = 0; const P = w.P; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); if (d < bd) { bd = d; bz = a[2] + (b[2] - a[2]) * t; bb = a[3]; } }
         if (bd > w.r) continue; if (bb) { if (bd <= w.hw + 1) top = Math.max(top, bz); } else fill = Math.max(fill, bd <= w.hw + 1 ? bz : bz - (bd - w.hw - 1) / 1.6); } return [fill, top]; },
@@ -519,7 +519,7 @@ const TOWN = (() => {
         if (r.cls === 8) continue;
         for (let s = 0; s <= L; s += 0.7) { const x = a[0] + (b[0] - a[0]) * s / (L || 1), y = a[1] + (b[1] - a[1]) * s / (L || 1), i0 = Math.floor(x - hw - RX0), i1 = Math.floor(x + hw - RX0), j0 = Math.floor(y - hw - RY0), j1 = Math.floor(y + hw - RY0);
           for (let j = Math.max(0, j0); j <= Math.min(GH - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(GW - 1, i1); i++) { if (grid[j * GW + i] === 2 || (grid[j * GW + i] === 1 && (r.cls <= 3 || r.cls === 10) && Math.hypot(RX0 + i + 0.5 - x, RY0 + j + 0.5 - y) < (r.cls === 10 ? 1.8 : 1.5))) grid[j * GW + i] = 0; if (r.cls <= 5) road[(j * GW + i) >> 3] |= 1 << ((j * GW + i) & 7); } } } } }
-  for (const q of T.under.strips) for (const [x, y] of q.p) for (let dy = -1.5; dy <= 1.5; dy += .5) for (let dx = -1.5; dx <= 1.5; dx += .5) if (Math.hypot(dx, dy) < 1.55 && blocked(x + dx, y + dy)) stamp(x + dx, y + dy, 0);      // the paths through the underpass pass close to a few houses
+  for (const q of T.under.strips) for (const [x, y] of q.p) for (let dy = -1.5; dy <= 1.5; dy += .5) for (let dx = -1.5; dx <= 1.5; dx += .5) if (Math.hypot(dx, dy) < 1.55 && blocked(x + dx, y + dy)) stamp(x + dx, y + dy, 0); for (let i = 0; i < T.under.clear.length; i += 2) stamp(T.under.clear[i], T.under.clear[i + 1], 0);      // the paths through the underpass pass close to a few houses
   const roadCell = (x, y) => { const i = Math.floor(x - RX0), j = Math.floor(y - RY0); return i >= 0 && j >= 0 && i < GW && j < GH && (road[(j * GW + i) >> 3] >> ((j * GW + i) & 7)) & 1; };
   const nameAt = (x, y) => { let best = 14, name = ''; const ci = Math.floor((x - RX0) / SG), cj = Math.floor((y - RY0) / SG);
     for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) for (const [a, b, n] of segGrid.get(ci + di + 1000 * (cj + dj)) || []) { const dx = b[0] - a[0], dy = b[1] - a[1]; let t = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1); t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); if (d < best) { best = d; name = n; } }
@@ -556,7 +556,7 @@ const TOWN = (() => {
 
 // ---------------------------------------------------------------- precipitation
 const PU = { uTime: gu.uTime, uCam: { value: new THREE.Vector3() }, uDk: { value: new THREE.Vector4() }, uDs: { value: new THREE.Vector4() } };
-{ const U = D.town.under, r = U.rows.find(r => r[0] >= U.rail[0]), s0 = r[0]; PU.uDk.value.set(r[1], r[2], r[4], -r[3]); PU.uDs.value.set(U.rail[0] - s0, U.rail[1] - s0, U.road[0] - s0, U.road[1] - s0); }
+const DRY = () => TOWN.LEVEL.UND.dry(st.x, st.y, PU.uDk.value, PU.uDs.value);
 function precip(n, isRain) {
   const base = new Float32Array(n * (isRain ? 6 : 3)), end = new Float32Array(n * (isRain ? 2 : 1));
   for (let i = 0; i < n; i++) { const x = Math.random() * 50, y = Math.random() * 30, z = Math.random() * 50; if (isRain) { base.set([x, y, z, x, y, z], i * 6); end.set([0, 1], i * 2); } else base.set([x, y, z], i * 3); }
@@ -950,7 +950,7 @@ function step(dt) {
   TOWN.update(st.x, st.y, scene.fog.far);
   sky.position.copy(camera.position);
   sun.target.position.copy(snapSun(st.x, 0, -st.y)); sun.position.copy(sun.target.position).addScaledVector(sunDir, 250);
-  gu.uTime.value = st.t; PU.uCam.value.copy(camera.position); PED.update(dt); TRAFFIC.update(dt);
+  DRY(); gu.uTime.value = st.t; PU.uCam.value.copy(camera.position); PED.update(dt); TRAFFIC.update(dt);
   if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
 }
 

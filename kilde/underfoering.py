@@ -58,7 +58,8 @@ DECKS = unary_union([Polygon([pt(a, -30), pt(b, -30), pt(b, 30), pt(a, 30)]) for
 assert CUT.is_valid and CUT.geom_type == 'Polygon'
 UPEDGE = {SOVEJ}                                          # traffic on these starts on top of the bridge
 
-def _strip(ids, w, kind, col, lo=S0, hi=S1):
+def _strip(ids, w, kind, col): return _strip_in(ids, CUT, w, kind, col)
+def _strip_in(ids, CUT, w, kind, col):
     """road surface along the mapped ways, a point every 2 m, with the height of the road there"""
     out = []
     for i in ids:
@@ -73,15 +74,9 @@ for q in _strip([46333000], .12, 6, WHITE):
     for o in (1.95, -1.95):
         m = l.offset_curve(o); STRIPS.append(dict(q, p=[[round(v, 2) for v in m.interpolate(min(m.length, 2 * k)).coords[0]] for k in range(int(math.ceil(m.length / 2)) + 1)]))
 
-def split(ln, i):
-    """(piece, sunk?) of a way: the sunk pieces are drawn by the underpass itself; Søvej passes above"""
-    if i == SOVEJ or not ln.intersects(CUT): return [(ln, False)]
-    f = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'LineString' and p.length > .3]
-    return [(p, False) for p in f(ln.difference(CUT))] + [(p, True) for p in f(ln.intersection(CUT))]
-
-def ground(size=16000, n=128):
+def ground(CUT, size=16000, n=128):
     """the big ground plane is a grid of squares; these are the squares the cutting goes through, with the cutting taken out"""
-    c = size / n; x0, y0, x1, y1 = CUT.bounds; cells, rings_ = [], []
+    c = size / n; cells, rings_ = [], []; x0, y0, x1, y1 = CUT.bounds
     for i in range(int((x0 + size / 2) // c), int((x1 + size / 2) // c) + 1):
         for j in range(int((y0 + size / 2) // c), int((y1 + size / 2) // c) + 1):
             q = box(-size / 2 + i * c, -size / 2 + j * c, -size / 2 + (i + 1) * c, -size / 2 + (j + 1) * c)
@@ -94,7 +89,7 @@ def ground(size=16000, n=128):
 # trees and bushes on the banks as in Street View (exact places guessed)
 TREES = [(*pt(s, o), k) for s, o, k in ((30, 20.6, .9), (38, 22.6, 1.1), (47, 21.8, 1.2), (55, 22.8, 1.15), (63, 22, 1.2), (71, 21.8, 1.0), (79, 21.4, .8),
          (84, 20.4, .5), (191, 20, .55), (200, 19.6, .8), (209, 19.4, .9), (219, 18.6, .7), (228, 17.6, .8), (152, 20.4, .45), (193, -14.6, .5), (238, -14.4, .8), (251, -14.6, .7))]
-def out(): return dict(rows=ROWS, rail=RAIL, road=ROAD, stair=STAIR, strips=STRIPS, ground=ground())
+def out(): return dict(rows=ROWS, rail=RAIL, decks=[RAIL, ROAD], stair=STAIR)
 if __name__ == '__main__':
     for r in ROWS[::8]: print(r[0], r[5:])
     print('cut', round(CUT.area), 'm2', [round(v) for v in CUT.bounds], 'steepest', max(abs(b[5] - a[5]) / (b[0] - a[0]) for a, b in zip(ROWS, ROWS[1:]) if b[0] - a[0] > .1))

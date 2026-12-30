@@ -9,7 +9,7 @@ from shapely.strtree import STRtree
 import cairocffi as cairo
 import huse
 import cykel
-import underfoering
+import grave
 
 random.seed(7)
 el = json.load(open('by_osm.json'))['elements']
@@ -396,7 +396,7 @@ CLS = {'primary': 0, 'secondary': 0, 'primary_link': 0, 'trunk': 0, 'tertiary': 
 names, nidx, roads, nroads = [''], {'': 0}, [], 0
 keep = RECT.difference(Point(0, 0).buffer(RC - 14, 64))      # roads overlap the centre's own ground a little so the two blend
 # road bridges over a railway or another road: (bridge id, half width, class (+100 = pavements), deck height, length of the climb at each end). The approaches are found by following the road.
-BRIDGES = [(425177924, 5, 101, huse.HOEJBRO_Z, 112), (23147366, 3.75, 1, 6, 85), (314900937, 4, 0, 6, 110), (314900929, 1.3, 5, 6, 110), (314900934, 1.3, 5, 6, 110), (387175318, 1.3, 5, 6, 110)]
+BRIDGES = [(34943994, 4, 1, 5.8, 100), (285732683, 1.3, 5, 5.8, 100), (45895389, 1.3, 5, 5.8, 95), (315043485, 4.5, 0, 5.8, 110), (425177924, 5, 101, huse.HOEJBRO_Z, 112), (23147366, 3.75, 1, 6, 85), (314900937, 4, 0, 6, 110), (314900929, 1.3, 5, 6, 110), (314900934, 1.3, 5, 6, 110), (387175318, 1.3, 5, 6, 110)]
 HW_AT = {}
 for e in tagged('highway', None, ('way',)):
     for n_ in (e['nodes'][0], e['nodes'][-1]): HW_AT.setdefault(n_, []).append(e)
@@ -424,6 +424,22 @@ for ids, hw_, c_ in UPWAYS:
     for q in st_:
         p_ = ln.interpolate(q); z_ = ZT if s0 - 4 <= q <= s1 + 4 else ZT * ss(q / max(1, s0 - 4)) if q < s0 else ZT * ss((ln.length - q) / max(1, ln.length - s1 - 4)); row += [dm(p_.x), dm(p_.y), int(round(z_ * 100)), 1 if s0 <= q < s1 - .01 else 0]
     elev.append([hw_, c_] + row)
+# Lollandsbanen runs on an embankment and crosses Brovejen on a long viaduct and Engmosevej on a small bridge (Street View, September and October 2025). Guessed: how far out the climb begins.
+RAILCUT = []; RAILUP = [([1168919036, 45895357, 45895356, 45895387, 45895386], [45895357, 45895387], 5.6, 140)]
+for ids, brs, zt, run in RAILUP:
+    ln = grave.axis(ids); spans = [sorted(ln.project(Point(xy(byid[b_]['geometry'][k]))) for k in (0, -1)) for b_ in brs]; a_, b_ = spans[0][0] - run, spans[-1][1] + run
+    ss = lambda t: (lambda u: u * u * (3 - 2 * u))(max(0, min(1, t))); row = []
+    for q in sorted({round(v, 2) for v in [*[a_ + (b_ - a_) * k / round((b_ - a_) / 3) for k in range(round((b_ - a_) / 3) + 1)], *[v for s_ in spans for v in s_]]}):
+        p_ = ln.interpolate(q); z_ = zt * min(ss((q - a_) / (run - 5)), ss((b_ - q) / (run - 5))); row += [dm(p_.x), dm(p_.y), int(round(z_ * 100)), int(any(s_[0] <= q < s_[1] - .01 for s_ in spans))]
+    elev.append([2.2, 8] + row); RAILCUT.append((set(ids), substring(ln, a_, b_).buffer(.5)))
+    for s_ in spans:      # pairs of pillars along the edges of the carriageways, never in a lane or on a path
+        uw = [(LineString([xy(p) for p in e['geometry']]), {'primary': 5.0}.get(e['tags']['highway'], 2.2)) for e in tagged('highway', None, ('way',)) if len(e['geometry']) > 1 and e['id'] not in UPID]; last = s_[0] - 3; uw = [(l, w) for l, w in uw if l.distance(substring(ln, *s_)) < 6]
+        for k in range(int(s_[0] * 5) + 20, int(s_[1] * 5) - 20):
+            q = k / 5; p_, t_ = ln.interpolate(q), ln.interpolate(q + .5); d_ = ((t_.x - p_.x) * 2, (t_.y - p_.y) * 2); f_ = huse.frame((p_.x, p_.y), d_); c2 = [f_(0, -1.5), f_(0, 1.5)]
+            if q - last < 8 or any(l.distance(Point(c_)) < w + .5 for l, w in uw for c_ in c2): continue
+            last = q
+            for y_ in (-1.5, 1.5): r_ = [f_(-.45, y_ - .45), f_(.45, y_ - .45), f_(.45, y_ + .45), f_(-.45, y_ + .45)]; h_ = huse.House(0, 'bropille'); h_.foot = Polygon(r_); h_.block(r_, 0, zt - .8, (.36, .355, .34)); hand.append(h_.out()); dwall.append(dict(p=r_, z=[0] * 8))
+            print('rail pier', round(q - s_[0], 1))
 tails = []
 for bid, hw_, c_, zt, run in BRIDGES:
     b = byid[bid]; A_, ia = follow(b, 0, run); B_, ib = follow(b, -1, run); mid = [xy(p) for p in b['geometry']]; la, lb = LineString(A_), LineString(B_); ra, rb_ = min(run, la.length), min(run, lb.length); lm = LineString(mid)
@@ -454,14 +470,14 @@ def add_line(ln, cls, name):
 road_lines = []
 for e in tagged('highway', None, ('way',)):
     t = e['tags']
-    if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' or e['id'] in huse.OFFGROUND or e['id'] in (698045410, 830219522, 1076528798, 1076528797, 874891188): continue
+    if t['highway'] not in CLS or t.get('area') == 'yes' or len(e['geometry']) < 2 or t.get('tunnel') == 'yes' and e['id'] not in grave.OPENED or e['id'] in huse.OFFGROUND or e['id'] in (698045410, 830219522, 1076528798, 1076528797, 874891188): continue
     ln = LineString([xy(p) for p in e['geometry']])
-    for ln_, sunk_ in underfoering.split(ln, e['id']): add_line(ln_, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else 3 if e['id'] in gadehuse.ASFSTI else 2 if e['id'] in cykel.NARROW else gadehuse.KLASSE[e['id']] if e['id'] in gadehuse.KLASSE else CLS[t['highway']]) + (20 if e['id'] in UPID or sunk_ else 0), t.get('name', ''))
+    for ln_, sunk_ in grave.split(ln, e['id']): add_line(ln_, (9 if t.get('name') == 'Jernbanegade' and t['highway'] == 'pedestrian' else 3 if e['id'] in gadehuse.ASFSTI else 2 if e['id'] in cykel.NARROW else gadehuse.KLASSE[e['id']] if e['id'] in gadehuse.KLASSE else CLS[t['highway']]) + (20 if e['id'] in UPID or sunk_ else 0), t.get('name', ''))
     road_lines.append(ln)
 for ln_, c_, n_ in tails: add_line(ln_, c_, n_)
 for p_, w_ in gadehuse.LANES: add_line(LineString(p_), 10, '')
 for e in tagged('railway', ('rail',), ('way',)):
-    if len(e['geometry']) > 1 and e['tags'].get('tunnel') != 'yes': add_line(LineString([xy(p) for p in e['geometry']]), 8 + (20 if e['id'] in UPID else 0), '')
+    if len(e['geometry']) > 1 and e['tags'].get('tunnel') != 'yes': [add_line(g_, 8 + (20 if e['id'] in UPID else 0), '') for l_ in [LineString([xy(p) for p in e['geometry']])] for g_ in [next((l_.difference(z_) for i_, z_ in RAILCUT if e['id'] in i_), l_)] if not g_.is_empty]
 print('road pieces', nroads, 'names', len(names))
 
 # ------------------------------------------------------------------ trees: mapped ones, tree rows, and scattered trees in woods and parks
@@ -501,9 +517,10 @@ ELN = [(LineString([(r[i] / 10, r[i + 1] / 10) for i in range(2, len(r), 4)]), r
 trees = [t for t in trees + htrees if not any(l.distance(Point(t[0], t[1])) < w for l, w in ELN) and not any(d.distance(Point(t[0], t[1])) < .8 for d in DKP) and not YDP.contains(Point(t[0], t[1]))]; print('trees', len(trees))
 
 pz = lambda l: [dict(p=[[round(a, 2), round(b, 2)] for a, b in d['p']], z=[round(v, 4) for v in d['z']], **({'tall': 1} if d.get('tall') else {})) for d in l]      # cycling surfaces above the ground and walls that only count at their own height
-n_ = len(trees); trees = [t for t in trees if not underfoering.FLOOR.buffer(.8).contains(Point(t[0], t[1])) and not underfoering.DECKS.contains(Point(t[0], t[1]))] + underfoering.TREES; trees = [t for t in trees if not cykel.TRACKBED.contains(Point(t[0], t[1]))]; print('trees taken off the cycle tracks', n_ - len(trees))
+n_ = len(trees); trees = [t for t in trees if not grave.FLOOR.buffer(.8).contains(Point(t[0], t[1])) and not grave.DECKS.contains(Point(t[0], t[1]))] + grave.TREES; trees = [t for t in trees if not cykel.TRACKBED.contains(Point(t[0], t[1]))]; print('trees taken off the cycle tracks', n_ - len(trees))
+from shapely.strtree import STRtree as ST_; BT_ = [b for b in bpolys]; BTREE_ = ST_(BT_)
 out = dict(rect=[round(X0, 1), round(Y0, 1), round(X1, 1), round(Y1, 1)], rc=RC, pal=PAL, names=names,
-           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, bars=[v for b_ in hospital.BARS for v in b_], deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), under=underfoering.out(), signs=tsigns, pois=tpois, roads=roads, lanes=[v for t_, p_, w_ in cykel.lanes() for v in [t_, int(w_ * 10)] + enc(p_)],
+           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, bars=[v for b_ in hospital.BARS for v in b_], deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), under=grave.out(lambda p: [BT_[k] for k in BTREE_.query(p.buffer(1.2))]), signs=tsigns, pois=tpois, roads=roads, lanes=[v for t_, p_, w_ in cykel.lanes() for q_ in grave.dry(p_) for v in [t_, int(w_ * 10)] + enc(q_)],
            water=[[enc(list(g.exterior.coords)[:-1])] + [enc(list(r.coords)[:-1]) for r in g.interiors if Polygon(r).area > 20] for g in water],
            trees=[v for t in trees for v in (dm(t[0]), dm(t[1]), int(round(t[2] * 100)))])
 json.dump(out, open('town.json', 'w'), separators=(',', ':'))

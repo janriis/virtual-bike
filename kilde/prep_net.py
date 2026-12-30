@@ -2,7 +2,7 @@
 import json, math, random, collections
 import numpy as np
 from geo import *
-import huse, hospital, cykel, underfoering
+import huse, hospital, cykel, grave
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
@@ -15,7 +15,7 @@ el = json.load(open('by_osm.json'))['elements']; T = json.load(open('town.json')
 X0, Y0, X1, Y1 = T['rect']; RECT = box(X0 + 20, Y0 + 20, X1 - 20, Y1 - 20)
 CLS = {'primary': 0, 'secondary': 0, 'primary_link': 0, 'trunk': 0, 'tertiary': 1, 'tertiary_link': 1, 'residential': 2, 'unclassified': 2, 'living_street': 2, 'service': 3, 'track': 4, 'cycleway': 5, 'footway': 6, 'path': 6, 'pedestrian': 7}
 WID = [9, 7.5, 6, 3.4, 3, 2.6, 1.8, 6]
-ways = [e for e in el if e['type'] == 'way' and e.get('tags', {}).get('highway') in CLS and e['tags'].get('area') != 'yes' and e['tags'].get('tunnel') != 'yes' and len(e['geometry']) > 1 and e['id'] not in huse.OFFGROUND]
+ways = [e for e in el if e['type'] == 'way' and e.get('tags', {}).get('highway') in CLS and e['tags'].get('area') != 'yes' and (e['tags'].get('tunnel') != 'yes' or e['id'] in grave.OPENED) and len(e['geometry']) > 1 and e['id'] not in huse.OFFGROUND]
 use = collections.Counter()
 for e in ways:
     for n in set(e['nodes']): use[n] += 1
@@ -45,11 +45,11 @@ for e in ways:
         if use[nd[k]] > 1 or k == len(nd) - 1:
             pts = P[st:k + 1]; ln = LineString(pts)
             if ln.length > 0.6 and all(RECT.contains(Point(p)) for p in pts):
-                m = ln.interpolate(0.5, normalized=True); urban = len(near(m, 38)) >= 2 and not (c <= 2 and e['id'] != underfoering.SOVEJ and ln.intersection(underfoering.CUT).length > 5)      # people on foot take the paths through the underpass, not the lanes
+                m = ln.interpolate(0.5, normalized=True); urban = len(near(m, 38)) >= 2 and not (c <= 2 and e['id'] != grave.SOVEJ and ln.intersection(grave.CUT).length > 5)      # people on foot take the paths through the underpass, not the lanes
                 left = [g for g in getattr(ln.difference(CLOSED), 'geoms', [ln.difference(CLOSED)]) if g.length > 2] if ln.intersects(CLOSED) else [ln]      # a road closed for building works ends blind on both sides
                 for j, g in enumerate(left):
                     end = lambda q, n, m: N(n) if math.dist(q, pts[m]) < .01 else N((e['id'], k, j, m))
-                    E.append(dict(sunk=e['id'] in underfoering.LANES and g.intersection(underfoering.CUT).length > 5, name=t.get('name', ''), up=e['id'] in UPID or e['id'] in underfoering.UPEDGE, c=c, ow=ow, sp=sp, a=end(g.coords[0], nd[st], 0), b=end(g.coords[-1], nd[k], -1), ln=g, pts=list(g.simplify(0.15).coords), urban=urban, rb=rb, L=g.length))
+                    E.append(dict(sunk=e['id'] in grave.LANES and g.intersection(grave.CUT).length > 5, name=t.get('name', ''), up=e['id'] in UPID or e['id'] in grave.UPEDGE, c=c, ow=ow, sp=sp, a=end(g.coords[0], nd[st], 0), b=end(g.coords[-1], nd[k], -1), ln=g, pts=list(g.simplify(0.15).coords), urban=urban, rb=rb, L=g.length))
             st = k
 def scc(ok):                                  # directed edges that can go on for ever without a U-turn or a dead end
     D = [(i, d) for i, e in enumerate(E) if ok(e) for d in ((0,) if e['ow'] else (0, 1))]
@@ -71,7 +71,7 @@ drv = [e for e in E if e['c'] <= 3]; dt = STRtree([e['ln'] for e in drv]); LANE 
 def put(x, y, th, own=None, clear=0.9):
     g = translate(rotate(CB, -math.degrees(th), origin=(0, 0)), x, y); k = (int(x // 8), int(y // 8))
     if not RECT.contains(g) or near(g, 0.35): return False
-    if huse.NOSTOP.contains(Point(x, y)) or cykel.NOSTOP.contains(Point(x, y)) or underfoering.CUT.contains(Point(x, y)): random.randrange(1 << 16); return False
+    if huse.NOSTOP.contains(Point(x, y)) or cykel.NOSTOP.contains(Point(x, y)) or grave.CUT.contains(Point(x, y)): random.randrange(1 << 16); return False
     for i in range(-1, 2):
         for j in range(-1, 2):
             if any(g.distance(q) < 0.45 for q in cell[(k[0] + i, k[1] + j)]): return False
