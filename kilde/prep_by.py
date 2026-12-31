@@ -234,7 +234,7 @@ def wrap_corners(ring, kinds, sg, own, full):
                 kinds.pop(j); ring = ring[:j + 1] + [at_(s0 + w if step > 0 else s0)] + ring[j + 1:]; kinds = {(q_ + 1 if q_ > j else q_): v_ for q_, v_ in kinds.items()}; kinds[j if step > 0 else j + 1] = k
     return ring, kinds, sg
 # Nordic Sugar: heights and colours judged from Street View Oct 2025. cyl = [x, y, radius, height, top radius, r, g, b]; box = [x, y, width, depth, turn, z0, z1, r, g, b]
-FACT = {150356957: (13, (0.22, 0.24, 0.25)), 614429226: (40, (0.80, 0.80, 0.77)), 150476563: (17, (0.46, 0.48, 0.49)), 150356955: (12, (0.55, 0.56, 0.56)), 150356956: (15, (0.50, 0.21, 0.14)), 614430689: (14, (0.62, 0.62, 0.60)), 614428293: (16, (0.30, 0.32, 0.33)), 150356954: (6, (0.60, 0.62, 0.62))}
+FACT = {150356957: (13, (0.22, 0.24, 0.25)), 614429226: (40, (0.80, 0.80, 0.77)), 150476563: (10, (0.33, 0.20, 0.15)), 150356955: (12, (0.55, 0.56, 0.56)), 150356956: (15, (0.50, 0.21, 0.14)), 614430689: (14, (0.62, 0.62, 0.60)), 150356954: (6, (0.60, 0.62, 0.62))}
 CONC = [0.62, 0.62, 0.59]; tq = math.radians(-38)
 CYL = [[224.8 + dx * math.cos(tq) - dy * math.sin(tq), -937.3 + dx * math.sin(tq) + dy * math.cos(tq), 3.3, 31, 3.3] + CONC for dx in (-3.1, 3.1) for dy in (-3.1, 3.1)] + [[437, -695, 3.2, 63, 2.1, 0.36, 0.20, 0.15], [434, -673, 1.1, 52, 1.0, 0.45, 0.46, 0.47], [440, -677, 1.1, 52, 1.0, 0.45, 0.46, 0.47]]
 BOX3 = [[224.8, -937.3, 22, 15, -38, 0, 5.2, 0.52, 0.56, 0.57], [224.8, -937.3, 6.5, 6.5, -38, 5.2, 44] + CONC]
@@ -526,7 +526,7 @@ pz = lambda l: [dict(p=[[round(a, 2), round(b, 2)] for a, b in d['p']], z=[round
 trees = [t for t in trees if t[2]]; n_ = len(trees); trees = [t for t in trees if not grave.FLOOR.buffer(.8).contains(Point(t[0], t[1])) and not grave.DECKS.contains(Point(t[0], t[1]))] + grave.TREES; trees = [t for t in trees if not cykel.TRACKBED.contains(Point(t[0], t[1]))]; print('trees taken off the cycle tracks', n_ - len(trees))
 from shapely.strtree import STRtree as ST_; BT_ = [b for b in bpolys]; BTREE_ = ST_(BT_)
 out = dict(rect=[round(X0, 1), round(Y0, 1), round(X1, 1), round(Y1, 1)], rc=RC, pal=PAL, names=names,
-           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, bars=[v for b_ in hospital.BARS for v in b_], deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), under=grave.out(lambda p: [BT_[k] for k in BTREE_.query(p.buffer(1.2))]), signs=tsigns, pois=tpois, roads=roads, lanes=[v for t_, p_, w_ in cykel.lanes() + gadehuse.brovejen.STRIBER for q_ in grave.dry(p_) for v in [t_, int(w_ * 10)] + enc(q_)],
+           rings=rings_o, attr=attr, elev=elev, cyl=[[round(v, 2) for v in c_] for c_ in CYL], box3=BOX3, label=LABEL + gadehuse.sukker.SKILTE, shops=shops, blank=blank, deco=deco, pylons=pylons, hand=hand, hblock=hblock, bars=[v for b_ in hospital.BARS for v in b_], deck=pz(deck), dwall=pz(dwall), upid=sorted(UPID), under=grave.out(lambda p: [BT_[k] for k in BTREE_.query(p.buffer(1.2))]), signs=tsigns, pois=tpois, roads=roads, lanes=[v for t_, p_, w_ in cykel.lanes() + gadehuse.brovejen.STRIBER for q_ in grave.dry(p_) for v in [t_, int(w_ * 10)] + enc(q_)],
            water=[[enc(list(g.exterior.coords)[:-1])] + [enc(list(r.coords)[:-1]) for r in g.interiors if Polygon(r).area > 20] for g in water],
            trees=[v for t in trees for v in (dm(t[0]), dm(t[1]), int(round(t[2] * 100)))])
 json.dump(out, open('town.json', 'w'), separators=(',', ':'))
