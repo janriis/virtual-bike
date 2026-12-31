@@ -70,15 +70,6 @@ def build(v):
     def lawn(P, u0, u1, d0, d1): P.ground(u0, u1, d0, d1, LAWN)
 
     # ====================== Danmarksvej, north part, west side (from Norgesvej southwards) ======================
-    P = house(DnP, 614427290, BRICK)                             # red brick bungalow on the corner, white barge board
-    P.roof(.6, 14.2, 10.6, 22.0, GBR, 1.9, 'x', wall=BRICK)
-    for u in (3.0, 6.6, 10.4): P.win(u, 1.0, 1.05, 2.15, nx=1)
-    P.win(14.0, 1.2, side='R', frame=WHITE)
-    P.hedge((-1.0, 6.0), (15.8, 6.0), 1.55); P.hedge((15.8, 6.0), (15.8, 24), 1.55)
-
-    P = house(DnP, 614429476, BRICK, sides='')                   # behind it along Norgesvej: steep red tiles
-    P.roof(1.0, 17.4, 29.0, 38.5, RTILE, 3.2, 'd')
-
     P = plot(DnP, 614431436); P.walls(BRICK, open_=[(-.5, 6.0, 10.5, 19.3)], sides='', frame=DARK)   # brown hipped roof, carport
     P.roof(1.0, 21.6, 12.0, 23.8, BTILE, 1.8, 'x', hip=True); P.carport(.3, 6.0, 11.3, 19.2, DWOOD)
     P.ground(.2, 6.0, 4.8, 19.2, PAVER); P.hedge((6.3, 6.0), (22.5, 6.0), 1.5); P.tree(20.5, 8.5, .55)
@@ -106,20 +97,6 @@ def build(v):
     P.roof(.3, 13.0, 11.0, 21.5, GRY, 1.8, 'x', wall=RENDER); P.hedge((-.5, 6.0), (14.0, 6.0), 2.0, GRN, 1.0); spruce(P, 13.6, 8.5, 6.0, 1.3)
 
     # ====================== Danmarksvej, north part, east side ======================
-    P = house(DnP, 614427805, RENDER, sides='')                  # white render with a red brick middle, red tiles (towards Norgesvej)
-    P.roof(.3, 13.6, 19.5, 30.5, RTILE, 3.0, 'x', wall=RENDER); P.flat(12.8, 16.8, 17.5, 24.0, WH)
-    P.chimney(9.5, 25.0, 3.0, 6.6, BRICK[:3], .7)
-
-    P = house(DnP, 614428330, BRICK, sides='')                   # red brick bungalow, big white window, picket fence
-    P.roof(.2, 12.6, 17.6, 32.0, DGR, 1.7, 'x', wall=BRICK); P.roof(2.6, 9.0, 11.0, 20.0, DGR, 1.5, 'd')
-    P.win(5.8, 2.8, .7, 2.2, nx=3)
-    fence(P, (-.5, 5.8), (13.5, 5.8), 1.0, (.24, .2, .16)); lawn(P, -.5, 13.5, 6.0, 11.0)
-
-    P = house(DnP, 614428325, BRICK, sides='')                   # red brick, steep red roof with a dormer to Norgesvej
-    P.roof(.4, 15.6, 12.8, 21.4, RTILE, 3.3, 'd')
-    P.block(6.4, 9.0, 13.3, 15.4, 3.4, 4.6, BRICK[:3], RTILE)
-    P.hedge((-1.0, 6.0), (17.0, 6.0), 1.7, GRN, .9)
-
     P = house(DnP, 614427177, BRICK)                             # one and a half storeys, two skylights, low flat wing in front
     P.roof(5.4, 15.4, 11.8, 24.0, RTILE, 3.4, 'x'); P.flat(.2, 8.0, 21.0, 24.6, WH)
     P.roof(.2, 8.0, 20.9, 24.4, DGR, .25, 'x', e=2.8)

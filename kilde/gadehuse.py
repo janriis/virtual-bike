@@ -3300,6 +3300,8 @@ import freuchen                                           # Peter Freuchensvej, 
 HOUSES += freuchen.HOUSES; CLEAR += freuchen.CLEAR; PAVED += freuchen.PAVED; LAWNS += freuchen.LAWNS; TREES.update(freuchen.TREES)
 import groenland                                          # Grønlandsvej, in its own file
 HOUSES += groenland.HOUSES; CLEAR += groenland.CLEAR; PAVED += groenland.PAVED; LAWNS += groenland.LAWNS; TREES.update(groenland.TREES)
+import norgesvej                                          # Norgesvej, in its own file
+HOUSES += norgesvej.HOUSES; CLEAR += norgesvej.CLEAR; PAVED += norgesvej.PAVED; LAWNS += norgesvej.LAWNS; TREES.update(norgesvej.TREES)
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}

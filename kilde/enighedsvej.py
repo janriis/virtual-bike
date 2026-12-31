@@ -233,24 +233,25 @@ def build(G):
     h.pois = [('Spar', 'butik', 'madvarer', f.p(w * .35, 0, .1)[:2]), ('Bageriet Bendix & Lyng', 'mad', 'cafe', f.p(w * .83, 0, .1)[:2])]
 
     # ---- the long flats between Østerbrogade and Vesterskovvej
+    def G3_(name): return name == 'Enighedsvej 68-72'
     def lang_blok(name, i, gavle=False, **kw):
-        h = villa(name, i, D=kw.get('D'), wall=RED, roof=RT, axis='s', hip=(0, 0), e=8.1, r=3.4); f = h.F[0]; w = f.L
+        h = villa(name, i, D=kw.get('D'), wall=RED, roof=RT, axis='s', hip=(0, 0), e=8.1 if G3_(name) else 7.1, r=3.4 if G3_(name) else 5.4); f = h.F[0]; w = f.L; G3 = G3_(name)      # 68-72 has three floors, the others two floors over a basement
         n = max(2, round(w / 10.2)); u = w / n
         for k in range(n):
             x0 = k * u; m = x0 + u / 2
             if gavle:       # white bays with a small gable breaking the eaves
                 f.rect(m - 1.55, m + 1.55, .2, 1.1, B(.22, .08, .055), .1)
                 f.rect(m - 1.5, m + 1.5, 1.1, h.e, (.62, .63, .62), .35)
-                for z in (1.9, 4.6, 7.0): f.window(m, z, z + 1.35, 2.5, 4, 2, WHITE, .08, .37)
+                for z in (1.9, 4.6, 7.0) if G3 else (2.55, 5.15): f.window(m, z, z + 1.35, 2.5, 4, 2, WHITE, .08, .37)
                 for s in (-1.75, 1.5): f.box(m + s, m + s + .25, 0, h.e, ORED, .42, 0)
                 front_gable(h, m - 1.9, m + 1.9, 1.7, (.62, .63, .62), RT, WHITE, .5, [(m, h.e + .05, h.e + 1.05, 2.3, 4, 1)])
             else:           # white stair bay with the entrance
                 f.rect(m - 1.25, m + 1.25, .1, h.e - .6, (.66, .66, .64), .04)
                 door(h, f, m, .25, (.55, .57, .58), False, 1.6)
-                for z in (3.5, 6.0): f.window(m, z, z + 1.2, 2.2, 3, 1, WHITE, .08, .06)
+                for z in (3.5, 6.0) if G3 else (3.7, 5.35): f.window(m, z, z + (1.2 if G3 else 1.0), 2.2, 3, 1, WHITE, .08, .06)
             for x in (x0 + u * .11, x0 + u * .25, x0 + u * .75, x0 + u * .89) if not gavle else (x0 + u * .12, x0 + u * .88):
-                if not gavle: f.window(x, .25, .8, 1.0, 2, 1, WHITE, .07)
-                for z in (1.9, 4.5, 6.8): windows(f, [x], 1.35, z, z + 1.3, 2, 1)
+                if not gavle or not G3: f.window(x, .25 if G3 else .65, .8 if G3 else 1.15, 1.0, 2, 1, WHITE, .07)
+                for z in (1.9, 4.5, 6.8) if G3 else (2.6, 5.2): windows(f, [x], 1.35, z, z + 1.3, 2, 1)
             skylights(h, (x0 + u * .18, x0 + u * .5, x0 + u * .82), 1.2 if not gavle else 1.0)
         f.box(-.1, w + .1, h.e - .14, h.e + .02, (.55, .56, .56), .24, 0)
         for x in (w * .27, w * .76): chimney(h, x, h.F[1].L * .5, h.e + h.r - .7, h.e + h.r + 1.0)
@@ -258,7 +259,8 @@ def build(G):
         if syd: [syd.window(syd.L * .55, z, z + .6, .6, 1, 1, WHITE, .09, .05) for z in (.75, 3.1, 5.6, 8.1)]      # the gable to Gedservej has only a few small windows
         for g in (h.F[1], h.F[3], h.F[2]):
             if g is syd: continue
-            for z in (1.9, 4.5, 6.8): windows(g, [g.L * t for t in ((.3, .7) if g.L < 20 else [(j + .5) / 10 for j in range(10)])], 1.2, z, z + 1.3, 2, 1)
+            if not G3 and g is not h.F[2]: [g.window(g.L * .5, z, z + .62, .6, 1, 1, WHITE, .09, .05) for z in (3.6, 6.6, 9.6)]; continue      # the gables have only three small windows, one above the other
+            for z in (1.9, 4.5, 6.8) if G3 else (2.6, 5.2): windows(g, [g.L * t for t in ((.3, .7) if g.L < 20 else [(j + .5) / 10 for j in range(10)])], 1.2, z, z + 1.3, 2, 1)
         return h
     # The long blocks are stepped (two bars offset about 3 m), and 68-72 has a cross wing at its north end.
     # One rectangle round the whole outline reaches out into the road, so each part is built by itself (map corners).
