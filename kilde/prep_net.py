@@ -172,9 +172,9 @@ for name, cx, cy, R, off in SIGJ:
             l0 = la(q.coords[0]); lo, hi = (l0 - w + .3, l0 + w - .3) if E[i]['ow'] else (l0 + .15, l0 + w - .3); J['lines'] += [*P(S_, (lo + hi) / 2), th, hi - lo]
         def pole(l, side, car, ped):
             if not (car or ped): return True
-            for k in range(0, 56):
-                x, y = P(S_ - .3 + (k // 2) * .3 * (1 if k % 2 else -1), l + side * (.45 + (k % 5) * .12))
-                if lane_free(x, y, .35) and not near(Point(x, y), .2): break
+            for out_, k in [(o_, k) for o_ in (0, 1.0, 1.6, 2.2) for k in range(0, 56)]:                         # behind a raised cycle track, never on it
+                x, y = P(S_ - .3 + (k // 2) * .3 * (1 if k % 2 else -1), l + side * (.45 + out_ + (k % 5) * .12))
+                if lane_free(x, y, .35) and not near(Point(x, y), .2) and not cykel.TRACKBED.contains(Point(x, y)): break
             else: return False
             J['poles'] += [x, y, tall if car else 0]
             if car: J['heads'] += [x, y, th, 2 if tall else 0, r['g']]

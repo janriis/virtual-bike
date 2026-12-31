@@ -176,7 +176,7 @@ def build(G):
     # ================================================= the east side (odd numbers), from north to south
     def nr1(h, f, w):
         windows(f, (w * .5,), min(1.5, w * .14), 2.2, 3.5); windows(f, (w * .5,), 1.4, 4.3, 5.6)
-    gavlhus('Enighedsvej 1', 614431445, RED, MT, e=5.3, r=4.6, lower=(.24, .76), upper=(.24, .76), extra=nr1, hedge=None, cut=(.22, .80), D=11)
+    # the corner house once called Enighedsvej 1 is Østre Alle 70, now in oestrealle.py
     mansardhus('Enighedsvej 3', 614429400, PALE, RT, 'left', base=(.45, .40, .24), hedge=None)
     def nr5(h, f, w):
         front_gable(h, w * .42, w * .97, 2.7, RED, BT, (.55, .56, .56), 0, [(w * .69, h.e - .1, h.e + 1.15, 1.7, 3, 2)])
