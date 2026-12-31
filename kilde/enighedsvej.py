@@ -315,8 +315,6 @@ def build(G):
     for s, x in ((-1, 0), (1, h.F[0].L)): h.F[0].poly([(x + s * .3, h.e - .35), (x, h.e - .35), (h.F[0].L / 2, h.e + h.r - .2), (h.F[0].L / 2, h.e + h.r + .1)], BLACK, .32)
     boundary(h, 'h')
     bungalow('Enighedsvej 20, hjoernehuset', 614431110, YEL, BT, False, hedge='H', e=2.8, r=2.4, win=(3.0, 6.0, 9.0, 12.5, 16.0, 20.0))
-    blok('Enighedsvej 22', 614430197, RED, RT, 2, (), (.08, .2, .3, .42, .52, .62, .74, .9), (), hedge='h', gap=(.92, 1.0), stair=False, base=1.3, ww=1.1, D=14)
-    blok('Enighedsvej 24-28', 614431089, RED, RT, 2, (.2,), (.08, .2, .32, .44, .56, .68, .8, .92), (), hedge='f', base=.8, ww=1.6, D=14, fr=(.10, .07, .05), stair=False)
     blok('Enighedsvej 30', 614429952, ORED, RT, 3, (.2, .76), (.09, .38, .62, .92), (.09, .38, .62, .92))
     blok('Enighedsvej 32', 614430442, RED, RT, 3, (.24, .76), (.11, .5, .89), (.11, .39, .61, .89))
     blok('Enighedsvej 34', 614428973, ORED, RT, 3, (.52,), (.2, .82), (.2, .82), ww=1.7)
