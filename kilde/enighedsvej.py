@@ -209,18 +209,7 @@ def build(G):
         front_gable(h, w * .3, w * .72, 2.7, RED, RT, BT, .3, [(w * .42, h.e - .2, h.e + .9, 1.0, 1, 1), (w * .6, h.e - .2, h.e + .9, 1.0, 1, 1)]); door(h, f, w * .46, 1.6, WHITE, True, .9)
     h = villa('Enighedsvej 33', 614428704, wall=RED, roof=RT, axis='s', hip=(0, 0), e=4.2, r=4.4); nr33(h, h.F[0], h.F[0].L); boundary(h, 'h')
     laengehus('Enighedsvej 35-59 raekkehuse', 614428969, YEL, RT, 10.4, 'f', D=9.0, e=2.7, r=3.0)
-    blok('Enighedsvej 61', 492843320, RED, RT, 1, (), (.08, .2, .31, .43, .55, .67, .78, .93), (.86,), base=3.1, D=9.6, r=3.2, stair=False, ww=1.1)
-    h53 = H[-1]; f = h53.F[0]; w = f.L
-    f.rect(0, w, 0, .45, (.30, .29, .27), .03)
-    for x in (w * .07, w * .29): f.window(x, 1.25, 2.55, 1.2, 1, 1, WHITE, .08)
-    door(h53, f, w * .18, .35, (.55, .57, .58), False)
-    G.shop(h53, f, w * .38, w * .58, 'neutral', None, (.62, .62, .60), .6, 2.7, None, pane=1.8)
-    door(h53, f, w * .63, .25, (.62, .63, .63), False, 1.0); f.label(w * .63, 2.0, .8, .35, .09, 'Art in Inks', '#f0d060', '#141018'); f.label(w * .63, 1.55, .8, .22, .09, 'SCHLOTFELDT TATTOO', '#ffffff', '#141018')
-    for x, t in ((w * .73, 'MICHELLE SCHLOTFELDT'), (w * .85, 'MELISSA LANDSCHOF')):
-        f.rect(x - 1.05, x + 1.05, .6, 2.75, WHITE, .04); f.rect(x - .97, x + .97, .68, 2.67, (.02, .016, .03), .055); f.label(x, 2.4, 1.85, .28, .07, t, '#e8d080')
-        for dx, z in ((-.55, 1.65), (0, 1.75), (.55, 1.65), (-.3, 1.05), (.3, 1.05)): f.rect(x + dx - .22, x + dx + .22, z - .28, z + .28, (.22, .09, .07), .065)
-    f.poly([(w * .665 - 1.1, 2.45), (w * .665 + 1.1, 2.45), (w * .665, 3.2)], (.07, .03, .10), .9)
-    h53.pois = [('Art in Inks', 'butik', 'generic', f.p(w * .63, 0, .1)[:2])]
+    # no. 53 on the corner of Oesterbrogade (OpenStreetMap 492843320) is in oesterbrogade5.py
     blok('Enighedsvej 57', 492843319, RED, RT, 1, (), (.12, .31, .52, .73, .92), (), base=3.1, D=9.6, r=3.0, stair=False, ww=1.2)
     h57 = H[-1]; f = h57.F[0]; w = f.L
     G.shop(h57, f, .2, w * .44, 'frisor', 'SALON BERNER', (.55, .56, .57), .7, 2.6, .25, fas=(.035, .04, .055), pane=2.0)
@@ -345,12 +334,7 @@ def build(G):
     blok('Enighedsvej 38-40', 614430877, RED, RT, 3, (.18, .82), (.08, .3, .5, .7, .92), (.08, .3, .7, .92), ww=1.6)
     blok('Enighedsvej 42', 614428371, B(.42, .33, .18), FELT, 3, (.45,), (.18, .78), (), r=1.4, ww=1.8)
     # the corner houses at Oesterbrogade (nos. 82, 87 and 89 there) are in oesterbrogade4.py
-    # ---- the paint shop: dark boarded hall, with the drive in front of it
-    h = villa('Paint S, hallen', 614430076, cut=(.05, .6), D=18, wall=BOARD, roof=(.06, .06, .065), axis='t', hip=(0, 0), e=3.6, r=2.2); f = h.F[0]; w = f.L
-    for i in range(int(w / .32)): f.rect(.2 + i * .32, .235 + i * .32, 0, 3.6, (.025, .03, .033), .015)
-    f.rect(w * .35, w * .62, 0, 2.8, (.55, .56, .56), .03); f.label(w * .15, 1.6, 2.2, 1.0, .06, 'Paint S', '#ffffff', '#123a8a'); h.pois = [('Paint S', 'butik', 'generic', f.p(w * .5, 0, .2)[:2])]
-    boundary(h, 'h', (.25, .75))
-    blok('Enighedsvej 48', 614430302, RED, BT, 2, (.5,), (.22, .78), (), r=3.4, base=.5, ww=1.3, D=9, stair=False)
+    # the hall of point S and its shed (OpenStreetMap 614430302) are in oesterbrogade5.py
 
     # the drive in front of no. 61-63's old garage
     bungalow('Enighedsvej 51, garagen', 614431584, RED, FELT, False, hedge=None, win=(1.5,), e=2.5, r=.2)

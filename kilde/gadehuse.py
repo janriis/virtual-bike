@@ -4,7 +4,8 @@
 # Jernbanegade: pictures from August 2018 (west of Tvaergade; Google also labels them July 2022, but they were taken in 2018) and October 2025 (the crossings at both ends). Shop names: OpenStreetMap, December 2026.
 import json, math, os
 from shapely.geometry import LineString, Point, Polygon
-from shapely.ops import unary_union, substring
+from shapely.prepared import prep
+from shapely.ops import clip_by_rect, unary_union, substring
 import sys
 import huse
 import enighedsvej
@@ -3143,7 +3144,7 @@ def frisegade_syd():
     slut(h, ('Lokalhistorisk Arkiv, Museet Falsters Minder', 'kultur', 'museum', f.p(X(78.1), 0, 2.0)[:2]))
     return H
 
-TREES = {2321033292: 2.0, 2321034740: .5, 2321034763: .45, 2321034773: .5, 2321037331: 0, 2321032948: 0, **dict.fromkeys((2321031989, 2321032006, 2321032028, 2321032044, 2321032055, 2321032097, 2321032144, 2321032177, 2321032237, 2321032346, 2321032417, 2321032470, 2321032509, 2321032526, 2321032539, 2321032546, 2321032552, 2321032558, 2321032568, 2321032618, 2321032632, 2321032640, 2321032656, 2321032701, 2321032724, 2321032733, 2321032800, 2321032826, 2321032845, 2321032862, 2321032880, 2321032764, 2321032795, 2321032805, 2321032819, 2321032872, 2321033037, 2321033134), 0)}         # 0 = no longer there; the big chestnut on Kirkepladsen
+TREES = {2321031160: 0, 2321031170: 0, 2321031255: 0, 2321031185: .4, 2321033292: 2.0, 2321034740: .5, 2321034763: .45, 2321034773: .5, 2321037331: 0, 2321032948: 0, **dict.fromkeys((2321031989, 2321032006, 2321032028, 2321032044, 2321032055, 2321032097, 2321032144, 2321032177, 2321032237, 2321032346, 2321032417, 2321032470, 2321032509, 2321032526, 2321032539, 2321032546, 2321032552, 2321032558, 2321032568, 2321032618, 2321032632, 2321032640, 2321032656, 2321032701, 2321032724, 2321032733, 2321032800, 2321032826, 2321032845, 2321032862, 2321032880, 2321032764, 2321032795, 2321032805, 2321032819, 2321032872, 2321033037, 2321033134), 0)}         # 0 = no longer there; the big chestnut on Kirkepladsen
 LAWNS = [Polygon([(90.2, -251.2), (96.1, -276.4), (110.6, -274.8), (110, -249.6)]), Polygon([(113.6, -249.6), (151, -247.6), (151, -264), (114, -266.2)]), Polygon([(97.6, -284.4), (107.5, -281.6), (112, -283.4), (116.5, -290.8), (117.6, -326), (102.2, -300.2)])]
 
 HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede() + klosterstraede() + klosterstraede2() + frisegade() + lidl() + mettef() + havnepladsen() + vestergade() + slotsbryggen() + frisegade_syd() + enighedsvej.build(sys.modules[__name__]) + gaabensevej.build(sys.modules[__name__]) + kraghave.build(sys.modules[__name__])
@@ -3253,12 +3254,17 @@ import oesterbrogade3                                    # Oesterbrogade from Ry
 HOUSES += oesterbrogade3.HOUSES; CLEAR += oesterbrogade3.CLEAR; PAVED += oesterbrogade3.PAVED; LAWNS += oesterbrogade3.LAWNS
 import oesterbrogade4                                    # Oesterbrogade from no. 65 to Enighedsvej, in its own file
 HOUSES += oesterbrogade4.HOUSES; CLEAR += oesterbrogade4.CLEAR; PAVED += oesterbrogade4.PAVED; LAWNS += oesterbrogade4.LAWNS
+import oesterbrogade5                                    # Oesterbrogade east of Enighedsvej to no. 110, with V-Stedet and Enighedsvej 53, in its own file
+HOUSES += oesterbrogade5.HOUSES; CLEAR += oesterbrogade5.CLEAR; PAVED += oesterbrogade5.PAVED; LAWNS += oesterbrogade5.LAWNS
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
 ALIAS = {'Friseurhuset', 'Marinestuen'}        # map names of shops that are listed here under the name on the sign
 taken = lambda name, p: name in ALIAS and math.dist(p, (35, -198)) < 45 or name in GONE and math.dist(p, (228, -218)) < 25 or name in NAMES and (min(JB.line.distance(Point(p)), OG.line.distance(Point(p))) < 26 or math.dist(p, (38, -128)) < 62 or any(q[0] == name and math.dist(q[3], p) < 45 for h in HOUSES for q in h.pois))
+STRIP_B, STRIP_P = STRIP.buffer(.02), prep(STRIP)
 def cut(p):
     """the part of a block that is left behind the rebuilt houses"""
-    if not p.intersects(STRIP) or p.intersection(STRIP).area < 4: return None
-    q = p.difference(STRIP.buffer(.02)); q = q.buffer(-.6, join_style=2).buffer(.6, join_style=2); return [Polygon(g.exterior).simplify(.15) for g in (q.geoms if hasattr(q, 'geoms') else [q]) if g.area > 30]
+    if not STRIP_P.intersects(p): return None
+    x0, y0, x1, y1 = p.bounds; box_ = (x0 - 3, y0 - 3, x1 + 3, y1 + 3)                   # only the piece near the block: the whole strip covers the town and is slow
+    if p.intersection(clip_by_rect(STRIP, *box_)).area < 4: return None
+    q = p.difference(clip_by_rect(STRIP_B, *box_)); q = q.buffer(-.6, join_style=2).buffer(.6, join_style=2); return [Polygon(g.exterior).simplify(.15) for g in (q.geoms if hasattr(q, 'geoms') else [q]) if g.area > 30]
