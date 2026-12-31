@@ -1972,21 +1972,7 @@ def klosterstraede():
     h, f, _ = w_(s0, s1, 'Lille Kirkestræde, garage', P(cap=CAP), D=6.5, e=3.4, kind='flat', wall=YP, side=YP); X = lambda s: f.L * v(s)
     for a, b in ((52.75, 50.1), (49.3, 46.65)): f.rect(X(a), X(b), 0, 2.45, DB, .03); [f.rect(X(a), X(b), z, z + .03, BLACK, .04) for z in (.35, .7, 1.05, 1.4, 1.75, 2.1)]
     q = h.face(at(54.5), at(53.0)); q.box(0, q.L, 0, 2.25, DB, 0, -.06); [q.rect(i * q.L / 10, i * q.L / 10 + .02, 0, 2.25, BLACK, .01) for i in range(11)]; h.parts = h.parts + [Polygon([q.p(0, 0, 0)[:2], q.p(q.L, 0, 0)[:2], q.p(q.L, 0, -.3)[:2], q.p(0, 0, -.3)[:2]])]; add(h)
-    # ---- the house on the corner of Lille Kirkestraede: yellow plaster, gable towards Klosterstraede, dark small-paned windows
-    a, b = (56.3, -278.45), (80.9, -274.4); L = math.dist(a, b); DW = (.024, .034, .081); u = P(f=DW, c=YP); gb = (.4, (.20, .21, .23))
-    h = house('Lille Kirkestræde, hjørnehuset', [a, b], [P(base=gb, win=[([.10, .22, .34, .58, .70, .82, .93], 1.05, 1.05, 2.35, 3, 3, u)], pil=[([.995], .5, .4, 3.0, W)], area=[(.435, .48, 0, 2.3, (.03, .04, .055))], dorm=[([.30], 1.4, 1.2, 'flat', DW, P(nx=3))])], D=9.33, e=3.15, r=4.75, wall=YP, roof=TILE, side=YP)
-    f = h.face(a, b); g = h.face((80.9, -274.4), (79.39, -265.2)); g.rect(0, g.L, 0, .4, gb[1], .03); [g.window(x, .95, 2.45, 1.25, 4, 4, DW, .06, .05) for x in (2.15, 7.0)]; [g.window(x, 4.3, 5.7, 1.15, 4, 3, DW, .06, .05) for x in (3.4, 6.15)]; [g.box(x - .6, x + .6, .84, .94, LG, .1) for x in (2.15, 7.0)]
-    for x in (2.2, 4.6, 7.0): g.rect(x - .025, x + .025, 2.95, 3.4, BLACK, .05); g.rect(x - .16, x + .16, 3.36, 3.4, BLACK, .05); g.rect(x - .16, x + .16, 2.95, 2.99, BLACK, .05)
-    for s in (.93, .55, .12): q = f.p(s * L, 0, -4.66)[:2]; h.block([(q[0] - .4, q[1] - .3), (q[0] + .4, q[1] - .3), (q[0] + .4, q[1] + .3), (q[0] - .4, q[1] + .3)], 7.3, 8.9, W); h.block([(q[0] - .48, q[1] - .38), (q[0] + .48, q[1] - .38), (q[0] + .48, q[1] + .38), (q[0] - .48, q[1] + .38)], 8.75, 8.9, W)
-    f.label(L - 1.2, 2.55, 1.35, .22, .05, 'Lille Kirkestræde', '#ffffff', '#1d3f8e'); f.box(L - .1, L - .06, 2.7, 2.75, BLACK, .8); add(h)
-    # ================================================================ south of Lille Kirkestraede
-    a, b = (82.1, -277.7), (62.4, -281.05); L = math.dist(a, b); GG, BRW = (.40, .41, .425), (.13, .045, .028); u = P(s='sur', f=BRW, c=W); RF = (.105, .09, .08)
-    h = house('Lille Kirkestræde 14', [a, b], [P(base=(.35, BLACK), win=[([.10, .24, .52, .66, .88], 1.2, 1.05, 2.3, 3, 2, u)], area=[(.36, .41, 0, 2.3, BRW)])], D=7.4, e=3.1, r=4.7, wall=GG, roof=RF, side=GG)
-    f = h.face(a, b); c_ = f.p(0, 0, -7.4)[:2]; g = h.face(c_, a); zz = lambda t: 3.1 + 4.7 / 3.7 * t + .05
-    for x, z0, z1, w in ((4.1, 1.15, 2.6, 1.0), (4.0, 4.6, 5.7, 1.15)): g.rect(x - w / 2 - .18, x + w / 2 + .18, z0 - .18, z1 + .18, W, .035); g.window(x, z0, z1, w, 3 if w > 1.1 else 2, 3, BRW, .08, .05)
-    g.rect(0, g.L, 0, .35, BLACK, .03); [g.poly(q, BLACK, .08) for q in ([(-.3, 2.6), (3.7, 7.7), (3.7, 7.98), (-.3, 2.9)], [(7.7, 2.6), (7.7, 2.9), (3.7, 7.98), (3.7, 7.7)])]; g.label(6.55, 3.05, 1.2, .2, .05, 'Klosterstræde', '#ffffff', '#1d3f8e')
-    for s in (.2, .34, .62): h.quad([f.p(s * L - .4, zz(1.0), -1.0), f.p(s * L + .4, zz(1.0), -1.0), f.p(s * L + .4, zz(1.8), -1.8), f.p(s * L - .4, zz(1.8), -1.8)], (.09, .11, .13))
-    PL = (.12, .065, .035); q0, q1 = c_, (87.0, -291.4); k = bar(h, q1, q0, .08, 1.9, PL); [k.rect(i * .17, i * .17 + .02, 0, 1.9, (.05, .028, .018), .05) for i in range(int(k.L / .17))]; k.rect(0, 1.05, 0, 2.0, (.30, .25, .17), .055); add(h)
+    # ---- the two corner houses at Lille Kirkestraede are in lillekirke.py
     # ---- no. 12: low whitewashed brick house, slate roof with a wooden dormer
     a, b, c_ = (88.95, -299.6), (87.0, -291.5), (91.2, -308.45); WB, SL, OLD = (.50, .50, .50), (.10, .105, .11), (.42, .42, .39); L = math.dist(a, b); u = P(s='sur', f=OLD, c=(.55, .55, .55))
     h = house('Klosterstræde 12', [a, b], [P(base=(.25, (.33, .33, .33)), win=[([.21, .475], 1.1, 1.05, 2.65, 2, 2, u), ([.80], 1.6, 1.05, 2.65, 3, 2, u)], band=[(3.7, .3, (.20, .17, .13), .1)], dorm=[([.42], 1.7, 1.6, 'tri', OLD, P(nx=3, t=.8, cheek=SL, cap=OLD, rc=SL))])], D=8.5, e=4.05, r=2.9, wall=WB, roof=SL, side=(.47, .47, .47)); add(h)
@@ -2991,7 +2977,7 @@ def frisegade_syd():
     for x in (1.25, 3.0): ramme(f, x, 3.95, 5.3, 1.0, .17); vin(f, (x,), 1.05, 2.6, 1.0, 2, 2, W, .08, W)
     x = c.L / 2; ramme(c, x, 3.95, 5.3, 1.05, .17); vin(c, (x,), 1.05, 2.6, 1.1, 2, 2, W, .08, W); f.label(.25, 2.3, .2, .16, .03, '13', '#6b5d55'); vin(n, (2.0, 4.2, 6.6), 4.1, 5.2, .9, 2, 2, W); vin(n, (3.6, 7.6), 1.2, 2.3, .9, 2, 2, W); n.rect(5.0, 6.0, .3, 2.4, (.30, .25, .22), .03); kvist(h, f, 2.3, 6.45, 1.1, 1.2, 1.6, (.50, .52, .53), SLATE, -.35, 1, ZK); slut(h)
     # ---- no. 15: blue
-    BB = B(.125, .175, .46); h, q, L, X = ost('Frisegade 15', 7.0, 14.6); f, r, b, l = mur(h, q, 0, L, 0, 8.8, 0, 6.05, BB); tag(h, q, 0, L, 8.8, 6.05, 3.3, TILEB, (.40, .38, .35)); f.box(0, L, 3.55, 3.7, (.20, .20, .22), .1, 0); f.box(-.05, L + .05, 5.75, 6.05, (.50, .49, .47), .16, 0); f.rect(0, L, 0, .35, (.40, .40, .42), .03)
+    BB = B(.125, .175, .46); h, q, L, X = ost('Frisegade 15', 7.0, 14.6); f, r, b, l = mur(h, q, 0, L, 0, 8.8, 0, 6.05, BB); [g_.rect(0, g_.L, 0, 6.05, (.56, .56, .55), .012) for g_ in (l, b)]; tag(h, q, 0, L, 8.8, 6.05, 3.3, TILEB, (.40, .38, .35)); f.box(0, L, 3.55, 3.7, (.20, .20, .22), .1, 0); f.box(-.05, L + .05, 5.75, 6.05, (.50, .49, .47), .16, 0); f.rect(0, L, 0, .35, (.40, .40, .42), .03)
     vin(f, [X(s) for s in (8.15, 9.75, 11.4, 13.05)], 3.85, 5.2, 1.0, 1, 2, W, .08, (.16, .17, .20)); vin(f, [X(s) for s in (9.85, 11.5, 13.15)], 1.15, 2.25, 1.15, 1, 2, W, .08, (.16, .17, .20)); x = X(8.15); f.rect(x - .62, x + .62, .1, 2.55, W, .05); f.rect(x - .5, x + .5, 2.12, 2.45, GLASS, .07); f.rect(x - .5, x + .15, .8, 2.0, GLASS, .07); f.rect(x + .25, x + .5, .8, 2.0, GLASS, .07); f.box(X(8.7), X(12.8), 2.82, 3.28, (.60, .61, .61), .07, 0); [f.box(u, u + .2, 2.92, 3.18, (.60, .61, .61), .07, 0) for u in (X(8.7) - .19, X(12.8) - .01)]; [kvist(h, f, X(s), 6.4, 1.05, 1.2, 1.6, (.55, .56, .57), SLATE, -.35, 1, ZK) for s in (9.5, 11.9)]; slut(h)
     # ---- no. 17: brick over a grey stone ground floor
     BK, GS, GV = B(.150, .062, .044), (.41, .42, .39), (.035, .052, .045); h, q, L, X = ost('Frisegade 17', 14.6, 25.15); D = 10; pa, pb = X(19.35), X(21.25)
@@ -3276,6 +3262,8 @@ import gedservej3                                        # Gedservej from no. 93
 HOUSES += gedservej3.HOUSES; CLEAR += gedservej3.CLEAR; PAVED += gedservej3.PAVED; LAWNS += gedservej3.LAWNS; TREES.update(gedservej3.TREES)
 import rosen2                                            # Rosenvaenget from Skolegade to no. 22 and the library, in its own file
 HOUSES += rosen2.HOUSES; CLEAR += rosen2.CLEAR; PAVED += rosen2.PAVED; LAWNS += rosen2.LAWNS; TREES.update(rosen2.TREES)
+import lillekirke                                        # Lille Kirkestraede, in its own file
+HOUSES += lillekirke.HOUSES; CLEAR += lillekirke.CLEAR; PAVED += lillekirke.PAVED; LAWNS += lillekirke.LAWNS; KLASSE = {**KLASSE, **lillekirke.KLASSE}
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
