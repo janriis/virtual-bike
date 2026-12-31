@@ -153,8 +153,7 @@ def build(v):
     P = plot(DnP, 614429559)                                     # flat grey garage with black double doors
     P.walls((.3, .31, .31), 2.4, sides='FLR'); P.flat(.6, 14.4, 8.6, 14.6, DWOOD, 2.4)
     P.panel(2.8, 2.4, 0, 2.15, BLACK, ribs=4); P.panel(7.4, 2.4, 0, 2.15, BLACK, ribs=4)
-    P = house(DnP, 614428179, (.34, .34, .33), sides='', e=2.5)  # low grey house behind it (guessed)
-    P.roof(1.0, 17.6, 12.5, 24.0, DGR, .5, 'x', hip=True); fence(P, (-.3, 6.2), (18.5, 6.2), 1.5, (.16, .14, .12), .11)
+    # nos. 217 (corner north) and the white corner house south of Gedservej are in gedservej6.py
 
     # the green where Sverigesvej loops: lawn with rowan and lime trees in autumn colours
     g = plot(DnP, 614430129)                                     # red walls, pale grey gable boards (on Sverigesvej)
@@ -169,13 +168,6 @@ def build(v):
         u = .4 * k
         if u < 12: P.panel(u, .03, 0, 2.7, (.11, .02, .015), o=.008)
     P.shrubs(-.5, 13.0, 6.6, (GRN, RUST, OLIVE), .6, .8, 1.5)
-
-    P = house(DsP, 614427811, GREYR, sides='FL', e=2.8)          # pale grey render, orange tiles, gable to Danmarksvej
-    P.roof(.4, 22.3, 9.4, 17.5, (.36, .12, .05), 3.3, 'x', wall=GREYR)
-    P.win(14.0, .85, 3.5, 4.5, side='L', nx=2)
-    P.win(15.0, 1.0, 1.0, 2.1, side='L'); P.win(17.5, 1.0, 1.0, 2.1, side='L')
-    for u in (3.0, 6.5, 15.5, 19.5): P.win(u, 1.2)
-    fence(P, (-.6, 5.6), (22.5, 5.6), .95, BLACK, .2); P.shrubs(1.0, 21.0, 6.8, (OLIVE, RUST, GRN, GRN), .65, 1.0, 2.1)
 
     P = house(DsP, 614431733, MOTT, sides='')                    # behind a tall beech hedge, solar panels
     P.roof(.3, 15.0, 15.2, 24.2, BLK, 2.0, 'x'); skylight(P, 2.0, 12.5, 15.2, 24.2, 2.0, .2, .8)

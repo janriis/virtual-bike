@@ -3130,7 +3130,7 @@ def frisegade_syd():
     slut(h, ('Lokalhistorisk Arkiv, Museet Falsters Minder', 'kultur', 'museum', f.p(X(78.1), 0, 2.0)[:2]))
     return H
 
-TREES = {2321031160: 0, 2321031170: 0, 2321031255: 0, 2321031185: .4, 2321033292: 2.0, 2321034740: .5, 2321034763: .45, 2321034773: .5, 2321037331: 0, 2321032948: 0, **dict.fromkeys((2321031989, 2321032006, 2321032028, 2321032044, 2321032055, 2321032097, 2321032144, 2321032177, 2321032237, 2321032346, 2321032417, 2321032470, 2321032509, 2321032526, 2321032539, 2321032546, 2321032552, 2321032558, 2321032568, 2321032618, 2321032632, 2321032640, 2321032656, 2321032701, 2321032724, 2321032733, 2321032800, 2321032826, 2321032845, 2321032862, 2321032880, 2321032764, 2321032795, 2321032805, 2321032819, 2321032872, 2321033037, 2321033134), 0)}         # 0 = no longer there; the big chestnut on Kirkepladsen
+TREES = {2321029647: 0, 2321031160: 0, 2321031170: 0, 2321031255: 0, 2321031185: .4, 2321033292: 2.0, 2321034740: .5, 2321034763: .45, 2321034773: .5, 2321037331: 0, 2321032948: 0, **dict.fromkeys((2321031989, 2321032006, 2321032028, 2321032044, 2321032055, 2321032097, 2321032144, 2321032177, 2321032237, 2321032346, 2321032417, 2321032470, 2321032509, 2321032526, 2321032539, 2321032546, 2321032552, 2321032558, 2321032568, 2321032618, 2321032632, 2321032640, 2321032656, 2321032701, 2321032724, 2321032733, 2321032800, 2321032826, 2321032845, 2321032862, 2321032880, 2321032764, 2321032795, 2321032805, 2321032819, 2321032872, 2321033037, 2321033134), 0)}         # 0 = no longer there; the big chestnut on Kirkepladsen
 LAWNS = [Polygon([(90.2, -251.2), (96.1, -276.4), (110.6, -274.8), (110, -249.6)]), Polygon([(113.6, -249.6), (151, -247.6), (151, -264), (114, -266.2)]), Polygon([(97.6, -284.4), (107.5, -281.6), (112, -283.4), (116.5, -290.8), (117.6, -326), (102.2, -300.2)])]
 
 HOUSES = jernbanegade() + oestergaagade() + hollandsgaard() + langgade() + slotsgade() + faergestraede() + kongensgade() + nygade() + raadhusstraede() + storekirkestraede() + klosterstraede() + klosterstraede2() + frisegade() + lidl() + mettef() + havnepladsen() + vestergade() + slotsbryggen() + frisegade_syd() + enighedsvej.build(sys.modules[__name__]) + gaabensevej.build(sys.modules[__name__]) + kraghave.build(sys.modules[__name__])
@@ -3274,6 +3274,8 @@ import gedservej4                                        # Gedservej from Classe
 HOUSES += gedservej4.HOUSES; CLEAR += gedservej4.CLEAR; PAVED += gedservej4.PAVED; LAWNS += gedservej4.LAWNS
 import gedservej5                                        # Gedservej from Enighedsvej to Danmarksvej, in its own file
 HOUSES += gedservej5.HOUSES; CLEAR += gedservej5.CLEAR; PAVED += gedservej5.PAVED; LAWNS += gedservej5.LAWNS
+import gedservej6                                        # Gedservej from Danmarksvej to Vendsysselvej (Netto, DK Biler), in its own file
+HOUSES += gedservej6.HOUSES; CLEAR += gedservej6.CLEAR; PAVED += gedservej6.PAVED; LAWNS += gedservej6.LAWNS
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}

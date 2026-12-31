@@ -170,6 +170,7 @@ def build(G):
         if gable and verge:
             for s, x in ((-1, 0), (1, w)): f.poly([(x + s * .45, e - .34), (x + s * .2, e - .34), (w / 2, e + r - .2), (w / 2, e + r + .05)], verge, .47)
         for g in (h.F[1], h.F[3]): windows(g, (g.L * .25, g.L * .55, g.L * .8), 1.2, .9, 2.1, 2, 1)
+        if i in (614430994, 614431748, 614430834): h.wall.clear(); h.roof.clear()                            # these three are built from Tunøvej and Jyllandsvej in tunoevej.py and sydkvarter.py; only the hedge towards Enighedsvej is drawn here
         boundary(h, hedge, gap); return h
 
     # ================================================= the east side (odd numbers), from north to south
