@@ -1,6 +1,6 @@
 # Oesterbrogade from Fromsgade to Ryesgade: nos. 18A-40 on the south side, nos. 35-47 and Ryesgade 2A on the north side.
 # Reference only, no imagery included: Street View by Google, October 2025, the aerial picture on Google Maps and building outlines from OpenStreetMap.
-# Seen: all fronts, the gables towards gaps and corners. Guessed: all backs and rear wings, the west front of the white corner house on Fromsgade, what the hedges hide on the north side.
+# Seen: all fronts, the gables towards gaps and corners. Guessed: all backs and rear wings, what the hedges hide on the north side.
 import math
 from shapely.geometry import Polygon, LineString, Point
 from shapely.ops import unary_union
@@ -35,15 +35,14 @@ def hk(n, a, b, w=1.1, z=1.9, c=(.060, .080, .022), seed=1):
 # ================= south side, from the corner of Fromsgade
 # ---- the white corner house with a balustrade
 HV = (.60, .60, .59); h, q, L, F = hus('Fromsgade 1', (712.9, -666.2), (711.4, -678.7), 8.7, 3.2, HV); f, r, b, l = F; sadel(h, q, 0, L, 0, 8.7, 3.2, 3.3, FELT, 's', HV, .15, (.10, .10, .10)); sokkel(F, .25)
-fag(f, (1.8, 4.2, 9.0, 11.2), 1.0, 2.35, 1.1); doer(f, 6.6, .05, 2.15, .95, W, .05, True); b.window(5.0, 1.5, 2.4, 1.0, 2, 1, W); b.window(9.4, 1.5, 2.4, 1.0, 2, 1, W); roer(f, .15, 3.1); [skorst(h, f, x, 4.35, 6.2, 7.3, (.30, .11, .07), .55) for x in (3.4, 11.4)]
+RF3 = B(.36, .150, .095); f.rect(2.75, L, 0, 3.2, RF3, .02); f.rect(2.75, L, 0, .25, (.035, .035, .037), .035); fag(f, (1.1,), 1.0, 2.35, 1.1); fag(f, (7.6,), 1.0, 2.35, 1.35); doer(f, 3.5, .05, 2.3, .95, W, .05, True); f.box(4.3, 4.6, 1.0, 1.45, (.60, .60, .59), .16, 0); b.window(5.0, 1.5, 2.4, 1.0, 2, 1, W); b.window(9.4, 1.5, 2.4, 1.0, 2, 1, W); roer(f, .15, 3.1); [skorst(h, f, x, 4.35, 6.2, 7.3, (.30, .11, .07), .55) for x in (3.4, 11.4)]
 K = [(719.8, -665.0), (715.9, -662.2), (713.5, -663.3), (712.9, -666.2), (719.6, -667.0)]; h.parts.append(Polygon(K)); BA = (.36, .36, .34); S_ = [h.face(K[i], K[(i + 1) % 5]) for i in range(5)]; h.lid(K, 3.3, DG, True)
 for i, g in enumerate(S_[:3] + S_[4:]):
     g.rect(0, g.L, 0, 3.35, HV); g.rect(0, g.L, 0, .3, (.035, .035, .037), .03); g.box(-.1, g.L + .1, 3.2, 3.42, BA, .2, 0); [g.box(.08 + j * .22, .18 + j * .22, 3.05, 3.2, (.15, .15, .15), .1, 0) for j in range(int(g.L / .22))]
     if i < 3: [g.box(.12 + j * .24, .24 + j * .24, 3.42, 3.95, BA, -.02, -.14) for j in range(int((g.L - .15) / .24))]; g.box(-.05, g.L + .05, 3.95, 4.1, BA, .05, -.2); [g.box(a, a + .3, 3.42, 4.12, BA, .04, -.22) for a in (0, g.L - .3)]
 S_[0].window(2.95, 1.35, 2.8, 1.05, 1, 1, W, .08); g = S_[1]; doer(g, g.L / 2, .2, 2.5, 1.0, W, .05); g.box(g.L / 2 - .7, g.L / 2 + .7, 0, .2, (.10, .10, .10), .45, 0); [g.box(a - .1, a + .1, 1.9, 2.15, (.35, .36, .38), .14, 0) for a in (g.L / 2 - .95, g.L / 2 + .95)]; S_[2].window(1.4, 1.35, 2.8, 1.0, 1, 1, W, .08); roer(S_[0], .7, 3.1); slut(h)
 E1 = (723.6, -667.7); h = ny('Fromsgade 1, havemuren'); bar(h, (719.9, -665.1), E1, .22, 2.25, HV, (.10, .10, .10)); slut(h)
-# ---- the house behind it on Fromsgade
-h, q, L, F = hus('Fromsgade 3', (710.6, -685.1), (709.6, -693.3), 8.4, 3.0, (.58, .55, .48)); sadel(h, q, 0, L, 0, 8.4, 3.0, 3.4, RT, 's', (.58, .55, .48), .1); sokkel(F); fag(F[0], (1.2, 3.0, 7.0), 1.0, 2.3, 1.0); doer(F[0], 5.0, .05, 2.1, .95, W, .05, True); bagside(F[2]); slut(h)
+# no. 5 stands in fromsgade.py
 # ---- no. 18A: new long house in pale long bricks
 A18, B18 = (747.0, -684.1), (731.3, -674.5); GB = B(.42, .39, .32); SV = (.022, .023, .026); h, q, L, F = hus('Østerbrogade 18A', A18, B18, 8.1, 3.15, GB); f, r, b, l = F; sadel(h, q, 0, L, 0, 8.1, 3.15, 3.5, SO_, 's', GB, .08, (.05, .052, .056)); f.box(-.1, L + .1, 3.02, 3.18, (.16, .17, .18), .24, .1); sokkel(F, .15, (.15, .15, .145))
 for x, w, z0, z1, n in ((5.6, 2.75, 1.75, 2.85, 2), (9.65, 1.4, 1.35, 2.85, 1), (16.95, 1.6, 1.8, 2.85, 1)): f.rect(x - w / 2 - .07, x + w / 2 + .07, z0 - .1, z1 + .07, SV, .03); f.window(x, z0, z1, w, n, 1, SV, .06, .05); f.rect(x - w / 2 + .1, x + w / 2 - .1, z0 + .06, z0 + .42, (.42, .47, .45), .075)
