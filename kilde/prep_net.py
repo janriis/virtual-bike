@@ -243,9 +243,9 @@ def hang(c, only=None):
         half = (.16 * len(name) + .2) / 2
         for th, cl, (jx, jy) in picked:
             ux, uy = math.sin(th), math.cos(th); w = WID[cl] / 2
-            off = (2.7, 2.3, 1.9) if cl == 7 else (w + .65, w + 1.1, w + .4)
+            off = (2.7, 2.3, 1.9) if cl == 7 else (w + .65, w + 1.1, w + .4) + (w + 2.6, w + 3.0, w + 2.3)      # the last three: behind a raised cycle track
             def free(x, y):
-                if onroad(x, y, .3) and cl != 7 or taken(x, y) or near(Point(x, y), .2): return False
+                if onroad(x, y, .3) and cl != 7 or taken(x, y) or near(Point(x, y), .2) or cykel.TRACKBED.contains(Point(x, y)): return False
                 return all(not near(Point(x + ux * k, y + uy * k), .08) and (cl == 7 or not onroad(x + ux * k, y + uy * k, .05)) for k in (-half, half))
             spot = next(((x, y) for s in [2 + .5 * k for k in range(29)] for o in off for sd in (1, -1) for x, y in [(jx + ux * s + uy * o * sd, jy + uy * s - ux * o * sd)] if free(x, y)), None)
             if spot: signs.append((spot[0], spot[1], th, name, 0)); continue
