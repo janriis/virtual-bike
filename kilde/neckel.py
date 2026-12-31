@@ -37,11 +37,8 @@ h, F = rh(N + '3, skuret', R4(52.6, 57.0, 9.0, 15.0), 0, 2.3, (.20, .19, .165));
 h, F = rh(N + '1, skuret', R4(37.3, 40.9, 7.4, 13.0), 0, 2.3, (.17, .15, .11)); fladt(h, F, 2.3, (.20, .18, .14), FELT); slut(h)
 plankevaerk(N + '3, plankeværket', [pt(33.6, 6.3), pt(43.2, 6.3)], 1.75, (.135, .130, .085), .14); pl('3, indkørslen', rk(47.6, 52.4, 4.6, 7.7), KOB); mu('1, stenkanten', [(8.0, 5.7), (31.5, 5.7)], .42, STM, (.33, .31, .28), .32); spande(N + '1, spandene', [pt(t, 8.3) for t in (33.4, 34.2, 35.0)])
 [bk('1, krattet %d' % i, a, c_, o, w, z, c, 900 + i) for i, (a, c_, o, w, z, c) in enumerate(((9, 16, 7.0, 1.7, 1.5, (.12, .12, .04)), (17, 24, 6.9, 1.5, 1.2, (.13, .10, .035)), (25, 31, 7.1, 1.7, 1.8, GRON2), (12, 22, 9.2, 2.4, 2.3, (.15, .105, .03)), (24, 31, 9.4, 2.2, 2.5, (.08, .115, .03))))]
-# ---- Pontoppidansgade 23, turned towards the side street: a steep tiled storey under a tent roof
-R = [(62.3, 14.5), (69.8, 19.5), (63.1, 29.3), (55.7, 24.4)]; h, F = rh('Pontoppidansgade 23', R, 0, 3.7, RD); P = [pt(*p) for p in R]; O, I = [[tuple(p) for p in ind_ring(P, d)] for d in (-.35, .75)]
-[h.slope([(*O[i], 3.55), (*O[(i + 1) % 4], 3.55), (*I[(i + 1) % 4], 7.3), (*I[i], 7.3)], TAG) for i in range(4)]; I2 = [tuple(p) for p in ind_ring(P, .55)]; telt(h, I2, 7.25, [pt(62.0, 20.6), pt(63.4, 23.0)], 10.4, TAG); [y.rect(0, y.L, 0, .55, KANT, .03) for y in F]
-[(flad(h, g, g.L / 2, 4.6, 2.3, 1.95, 1.5, (.30, .11, .06), 2.0, 4.85, 6.3, 3, .02), wn(g, (g.L * .25, g.L * .74), ((1.6, 3.0),), 1.7, 3)) for g in F[:2] + F[3:]]; wn(F[2], (2, 6), ((1.6, 3.0),), 1.2); skorst(h, F[0], 4.6, 6.2, 8.6, 11.2, SK_, .7); slut(h)
-h, F = rh('Pontoppidansgade 23, udhuset', [(58.2, 30.2), (62.4, 32.6), (56.0, 41.6), (49.2, 36.6), (54.0, 29.6)], 0, 2.9, RDL); fladt(h, F, 2.9, (.40, .39, .36), FELT); slut(h); h, F = rh('Pontoppidansgade 23, haveskuret', R4(76.2, 79.6, 8.2, 11.6), 0, 2.2, (.17, .13, .09)); fladt(h, F, 2.2, (.13, .10, .08), FELT); slut(h)
+# ---- the garden of Pontoppidansgade 23; the house itself is in pontop.py
+h, F = rh('Pontoppidansgade 23, haveskuret', R4(76.2, 79.6, 8.2, 11.6), 0, 2.2, (.17, .13, .09)); fladt(h, F, 2.2, (.13, .10, .08), FELT); slut(h)
 hk('Pontoppidansgade 23, hækken', pt(57.6, 6.6), pt(82.8, 6.6), 1.2, 1.95, GRON, 910); hk('Pontoppidansgade 23, hækken langs Pontoppidansgade', pt(83.0, 7.4), pt(74.4, 21.4), 1.2, 1.9, GRON, 911); [naal('Pontoppidansgade 23, cypressen %d' % i, pt(*p), z, 1.9, (.030, .060, .026), 912 + i, .8) for i, (p, z) in enumerate((((55.0, 19.0), 7.2), ((56.6, 17.4), 6.2)))]
 # ---- Pontoppidansgade 26: low brick bungalow
 BU = R4(99.6, 109.0, 10.3, 20.2); h, F = rh('Pontoppidansgade 26', BU, 0, 3.65, RD); hip(h, BU, [(104.3, 14.8), (104.3, 15.7)], 3.65, 5.5, (.125, .130, .135), .6); f, r, b, l = F; wn(f, (2.4, 7.1), ((2.0, 3.15),), 1.6, 2); wn(l, (2.0, 6.4), ((2.0, 3.15),), 1.7, 3); doer(l, 4.2, .4, 2.6, .95, W, .06, True); trappe_(l, 4.2, 1.5, .4); wn(r, (2.5, 7), ((2.0, 3.15),), 1.2); f.rect(0, f.L, 0, .4, KANT, .03); l.rect(0, l.L, 0, .4, KANT, .03); skorst(h, f, 6.2, 5.2, 4.8, 6.1, SK_, .6); slut(h)
@@ -202,8 +199,8 @@ for i in range(8):
     if i: hk('Hans Ditlevsensgade ' + nr_ + ', hækken', pt(te(a) + 3.3, a - .2), pt(te(m) + 3.3, m + .6), .8, .75, GRON, 1010 + i); hk('Hans Ditlevsensgade ' + nr_ + ', hækken syd', pt(te(m) + 3.3, m - 1.2), pt(te(z_) + 3.3, z_ + .2), .8, .75, GRON, 1020 + i); naal('Hans Ditlevsensgade ' + nr_ + ', tujaen', pt(te(a) + 1.9, a - 2.6), 2.4, 1.0, (.055, .10, .034), 1030 + i, .7); pl('Hans Ditlevsensgade ' + nr_ + ', gangen', [(te(z_), m - 1.2), (te(m) + 4.4, m - 1.2), (te(m) + 4.4, m + .4), (te(m), m + .4)], PL)
 # ---- the pavements reach all the way to the hedges and fences
 FT = (.27, .265, .255)
-[pl('fortovet nord %d' % i, rk(a, c_, 4.4, 5.75), FT, .04) for i, (a, c_) in enumerate(((6.5, 47.6), (52.4, 82.5), (98.5, 113), (126.4, 147.5), (149.5, 159.4), (173.6, 226.5), (240.6, 254.7), (257.3, 283.4), (286.1, 301.8), (316.5, 348.4), (351, 385.5)))]
-[pl('fortovet syd %d' % i, rk(a, c_, -5.6, -4.4), FT, .04) for i, (a, c_) in enumerate(((7, 32.6), (52, 82.6), (100.4, 113.9), (118.9, 131.3), (173, 192.7), (199.2, 226), (280.6, 301.4), (316.5, 338.7), (341.4, 364.6), (369, 384.8)))]
+[pl('fortovet nord %d' % i, rk(a, c_, 4.1, 5.75), FT, .04) for i, (a, c_) in enumerate(((6.5, 47.6), (52.4, 82.5), (98.5, 113), (126.4, 147.5), (149.5, 159.4), (173.6, 226.5), (240.6, 254.7), (257.3, 283.4), (286.1, 301.8), (316.5, 348.4), (351, 385.5)))]
+[pl('fortovet syd %d' % i, rk(a, c_, -5.6, -4.1), FT, .04) for i, (a, c_) in enumerate(((7, 32.6), (52, 82.6), (100.4, 113.9), (118.9, 131.3), (173, 192.7), (199.2, 226), (280.6, 301.4), (316.5, 338.7), (341.4, 364.6), (369, 384.8)))]
 pl('16-22, gruset mod Solvej', rk(238.0, 240.8, -26, -4.6), (.225, .215, .165))
 
 O4.HOUSES += S3[k0:]; del S3[k0:]
