@@ -21,7 +21,7 @@ def sok(F, z, c): [y.rect(0, y.L, 0, z, c, .035) for y in F]
 def kant(h, q, L, e, c=(.60, .60, .59)): pass
 def kvad(f, X, z0, z1, c, k=.47):                                                          # corner pilasters with joints
     for a, b in X: f.box(a, b, z0, z1, c, .06, 0); [f.rect(a, b, z, z + .03, tuple(v * .6 for v in c[:3]), .066) for z in [z0 + k * i for i in range(1, int((z1 - z0) / k) + 1)] if z < z1 - .05]; f.box(a - .08, b + .08, z1 - .02, z1 + .2, c, .16, 0)
-def dobbelt(n, sd, t0, t1, o, D, cA, cB, tA, tB, e, E, r, udv, X, frA, frB, ned, plint, z=(1.6, 3.25), kv_=(4.7, 6.15), inds=.5, toA=None, toB=None):
+def dobbelt(n, sd, t0, t1, o, D, cA, cB, tA, tB, e, E, r, udv, X, frA, frB, ned, plint, z=(1.6, 3.25), kv_=(4.7, 6.15), inds=.5, toA=None, toB=None, fo=-.12):
     """semi-detached house with a steep tiled upper storey: A = the left half, B = the right half; X = (centre, width, lights) of the windows"""
     h, q, L, F = sd(n, t0, t1, o, D, e, cA); f, r_, b, l = F; m = L / 2
     f.rect(m, L, 0, e, cB, .015); b.rect(0, m, 0, e, cB, .015); r_.rect(0, D, 0, e, cB, .015)
@@ -35,7 +35,7 @@ def dobbelt(n, sd, t0, t1, o, D, cA, cB, tA, tB, e, E, r, udv, X, frA, frB, ned,
     dent(f, 0, m, e - .2, tuple(v * .85 for v in cA[:3]), .12, .24); dent(f, m, L, e - .2, tuple(v * .85 for v in cB[:3]), .12, .24)
     sok(F, plint, udv)
     for i, (x, w, nx) in enumerate(X):
-        A_ = x < m; fr = frA if A_ else frB; c = cA if A_ else cB; f.rect(x - w / 2 - .06, x + w / 2 + .06, z[0] - .08, z[1] + .05, tuple(v * .7 for v in c[:3]), .02); wn(f, (x,), (z,), w, nx, 2 if fr == W else 1, fr, tuple(v * .75 for v in c[:3])); flad(h, f, x, e + .22, w + .3, E - e - .1, 1.0, ZNK, w, kv_[0], kv_[1], nx, -.12, fr, tuple(v * .8 for v in ZNK))
+        A_ = x < m; fr = frA if A_ else frB; c = cA if A_ else cB; f.rect(x - w / 2 - .06, x + w / 2 + .06, z[0] - .08, z[1] + .05, tuple(v * .7 for v in c[:3]), .02); wn(f, (x,), (z,), w, nx, 2 if fr == W else 1, fr, tuple(v * .75 for v in c[:3])); flad(h, f, x, e + .22, w + .3, E - e - .1, 1.0, ZNK, w, kv_[0], kv_[1], nx, fo, fr, tuple(v * .8 for v in ZNK))
     roer(f, .15, e - .1); roer(f, L - .15, e - .1); [bagside(b, 1.6, 2.9)]; wn(l, (D * .7,), ((2.0, 2.9),), .8, 1); wn(r_, (D * .3,), ((2.0, 2.9),), .8, 1); return h, q, L, F
 def fag(f, X, rows, w, nx=2, nz=2, fr=W, s=None): wn(f, X, rows, w, nx, nz, fr, s)
 def skure(n, ids, z=2.3, c=(.52, .52, .50), tag=FELT, port_=None):                          # sheds and garages behind the houses, straight from their outlines

@@ -12,7 +12,7 @@ from gadehuse import Hus, B, WHITE, LGREY, GREY, STONE, DARK, haek, bar
 from hospital import Bygning, _el, osm, geoms, ZINC, FELT
 
 import gadehuse as _GH
-SKIP, HOUSES, YARDS = set(_GH.gedservej6.OSM + _GH.gedservej7.OSM + _GH.gedservej8.OSM + _GH.solvej.OSM + _GH.solvej2.OSM), [], []          # already built by hand in gedservej6.py
+SKIP, HOUSES, YARDS = set(_GH.gedservej6.OSM + _GH.gedservej7.OSM + _GH.gedservej8.OSM + _GH.solvej.OSM + _GH.solvej2.OSM + _GH.oestrealle.OSM), [], []          # already built by hand in gedservej6.py
 YEL, CREAMB, REDB, BRB, MIXB = B(.50, .39, .22), B(.60, .52, .36), B(.31, .11, .07), B(.38, .25, .14), B(.31, .24, .17)
 PLW, PLG, PLY = (.74, .74, .71), (.55, .56, .56), (.72, .50, .16)
 BLK, DGR, BRN, RED, GRY = (.042, .043, .048), (.085, .085, .09), (.15, .085, .06), (.45, .14, .065), (.20, .20, .21)
@@ -90,7 +90,6 @@ villa(614429726, MIXB, BLK, 'hip', r=1.8, frame=DARK)
 villa(614429291, REDB, DGR, 'gable', r=1.8)
 villa(614431226, YEL, BLK, 'gable', r=1.7, gav=DWOOD, frame=DARK)                               # nr. 12's neighbour: black gable boards
 villa(614428995, PLW, DGR, 'gable', r=1.4)
-villa(614427114, REDB, RED, 'gable', e=2.9, r=3.8, chim=True)                                   # red brick, steep red roof
 
 # the long single-storey rows north-east of Jyllandsvej: red brick, red tiles, solar panels
 B_ = {e['id']: e for e in _el if e.get('tags', {}).get('building') and e['type'] == 'way'}

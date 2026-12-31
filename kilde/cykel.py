@@ -22,6 +22,8 @@ EXTRA = [(157731565, TRACK, 'both', LL()), (25101843, TRACK, 'both', LL(d=11.887
          (25510444, ADVISORY, 'east', LL(c=54.7600))]                                # Fromsgade, against the one-way traffic
 NARROW = {11727826}                                                                  # two-minus-one road: no centre line
 
+RABAT = {'Østre Alle'}                                                              # asphalt track, then a grass strip with trees, then a footpath of small yellow bricks (Street View, October 2025)
+
 def _load():
     el = json.load(open('by_osm.json'))['elements']
     ways = [e for e in el if e['type'] == 'way' and e.get('tags', {}).get('highway') in W6 and len(e.get('geometry', ())) > 1]
@@ -47,7 +49,7 @@ def _load():
 SEGS, _WAYS, _BYID = _load()
 
 def lanes():
-    """[(type, points)]: 0 track surface (1.7 m), 1 solid line, 2 broken line, 3 kerb, 4 wider pavement under a track"""
+    """[(type, points)]: 0 track surface (1.7 m), 1 solid line, 2 broken line, 3 kerb, 4 wider pavement under a track, 5 asphalt track, 6 footpath of yellow bricks behind a grass strip"""
     drv = [LineString([xy(p) for p in e['geometry']]) for e in _WAYS]; tree = STRtree(drv); out = []
     groups = {}
     for name, kind, side, w, ln in SEGS: groups.setdefault((name or id(ln), kind, side, w), []).append(ln)
@@ -65,13 +67,14 @@ def lanes():
             for s in sides:
                 sg = 1 if s == 'left' else -1
                 off = lambda d: ln.offset_curve(sg * d, join_style='round')
-                if kind == TRACK: put(0, off(w / 2 + .85)); put(3, off(w / 2 + .08))
+                if kind == TRACK and name in RABAT: put(5, off(w / 2 + .85)); put(3, off(w / 2 + .08)); put(6, off(w / 2 + 3.95))
+                elif kind == TRACK: put(0, off(w / 2 + .85)); put(3, off(w / 2 + .08))
                 else: put(1 if kind == LANE else 2, off(w / 2 - (1.5 if kind == LANE else 1.15)))
-            if kind == TRACK: out.append((4, list(ln.simplify(.2).coords), w))
+            if kind == TRACK and name not in RABAT: out.append((4, list(ln.simplify(.2).coords), w))
     return [o if len(o) == 3 else (o[0], o[1], 0) for o in out]
 
-# nobody parks on a painted lane
-NOSTOP = unary_union([ln.buffer(w / 2 + 1) for _, kind, _, w, ln in SEGS if kind != TRACK])
+# nobody parks on a painted lane or halfway up on a raised track
+NOSTOP = unary_union([ln.buffer(w / 2 + 1) for _, kind, _, w, ln in SEGS])
 
 # no tree stands on a raised track
 TRACKBED = unary_union([ln.buffer(w / 2 + 2.1).difference(ln.buffer(w / 2 - .2)) for _, kind, _, w, ln in SEGS if kind == TRACK])
