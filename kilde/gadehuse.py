@@ -3272,6 +3272,8 @@ import sukker                                            # Gedservej's west side
 HOUSES += sukker.HOUSES; CLEAR += sukker.CLEAR; PAVED += sukker.PAVED; LAWNS += sukker.LAWNS; TREES.update(sukker.TREES)
 import gedservej2                                        # Gedservej from the cemetery corner eastwards, in its own file
 HOUSES += gedservej2.HOUSES; CLEAR += gedservej2.CLEAR; PAVED += gedservej2.PAVED; LAWNS += gedservej2.LAWNS; TREES.update(gedservej2.TREES)
+import gedservej3                                        # Gedservej from no. 93 to Classensgade, in its own file
+HOUSES += gedservej3.HOUSES; CLEAR += gedservej3.CLEAR; PAVED += gedservej3.PAVED; LAWNS += gedservej3.LAWNS; TREES.update(gedservej3.TREES)
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
