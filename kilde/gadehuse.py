@@ -3286,6 +3286,8 @@ import solvej2                                            # Solvej from Oesterbr
 HOUSES += solvej2.HOUSES; CLEAR += solvej2.CLEAR; PAVED += solvej2.PAVED; LAWNS += solvej2.LAWNS
 import oestrealle                                         # Oestre Alle from the roundabout to Solvej, in its own file
 HOUSES += oestrealle.HOUSES; CLEAR += oestrealle.CLEAR; PAVED += oestrealle.PAVED; LAWNS += oestrealle.LAWNS; TREES.update(oestrealle.TREES)
+import oestrealle2                                        # Oestre Alle east of Vesterskovvej, in its own file
+HOUSES += oestrealle2.HOUSES; CLEAR += oestrealle2.CLEAR; PAVED += oestrealle2.PAVED; LAWNS += oestrealle2.LAWNS; TREES.update(oestrealle2.TREES); KLASSE = {**KLASSE, **oestrealle2.KLASSE}
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
