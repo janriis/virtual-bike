@@ -222,15 +222,16 @@ sokkel(F, .35, (.33, .31, .29)); [roer(f, x, 6.5) for x in (.1, L - .1)]; f.box(
 
 # ================= gardens
 def hk(n, a, b, w=1.1, z=1.9, c=(.045, .075, .022), seed=1): h = ny(n); G.haek(h, a, b, w, z, seed, c, 9); slut(h)
-def busk(n, a, b, w=1.1, z=1.2, c=(.045, .075, .022), seed=1):                  # a row of rounded, uneven bushes
+def busk(n, a, b, w=1.1, z=1.2, c=(.045, .075, .022), seed=1, loft=10 ** 6):    # a row of rounded, uneven bushes; loft = most loose leaves per bush (fewer means larger ones)
     import random; R_ = random.Random(seed); h = ny(n); L = math.dist(a, b); k = max(1, round(L / (w * .72))); m = 9; T = [(0, .62), (.16, .92), (.42, 1), (.68, .84), (.88, .5), (1, .08)]
     for i in range(k):
         t = (i + .5) / k; x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t; r_ = w * R_.uniform(.52, .66); zz = z * R_.uniform(.8, 1.08); J = [[R_.uniform(.84, 1.14) for _ in range(m)] for _ in T]; o_ = R_.uniform(0, 1)
         K = [[(x + r_ * u * J[e][j] * math.cos(2 * math.pi * j / m + o_), y + r_ * u * J[e][j] * math.sin(2 * math.pi * j / m + o_), zz * v) for j in range(m)] for e, (v, u) in enumerate(T)]
         for e, (g, d) in enumerate(zip(K, K[1:])):
             for j in range(m): q_ = R_.uniform(.7, 1.3) * (.75 + .1 * e); h.quad([g[j], g[(j + 1) % m], d[(j + 1) % m], d[j]], tuple(q_ * v for v in c))
-        for _ in range(int(46 * w * z)):                                         # loose leaves
-            u, v = R_.uniform(0, 2 * math.pi), R_.uniform(.12, .98); e = min(4, next(i_ for i_ in range(5) if T[i_ + 1][0] >= v)); rr = r_ * (T[e][1] + (T[e + 1][1] - T[e][1]) * (v - T[e][0]) / (T[e + 1][0] - T[e][0])) * 1.05; cx, cy, cz = x + rr * math.cos(u), y + rr * math.sin(u), zz * v; q_ = R_.choice((.55, .8, 1.3, 1.7)); d = .075
+        nl = int(46 * w * z); ns = min(nl, loft)
+        for _ in range(ns):                                         # loose leaves
+            u, v = R_.uniform(0, 2 * math.pi), R_.uniform(.12, .98); e = min(4, next(i_ for i_ in range(5) if T[i_ + 1][0] >= v)); rr = r_ * (T[e][1] + (T[e + 1][1] - T[e][1]) * (v - T[e][0]) / (T[e + 1][0] - T[e][0])) * 1.05; cx, cy, cz = x + rr * math.cos(u), y + rr * math.sin(u), zz * v; q_ = R_.choice((.55, .8, 1.3, 1.7)); d = .075 * (nl / max(1, ns)) ** .5
             Z = [(cx - d * math.sin(u), cy + d * math.cos(u), cz), (cx, cy, cz - d), (cx + d * math.sin(u), cy - d * math.cos(u), cz), (cx + .03 * math.cos(u), cy + .03 * math.sin(u), cz + d)]; h.quad(Z, tuple(q_ * v_ for v_ in c)); h.quad(Z[::-1], tuple(q_ * v_ for v_ in c))
     h.parts = [LineString([a, b]).buffer(w * .4) if L > .1 else Point(a).buffer(w * .4)]; slut(h)
 def fence(n, C, z, c, gab=.16, br=.085, st=2.2):
