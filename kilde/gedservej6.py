@@ -109,7 +109,7 @@ hk(N + '231, hækken mod krattet', pt(383.3, 9.0), pt(382.7, 24.0), .8, 1.35, (.
 # ---- the overgrown corner at Grønlandsvej with the lattice mast
 KR = ((.115, .125, .030), (.075, .100, .028), (.17, .145, .030), (.13, .085, .030), (.060, .085, .028))
 for i, (a, c_, o, w, z) in enumerate(((387.4, 419.0, 9.4, 2.2, 2.3), (386.0, 418.6, 11.6, 2.8, 3.1), (384.8, 417.4, 14.4, 3.2, 3.7), (384.8, 415.6, 17.8, 3.6, 4.1), (384.6, 413.6, 21.6, 3.8, 4.2), (384.4, 411.0, 25.6, 3.8, 4.0), (384.4, 408.0, 29.6, 3.8, 3.9))):
-    n_ = 4; [bk('233, krattet %d' % (i * 10 + j), a + (c_ - a) * j / n_, a + (c_ - a) * (j + 1) / n_, o + (.35 if j % 2 else -.25), w, z * (.9 + .16 * ((i + 2 * j) % 3)), KR[(i * 2 + j) % 5], 1660 + i * 10 + j) for j in range(n_)]
+    n_ = 4; [bk('233, krattet %d' % (i * 10 + j), a + (c_ - a) * j / n_, a + (c_ - a) * (j + 1) / n_, o + (.35 if j % 2 else -.25), w, z * (.9 + .16 * ((i + 2 * j) % 3)), KR[(i * 2 + j) % 5], 1660 + i * 10 + j) for j in range(n_) if (i, j) not in ((3, 3), (4, 3), (5, 3), (6, 2), (6, 3))]        # those left out stood on the pavement of Grønlandsvej or hid the bunker (no. 38); groenland.py has its own bushes there
 h = fri('233, stenen med tavlen', (420.6, 11.2), r=.4); h.block([pt(*p) for p in rk(420.2, 421.0, 10.4, 11.8)], 0, 1.35, (.46, .45, .42)); slut(h)
 h = ny(N + '233, masten'); MA = (.20, .235, .27); ZT = 34.0; HW6 = lambda z: .78 - .58 * z / ZT; HJ = ((-1, -1), (1, -1), (1, 1), (-1, 1)); cx, cy = 409.6, 16.4
 def stang(p, z0, p1, z1, w):                                                              # thin bar seen from all sides
