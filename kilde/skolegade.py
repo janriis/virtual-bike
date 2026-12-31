@@ -295,7 +295,7 @@ door(f, L - .75, .9, .2, 2.6, (.76, .76, .73), WHITE, True, 1); sadel(h, q, 0, L
 h = ny('portene ved nr. 17'); YG = (.66, .47, .18); f = bar(h, (277.0, 34.7), (280.2, 39.3), .25, 2.75, YG)
 for x, w_ in ((.95, 1.3), (2.45, 1.3), (4.35, 2.0)): f.rect(x - w_ / 2, x + w_ / 2, 0, 2.3, (.74, .74, .71), .15); f.rect(x - .02, x + .02, 0, 2.3, (.45, .45, .43), .16)
 f.box(0, f.L, 2.75, 2.95, RTILE, .25, -.25); slut(h)
-h, q, L, F = box('Skolegade 17, baghuset', (273.5, 40.6), (277.0, 45.7), 6.0, 4.4, (.66, .47, .18)); valm(h, q, 0, L, 0, 6.0, 4.4, 2.0, RTILE); [vin(F[0], [1.6, 4.4], 2.8, 3.9, 1.0)]; slut(h)
+# the tall yellow wing behind it, with its gable to Rosenvaenget, is in rosen2.py
 # ---- no. 17: low yellow house with a diamond window and a dormer
 h, q, L, F = box('Skolegade 17', (280.3, 39.4), (285.0, 46.1), 6.5, 3.2, (.70, .47, .15)); f = F[0]
 f.rect(0, L, 0, .4, (.12, .11, .10), .02); vin(f, [1.5, 4.2], 1.1, 2.5, 1.6, 3, 2, WHITE, .09, STONE)
