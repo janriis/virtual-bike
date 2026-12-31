@@ -3290,6 +3290,8 @@ import oestrealle2                                        # Oestre Alle east of 
 HOUSES += oestrealle2.HOUSES; CLEAR += oestrealle2.CLEAR; PAVED += oestrealle2.PAVED; LAWNS += oestrealle2.LAWNS; TREES.update(oestrealle2.TREES); KLASSE = {**KLASSE, **oestrealle2.KLASSE}
 import oestrealle3                                        # Oestre Alle from the hostel to Kringelborg Alle, in its own file
 HOUSES += oestrealle3.HOUSES; CLEAR += oestrealle3.CLEAR; PAVED += oestrealle3.PAVED; LAWNS += oestrealle3.LAWNS; TREES.update(oestrealle3.TREES); KLASSE = {**KLASSE, **oestrealle3.KLASSE}
+import oestrealle4                                        # Oestre Alle west of the roundabout, in its own file
+HOUSES += oestrealle4.HOUSES; CLEAR += oestrealle4.CLEAR; PAVED += oestrealle4.PAVED; LAWNS += oestrealle4.LAWNS; TREES.update(oestrealle4.TREES)
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
