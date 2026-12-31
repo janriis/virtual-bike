@@ -253,7 +253,10 @@ def build(G):
             skylights(h, (x0 + u * .18, x0 + u * .5, x0 + u * .82), 1.2 if not gavle else 1.0)
         f.box(-.1, w + .1, h.e - .14, h.e + .02, (.55, .56, .56), .24, 0)
         for x in (w * .27, w * .76): chimney(h, x, h.F[1].L * .5, h.e + h.r - .7, h.e + h.r + 1.0)
+        syd = min((h.F[1], h.F[3]), key=lambda g: g.p(g.L / 2, 0, 0)[1]) if name == 'Enighedsvej 68-72' else None
+        if syd: [syd.window(syd.L * .55, z, z + .6, .6, 1, 1, WHITE, .09, .05) for z in (.75, 3.1, 5.6, 8.1)]      # the gable to Gedservej has only a few small windows
         for g in (h.F[1], h.F[3], h.F[2]):
+            if g is syd: continue
             for z in (1.9, 4.5, 6.8): windows(g, [g.L * t for t in ((.3, .7) if g.L < 20 else [(j + .5) / 10 for j in range(10)])], 1.2, z, z + 1.3, 2, 1)
         return h
     # The long blocks are stepped (two bars offset about 3 m), and 68-72 has a cross wing at its north end.
@@ -271,7 +274,7 @@ def build(G):
         for z in (1.9, 4.5, 6.8): windows(g, [g.L * t for t in ((.3, .7) if g.L < 12 else (.15, .38, .62, .85))], 1.2, z, z + 1.3, 2, 1)
     bungalow('Enighedsvej 64', 492843327, RED, RT, True, (.5, .5, .5), hedge='h', e=3.0, r=2.6, win=(4.0,))
 
-    bungalow('Enighedsvej 73', 614430376, ORED, RT, True, hedge='H', e=3.2, r=3.0)
+    # the house on the corner of Gedservej (once called Enighedsvej 73) is Gedservej 94, built in gedservej5.py
     bungalow('Enighedsvej 75', 614429106, RED, BT, True, (.75, .75, .73), hedge='h', e=3.0, r=2.6, win=(3.2,))
     bungalow('Enighedsvej 77', 614429144, BROWN, FELT, True, hedge='h', gap=(.0, .22))
     bungalow('Enighedsvej 74', 614428144, (.70, .69, .64), BT, False, shutters=(.62, .63, .62), hedge='r')
