@@ -344,9 +344,7 @@ def build(G):
     f = h.F[0]; f.label(f.L * .08, 1.9, .9, .6, .06, '36', '#ffffff', '#30343a')
     blok('Enighedsvej 38-40', 614430877, RED, RT, 3, (.18, .82), (.08, .3, .5, .7, .92), (.08, .3, .7, .92), ww=1.6)
     blok('Enighedsvej 42', 614428371, B(.42, .33, .18), FELT, 3, (.45,), (.18, .78), (), r=1.4, ww=1.8)
-    mansardhus('Enighedsvej 44', 614428394, RED, BT, None, base=(.2, .13, .1), hedge='b', win=(.3, .7), D=9)
-    gavlhus('Enighedsvej 46', 614430965, RED, BT, e=3.6, r=3.8, lower=(.6,), upper=(.6,), lw=1.6, uw=1.0, bz=.2, hedge=None)
-    blok('Enighedsvej 50', 614430778, RED, FELT, 2, (.35,), (.35, .75), (), r=1.3, base=.3, ww=1.0, hedge='w', D=9, stair=False)
+    # the corner houses at Oesterbrogade (nos. 82, 87 and 89 there) are in oesterbrogade4.py
     # ---- the paint shop: dark boarded hall, with the drive in front of it
     h = villa('Paint S, hallen', 614430076, cut=(.05, .6), D=18, wall=BOARD, roof=(.06, .06, .065), axis='t', hip=(0, 0), e=3.6, r=2.2); f = h.F[0]; w = f.L
     for i in range(int(w / .32)): f.rect(.2 + i * .32, .235 + i * .32, 0, 3.6, (.025, .03, .033), .015)
