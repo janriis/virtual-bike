@@ -3270,6 +3270,8 @@ import neckel                                            # Neckelmannsgade, in i
 HOUSES += neckel.HOUSES; CLEAR += neckel.CLEAR; PAVED += neckel.PAVED; LAWNS += neckel.LAWNS
 import pontop                                            # Pontoppidansgade, in its own file
 HOUSES += pontop.HOUSES; CLEAR += pontop.CLEAR; PAVED += pontop.PAVED; LAWNS += pontop.LAWNS
+import gedservej4                                        # Gedservej from Classensgade to Enighedsvej, in its own file
+HOUSES += gedservej4.HOUSES; CLEAR += gedservej4.CLEAR; PAVED += gedservej4.PAVED; LAWNS += gedservej4.LAWNS
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}

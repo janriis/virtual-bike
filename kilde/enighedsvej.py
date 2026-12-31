@@ -270,7 +270,6 @@ def build(G):
     for g in (h.F[0], h.F[1], h.F[2], h.F[3]):
         for z in (1.9, 4.5, 6.8): windows(g, [g.L * t for t in ((.3, .7) if g.L < 12 else (.15, .38, .62, .85))], 1.2, z, z + 1.3, 2, 1)
     bungalow('Enighedsvej 64', 492843327, RED, RT, True, (.5, .5, .5), hedge='h', e=3.0, r=2.6, win=(4.0,))
-    mansardhus('Enighedsvej, huset ved krydset', 614429637, RED, RT, 'mid', base=(.20, .12, .09), hedge=None, D=9)
 
     bungalow('Enighedsvej 73', 614430376, ORED, RT, True, hedge='H', e=3.2, r=3.0)
     bungalow('Enighedsvej 75', 614429106, RED, BT, True, (.75, .75, .73), hedge='h', e=3.0, r=2.6, win=(3.2,))
