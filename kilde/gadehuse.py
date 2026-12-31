@@ -3258,6 +3258,8 @@ import oesterbrogade5                                    # Oesterbrogade east of
 HOUSES += oesterbrogade5.HOUSES; CLEAR += oesterbrogade5.CLEAR; PAVED += oesterbrogade5.PAVED; LAWNS += oesterbrogade5.LAWNS
 import oesterbrogade6                                    # Oesterbrogade from no. 111/114 to Peter Freuchensvej and Groenlandsvej, in its own file
 HOUSES += oesterbrogade6.HOUSES; CLEAR += oesterbrogade6.CLEAR; PAVED += oesterbrogade6.PAVED; LAWNS += oesterbrogade6.LAWNS
+import oesterbrogade7                                    # Oesterbrogade from Peter Freuchensvej to the crossing with Vesterskovvej, with REMA 1000 and OK, in its own file
+HOUSES += oesterbrogade7.HOUSES; CLEAR += oesterbrogade7.CLEAR; PAVED += oesterbrogade7.PAVED; LAWNS += oesterbrogade7.LAWNS
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
