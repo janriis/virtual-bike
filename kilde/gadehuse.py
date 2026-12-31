@@ -3278,6 +3278,8 @@ import gedservej6                                        # Gedservej from Danmar
 HOUSES += gedservej6.HOUSES; CLEAR += gedservej6.CLEAR; PAVED += gedservej6.PAVED; LAWNS += gedservej6.LAWNS
 import gedservej7                                        # Gedservej from Vendsysselvej to Lindevaenget (the hall with Kikko, nos. 164-192), in its own file
 HOUSES += gedservej7.HOUSES; CLEAR += gedservej7.CLEAR; PAVED += gedservej7.PAVED; LAWNS += gedservej7.LAWNS; TREES.update(gedservej7.TREES)
+import gedservej8                                        # Gedservej from Lindevaenget to Prinsholmvej (Godthaabsvej's gardens, Oesterbroskolen's entrance, the hall no. 235), in its own file
+HOUSES += gedservej8.HOUSES; CLEAR += gedservej8.CLEAR; PAVED += gedservej8.PAVED; LAWNS += gedservej8.LAWNS
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
