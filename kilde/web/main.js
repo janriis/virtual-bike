@@ -1121,7 +1121,7 @@ const TRAFFIC = (() => {
   const GC = 150, cells = new Map(), ck = (x, y) => Math.floor(x / GC) * 4096 + Math.floor(y / GC);
   E.forEach((e, i) => { const p = at(e, e.L / 2), k = ck(p[0], p[1]); (cells.get(k) || cells.set(k, []).get(k)).push(i); e.mx = p[0]; e.my = p[1]; });
   function at(e, s) { s = Math.max(0, Math.min(e.L, s)); let i = 1; while (i < e.cum.length - 1 && e.cum[i] < s) i++; const a = e.pts[i - 1], b = e.pts[i], f = (s - e.cum[i - 1]) / ((e.cum[i] - e.cum[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
-  const nbl = e => e.c <= 2 && e.name === 'Nørre Boulevard' && e.my < 690 && Math.abs(e.pts[e.pts.length - 1][1] - e.pts[0][1]) > Math.abs(e.pts[e.pts.length - 1][0] - e.pts[0][0]);                       // Nørre Boulevard south of Vestensborg Alle: 8.8 m carriageway, grass verge, then the pavement
+  const nbl = e => e.c <= 2 && e.name === 'Nørre Boulevard' && (e.my < 690 || (e.my > 765 && e.my < 1112)) && Math.abs(e.pts[e.pts.length - 1][1] - e.pts[0][1]) > Math.abs(e.pts[e.pts.length - 1][0] - e.pts[0][0]);                       // Nørre Boulevard, both halves beside Vestensborg Alle: 8.8 m carriageway, grass verge, then the pavement
   const offset = (kind, e, g) => nbl(e) ? (kind === 'car' ? 2.1 : kind === 'bike' ? 3.6 : g.side * (7.2 + g.jit * .6)) : kind === 'car' ? (e.ow ? (e.c === 0 && e.name === 'Brovejen' ? 1.55 : 0) : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [e.ow && e.name === 'Brovejen' ? 2.7 : 3.9, 3.2, 1.55, 0, 0, 0.6, 0, 0][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
 
   // ---- traffic lights: two phases per junction (0 = main road, 1 = side road), Danish order: red, red + yellow, green, yellow. D.net.sig comes from kilde/prep_net.py
