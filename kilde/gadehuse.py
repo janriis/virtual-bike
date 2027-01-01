@@ -439,11 +439,19 @@ def oestergaagade():
         P(win=[([.28, .74], 1.0, 4.2, 5.6, 2, 2, P(s='arch', c=ht))], band=fb, shop=[(.03, .97, *kq())], dorm=[([.3, .75], 1.2, 1.5, 'seg', (.13, .09, .075))])], D=7.5, e=6.9, r=3.2, wall=hw, roof=SLATE)
     turret(c, (126.9, -132.4), 1.35, 7.4, 10.2, 13.6, (.13, .09, .075), SLATE); add(c, ('Kings Queens', 'butik', 'toj', (130.8, -137)))
     # ---------------------------------------------------------------- west side, north to south (left = south when you look at the house)
-    aw = (.64, .64, .67); rd = (.50, .035, .03); ab = lambda n, **k: P(win=[(n, 1.95, a, b, 4, 2, P(c=aw)) for a, b in ((4.6, 6.3), (7.8, 9.0), (10.8, 12.0))], band=[(12.95, .2, (.50, .50, .52))], base=(.4, (.05, .05, .055)), **k)
+    aw = (.64, .64, .67); rd = (.50, .035, .03); ab = lambda n, **k: P(win=[(n, 1.95 + k.pop('x', 0), a, b, 4, 2, P(c=aw)) for a, b in ((5.1, 7.9), (9.5, 11.2), (12.5, 14.2))], band=[(15.3, .2, (.50, .50, .52))], base=(.4, (.05, .05, .055)), **k)
     fr = dict(fr=(.62, .62, .64), base=.45, top=2.55, fas=rd, post=.35, pane=3.0)
-    c = house('Bog & idé', [(44.7, -51.2), (37.1, -26.6), (23.9, -28.0)], [
-        ab(9, shop=[(.13, .97, *T('gave', 'Bog & idé', **fr, door=.17, tw=2.8))], door=[(.06, .1, 1.6, 2.5, (.10, .11, .12))]), ab(4, shop=[(.05, .95, *T('gave', 'Bog & idé', **fr, door=.5, tw=2.8))])], kind='flat', D=11, e=13.2, wall=aw)
-    storey(c, [(43.1, -49.6), (36.5, -28.6), (25.9, -29.6), (24.9, -37.0), (30.4, -36.6), (35.9, -51.8)], 13.1, 15.8, (.12, .125, .135)); add(c, ('Bog & idé', 'butik', 'gave', (41, -39)))
+    c = house('Bog & idé', [(44.7, -51.2), (37.1, -26.6), (18.4, -28.6)], [
+        ab(9, shop=[(.13, .97, *T('gave', 'Bog & idé', **fr, door=.17, tw=2.8))], door=[(.06, .1, 1.6, 2.5, (.10, .11, .12))]), ab(5, x=.55, shop=[(a, b, *T('gave', 'Bog & idé' if i == 1 else None, **fr, door=None, tw=2.2)) for i, (a, b) in enumerate(((.03, .18), (.22, .38), (.42, .57)))] + [(.61, .77, *T('gave', None, **{**fr, 'base': .1}, door=.5)), (.82, .97, *T('gave', None, **fr, door=None))])], kind='flat', D=11, e=15.6, wall=aw)
+    storey(c, [(43.1, -49.6), (36.5, -28.6), (20.2, -30.4), (19.5, -37.6), (30.4, -36.6), (35.9, -51.8)], 15.5, 18.1, (.12, .125, .135)); add(c, ('Bog & idé', 'butik', 'gave', (41, -39)))
+    # the south side of Torvet, left to right (2018 and 2019 pictures; the shops also in OpenStreetMap, December 2026, and ungthaar.dk's sign in September 2025)
+    st_, dk = (.66, .60, .47), (.045, .05, .065); yw = lambda a, b: [([.12, .36, .79], 2.15, a, b, 3, 1, P(c=dk)), ([.585], 1.1, a, b, 1, 1, P(c=dk))]
+    c = house('Torvet, Yaki Sushi', [(18.4, -28.6), (4.2, -30.2)], [P(win=yw(6.2, 8.05) + yw(9.65, 11.3) + [([.12, .8], 2.15, 3.55, 5.3, 2, 1, P(c=dk)), ([.585], 1.0, 3.6, 5.1, 1, 1, P(c=dk))], band=[(12.6, .22, (.20, .13, .09), .28)], base=(.4, (.20, .19, .18)),
+        shop=[(.04, .50, *T('restaurant', None, fr=dk, base=.3, top=2.8, door=.6, pane=2.2)), (.56, .96, *T('slik', 'SlikParadiset', fr=dk, base=.3, top=2.55, door=.5, fas=(.70, .70, .68), fg='#b3122b', tw=3.0))], text=[(.38, 5.74, 2.0, .6, .09, 'YAKI', '#a3161c'), (.72, 5.74, 2.4, .6, .09, 'SUSHI', '#a3161c')])],
+        kind='flat', D=11, e=12.75, wall=st_); add(c, ('Yaki Sushi', 'mad', 'restaurant', (13.5, -27.5)), ('SlikParadiset', 'butik', 'slik', (7.5, -28)))
+    gw, gf = (.66, .67, .69), (.36, .38, .42); xs = [(4.2 - x) / 15.7 for x in (2.9, .1, -2.8, -5.2, -7.6, -10.0)]
+    c = house('Torvet, ungthaar.dk', [(4.2, -30.2), (-11.45, -31.5)], [P(win=[(xs, 1.15, 4.6, 6.35, 2, 2, P(s='sur', c=gf))], band=[(3.65, .16, gf), (6.85, .3, gw, .22)], base=(.45, (.30, .31, .34)), shop=[(x - .05, x + .05, *T('frisor', None, fr=gf, base=.55 if i != 2 else .1, top=2.9, door=.5 if i == 2 else None, post=.1)) for i, x in enumerate(xs)],
+        text=[(.47, 3.28, 2.8, .5, .1, 'ungthaar.dk', '#15181f')], dorm=[([.10, .43, .72], 1.3, 1.5, 'tri', (.70, .70, .69))])], D=9.5, e=7.1, r=4.6, wall=gw, roof=(.30, .155, .10)); add(c, ('ungthaar.dk', 'butik', 'frisor', (-2.8, -29)))
     tk, pr = (.04, .04, .043), (.62, .50, .36)
     c = house('Nykøbing F. Teater', [(45.8, -69.0), (51.9, -64.4), (50.6, -62.2), (44.7, -51.2)], [
         P(wall=(.60, .60, .59), win=[([.55], 1.0, 4.4, 5.6, 1, 2), ([.55], 1.0, 7.0, 8.2, 1, 2)]), P(cham=True),
@@ -630,18 +638,34 @@ def langgade():
     # ================================================================ east side, north to south
     rd, tw = (.40, .045, .032), P(s='sur', c=wh); fs = dict(fr=(.66, .65, .62), base=.65, top=2.95, pane=2.6, fas=rd, basec=(.50, .49, .46))
     bal = lambda n: [(n, 1.15, 5.72, 7.75, 2, 2, tw)]
-    c = house('Taskehuset', [(-8.9, 3.6), (-24.4, 3.9), (-26.4, .7), (-25.8, -11.9)], [
-        P(win=bal(5), band=[(5.0, .22, wh), (8.75, .45, wh, .3)], pil=[([0, 1], .75, 3.9, 8.8, wh)], shop=[(.02, .55, *T('sko', None, **fs, door=None)), (.58, .97, *T('sko', 'TASKE-HUSET', **{**fs, 'pane': 2.2}, door=None, tw=3.6))], dorm=[(3, 1.25, 1.5, 'tri', wh)]),
+    pa = [(5.0, .22, wh), (8.75, .45, wh, .3)]
+    c = house('Taskehuset', [(-7.5, -3.2), (-8.45, 1.25), (-10.9, 3.65), (-24.4, 3.9), (-26.4, .7), (-25.8, -11.9)], [
+        P(win=[([.3, .72], 1.05, 5.72, 7.75, 2, 2, tw)], band=pa, pil=[([.04, .96], .5, 0, 8.8, wh)], shop=[(.14, .46, *T('sko', None, **{**fs, 'base': .1}, door=.5, arch=True)), (.56, .88, *T('sko', None, **{**fs, 'base': .1}, door=.5))], text=[(.66, 3.75, 1.7, .32, .08, 'TASKER', '#f4f0ea')], dorm=[([.5], 1.2, 1.5, 'tri', wh)]),
+        P(cham=True, win=bal(1), band=pa, pil=[([.05, .95], .4, 3.9, 8.8, wh)], shop=[(.16, .84, *T('sko', None, **fs, door=.5))], text=[(.5, 4.2, 1.9, .4, .08, 'Taskehuset', '#f4f0ea')]),
+        P(win=bal(5), band=[(5.0, .22, wh), (8.75, .45, wh, .3)], pil=[([0, 1], .75, 3.9, 8.8, wh)], shop=[(.02, .55, *T('sko', None, **fs, door=None)), (.58, .97, *T('sko', None, **{**fs, 'pane': 2.2}, door=None))], text=[(.3, 4.3, 2.6, .55, .08, 'Taskehuset', '#f4f0ea')], dorm=[(3, 1.25, 1.5, 'tri', wh)]),
         P(win=bal(1), band=[(5.0, .22, wh), (8.75, .45, wh, .3)], shop=[(.04, .96, *T('sko', None, **fs, door=.5))], text=[(.5, 4.35, 2.0, .5, .08, 'Taskehuset', '#f4f0ea')]),
         P(win=bal(4), band=[(5.0, .22, wh), (8.75, .45, wh, .3)], pil=[([0, 1], .75, 3.9, 8.8, wh)], shop=[(.02, .32, *T('sko', None, **fs, door=None)), (.38, .97, *T('sko', None, **fs, door=None))], text=[(.6, 4.35, 2.4, .6, .08, 'Taskehuset', '#f4f0ea')], dorm=[(3, 1.25, 1.5, 'tri', wh)])],
         D=7.6, e=9.2, r=3.2, wall=rd, roof=SLATE)
-    for a, b, n in (((-8.9, 3.6), (-24.4, 3.9), 5), ((-24.4, 3.9), (-26.4, .7), 1), ((-26.4, .7), (-25.8, -11.9), 4)):      # white lattice panels under the windows, small brackets under the cornice
+    for a, b, n in (((-10.9, 3.65), (-24.4, 3.9), 5), ((-8.45, 1.25), (-10.9, 3.65), 1), ((-24.4, 3.9), (-26.4, .7), 1), ((-26.4, .7), (-25.8, -11.9), 4)):      # white lattice panels under the windows, small brackets under the cornice
         f = c.face(a, b)
         for i in range(n):
             x = (i + .5) * f.L / n; f.rect(x - .7, x + .7, 5.22, 5.62, wh, .05)
             for j in range(4): f.rect(x - .62 + j * .33, x - .38 + j * .33, 5.28, 5.56, rd, .06)
         for i in range(int(f.L / .55)): f.box(.2 + i * .55, .42 + i * .55, 8.45, 8.75, wh, .2)
     add(c, ('Taske huset', 'butik', 'sko', (-24, -1)))
+    # the west side of Torvet, left to right (pictures of 2018 and 2019, the shops from OpenStreetMap, December 2026)
+    bg, bk, tt = (.60, .61, .63), (.05, .05, .055), (.30, .31, .335); bw = P(c=(.74, .74, .73))
+    c = house('Torvet, Bogholdergaarden', [(-14.2, -27.9), (-3.7, -22.7), (-6.0, -10.8)], [
+        P(win=[([.2, .5, .8], 1.1, 4.7, 6.3, 2, 2, bw)], band=[(7.1, .28, wh, .2)], base=(.4, tt)),
+        P(win=[([.12, .35, .67, .87], 1.15, 4.1, 6.2, 2, 3, bw)], band=[(7.1, .28, wh, .2)], base=(.3, tt), shop=[(.06, .24, *T('slik', None, fr=(.10, .07, .05), base=.5, top=2.9, door=None)), (.27, .41, *T('slik', None, fr=(.10, .07, .05), base=.1, top=2.9, door=.5)), (.44, .66, *T('slik', None, fr=(.10, .07, .05), base=.5, top=2.9, door=None))],
+          door=[(.86, .15, 1.15, 2.35, (.66, .66, .66))], text=[(.5, 6.72, 6.2, .36, .08, 'BOGHOLDERGAARDEN', '#22252b'), (.35, 3.25, 2.6, .36, .08, 'Is og pølser', '#22252b')], dorm=[([.36, .72], 1.3, 1.6, 'tri', wh)])], D=9.4, e=7.4, r=4.5, wall=bg, roof=TILE, side=tt)
+    f = c.face((-3.7, -22.7), (-6.0, -10.8)); L = f.L; f.box(.5, L * .97, 3.62, 3.82, tt, 1.5); [c.quad(q_, tt) for q_ in ([f.p(.5, 3.62, 0), f.p(L * .97, 3.62, 0), f.p(L * .97, 3.62, 1.5), f.p(.5, 3.62, 1.5)], [f.p(.5, 3.62, 1.5), f.p(L * .97, 3.62, 1.5), f.p(L * .97, 3.62, 0), f.p(.5, 3.62, 0)])]                                                        # the balcony with its steel railing
+    for z in (4.2, 4.5, 4.8): f.box(.5, L * .97, z, z + .03, (.34, .35, .37), 1.5, 1.46)
+    for i in range(9): x = .5 + i * (L * .97 - .55) / 8; f.box(x, x + .05, 3.8, 4.85, (.34, .35, .37), 1.5, 1.45)
+    for x in (.5, L * .97 - .04): [f.box(x, x + .04, z, z + .03, (.34, .35, .37), 1.5, .02) for z in (4.5, 4.8)]
+    add(c, ('Is og pølser', 'mad', 'slik', (-2.5, -17)))
+    c = house('Torvet, Momses smørrebrød', [(-6.0, -10.8), (-7.5, -3.2)], [P(win=[([.27], 2.7, 5.15, 6.95, 1, 1, P(c=(.60, .62, .64))), ([.78], 3.0, 5.15, 6.95, 1, 1, P(c=(.60, .62, .64)))], band=[(4.55, .16, wh), (8.0, .2, wh, .12)], base=(.35, bk), shop=[(.04, .93, *T('restaurant', 'Momses smørrebrød', fr=bk, base=.35, top=2.95, door=.62, fas=wh, fg='#22252b', awn=(.72, .72, .71), pane=2.0, tw=3.6))])],
+        kind='flat', D=10, e=8.5, wall=wh); add(c, ('Momses smørrebrød', 'mad', 'restaurant', (-5.5, -7)))
     lg = (.40, .40, .44); s3 = dict(fr=(.66, .66, .67), base=.5, top=3.2, pane=2.2, basec=lg)
     fl = [(4.05, .14, wh), (3.55, .1, wh), (7.3, .3, wh, .22)]
     add(house('Langgade 3', [(-25.8, -11.95), (-23.9, -29.2), (-15.5, -28.4)], [
@@ -3332,6 +3356,8 @@ import tvaer2                                             # its east side
 HOUSES += tvaer2.HOUSES; CLEAR += tvaer2.CLEAR; PAVED += tvaer2.PAVED
 import tvaer3                                             # Noerregade to Engboulevarden, signs and lamps
 HOUSES += tvaer3.HOUSES; CLEAR += tvaer3.CLEAR; PAVED += tvaer3.PAVED; LAWNS += tvaer3.LAWNS; TREES.update(tvaer3.TREES); KLASSE = {**KLASSE, **tvaer3.KLASSE}
+import torvet2                                            # the steel pots on Torvet
+HOUSES += torvet2.HOUSES
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}

@@ -27,8 +27,7 @@ named=[(e['tags']['name'],LineString([xy(p) for p in e['geometry']])) for e in e
 # Overrides read off Wikimedia Commons photos taken 2022-2026 (see referencefotos/KILDER.md); keyed by a point inside the footprint
 OV=[((7,36),   dict(style=0,tint=(0.80,0.55,0.12),floors=2,dark_roof=False,noshop=True,note='Torvet nordside: lang gul bygning, rødt tegltag')),
     ((14,74),  dict(style=3,tint=(0.62,0.63,0.62),floors=6,flat=True,noshop=True,note='E. Nobels fabrik: høj grå bygning, fladt tag')),
-    ((9,-66),  dict(style=3,tint=(0.80,0.81,0.82),floors=4,flat=True,note='Torvets sydside (Bog & idé): hvid moderne bygning, fladt tag')),
-    ((-18,-13),dict(style=0,tint=(0.66,0.20,0.18),floors=3,dark_roof=True,note='Sydvest på Torvet (Taske Huset): rød pudset, hvide detaljer, mansardtag – Street View sep. 2025')),
+    ((9,-66),  dict(style=3,tint=(0.80,0.81,0.82),floors=2,flat=True,noshop=True,note='Baghusene bag Torvets sydside (gættet)')),
     ((-50,30), dict(style=1,tint=(0.50,0.19,0.13),floors=2,dark_roof=False,note='Hjørnet Slotsgade/Færgestræde: røde mursten med hvid stuk – Street View sep. 2025')),
     ((-30,67), dict(style=0,tint=(0.86,0.76,0.58),floors=3,dark_roof=True,note='Torvets nordvesthjørne (café): cremefarvet puds, mørkt mansardtag – Street View sep. 2025')),
     ((-90,-10),dict(style=0,tint=(0.85,0.68,0.36),floors=2,dark_roof=False,noshop=True,note='Færgestræde sydside: gul puds – Street View sep. 2025')),
