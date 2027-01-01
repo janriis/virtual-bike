@@ -3304,6 +3304,8 @@ import norgesvej                                          # Norgesvej, in its ow
 HOUSES += norgesvej.HOUSES; CLEAR += norgesvej.CLEAR; PAVED += norgesvej.PAVED; LAWNS += norgesvej.LAWNS; TREES.update(norgesvej.TREES)
 import finland                                            # Finlandsvej, in its own file
 HOUSES += finland.HOUSES; CLEAR += finland.CLEAR; PAVED += finland.PAVED; LAWNS += finland.LAWNS; TREES.update(finland.TREES)
+import island                                             # Islandsvej, in its own file
+HOUSES += island.HOUSES; CLEAR += island.CLEAR; PAVED += island.PAVED; LAWNS += island.LAWNS; TREES.update(island.TREES)
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
