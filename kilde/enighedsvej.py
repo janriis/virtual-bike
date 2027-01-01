@@ -329,8 +329,6 @@ def build(G):
         for g in (h.F[1], h.F[3]):
             for z in (2.0, 4.8, 7.6): windows(g, [g.L * (j + .5) / 7 for j in range(7)], 1.3, z, z + 1.35, 2, 1, fr)
         return h
-    h = gavlblok('Enighedsvej 36', 614427698, ORED, (.035, .04, .045), D=30)
-    f = h.F[0]; f.label(f.L * .08, 1.9, .9, .6, .06, '36', '#ffffff', '#30343a')
     blok('Enighedsvej 38-40', 614430877, RED, RT, 3, (.18, .82), (.08, .3, .5, .7, .92), (.08, .3, .7, .92), ww=1.6)
     blok('Enighedsvej 42', 614428371, B(.42, .33, .18), FELT, 3, (.45,), (.18, .78), (), r=1.4, ww=1.8)
     # the corner houses at Oesterbrogade (nos. 82, 87 and 89 there) are in oesterbrogade4.py

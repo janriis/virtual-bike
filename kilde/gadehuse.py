@@ -3322,6 +3322,10 @@ import kringel                                            # Kringelborg Alle, in
 HOUSES += kringel.HOUSES; CLEAR += kringel.CLEAR; PAVED += kringel.PAVED; LAWNS += kringel.LAWNS; TREES.update(kringel.TREES); KLASSE = {**KLASSE, **kringel.KLASSE}
 import kringel2                                           # its arm to CELF and the swimming centre
 HOUSES += kringel2.HOUSES; CLEAR += kringel2.CLEAR; PAVED += kringel2.PAVED; LAWNS += kringel2.LAWNS; TREES.update(kringel2.TREES); KLASSE = {**KLASSE, **kringel2.KLASSE}
+import aage                                               # Aage Soerensensgade, the north side
+HOUSES += aage.HOUSES; CLEAR += aage.CLEAR
+import aage2                                              # its south side, pavements, lines and lamps
+HOUSES += aage2.HOUSES; CLEAR += aage2.CLEAR; PAVED += aage2.PAVED; LAWNS += aage2.LAWNS; TREES.update(aage2.TREES); KLASSE = {**KLASSE, **aage2.KLASSE}
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
