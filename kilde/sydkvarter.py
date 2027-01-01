@@ -81,15 +81,6 @@ def build(v):
     fence(P, (10.2, 5.6), (11.8, 5.6), 1.0, LWALL); P.hedge((12.0, 6.2), (16.4, 6.2), 1.5); P.hedge((14.2, 6.6), (16.6, 6.6), 2.1, DGRN, 1.1)
     P.ground(9.9, 12.0, 4.8, 11.6, SLAB)
 
-    P = house(DnP, 614431509, MOTT, sides='', frame=DARK)        # low yellow brick behind a tall hedge
-    P.roof(.3, 18.2, 11.0, 27.0, BTILE, 1.2, 'x', hip=True)
-    P.hedge((-.5, 5.8), (19.0, 5.8), 1.6, GRN, .9); P.bush(6.5, 7.6, 1.6, 2.9, RUST); P.tree(16.5, 8.0, .5)
-
-    P = house(DnP, 614428255, RENDER)                            # pale render, dark gable roof, on the corner of Finlandsvej
-    P.roof(1.0, 14.6, 18.0, 29.0, DGR, 2.0, 'x', wall=RENDER)
-    P.win(5.0, 1.4); P.win(9.6, 1.4)
-    P.hedge((-.5, 6.0), (15.5, 6.0), 1.35); P.hedge((15.5, 6.0), (15.5, 20), 1.35)
-
     P = house(DnP, 614429056, BRICK, sides='')                   # hidden (guessed)
     P.roof(.5, 13.2, 16.0, 25.8, DGR, 2.0, 'x'); P.hedge((-.5, 6.0), (14.5, 6.0), 1.9, GRN, .9)
 
@@ -107,25 +98,6 @@ def build(v):
     P = house(DnP, 614430853, RENDER, sides='')                  # low grey corrugated roof behind a hedge on a stone edge
     P.roof(.3, 16.8, 11.2, 23.0, CORR, 1.0, 'x', hip=True, wall=RENDER)
     P.low((-.8, 5.3), (18.0, 5.3), .25, (.2, .19, .17), .45); P.hedge((-.8, 6.0), (18.0, 6.0), 1.5, GRN, 1.0); P.bush(2.2, 7.6, 1.0, 2.7, (.10, .025, .045))
-
-    P = house(DnP, 614431033, RENDER, sides='FR', e=2.9)         # white render, grey roof, window bay to Finlandsvej, big spruces
-    P.roof(.3, 11.0, 15.0, 24.6, CORR, 3.0, 'd', wall=RENDER)
-    P.win(3.8, .9, 3.3, 4.3, nx=2, sill=STONE); P.win(7.2, .9, 3.3, 4.3, nx=2)
-    P.win(18.8, 2.6, .9, 2.25, nx=4, side='R'); P.win(22.4, 1.0, side='R')
-    P.chimney(6.0, 21.0, 3.6, 6.4, BRICK[:3], .6)
-    P.low((-1.0, 6.3), (12.5, 6.3), .3, LWALL, .3); lawn(P, -1, 12.5, 6.4, 14)
-    spruce(P, 8.6, 8.2, 10.5, 2.0); spruce(P, 11.2, 10.0, 9.0, 1.7); P.bush(2.6, 9.5, 1.0, 1.4, RUST); P.shrubs(3.5, 7.0, 12.8, (YEL, OLIVE), .6, .9)
-
-    P = house(DnP, 614431540, OCHRE, sides='', e=2.9)            # ochre render, red tiles, white garden wall to Finlandsvej
-    P.roof(.3, 17.6, 14.0, 23.6, RTILE, 2.3, 'd', wall=OCHRE)
-    P.chimney(5.5, 13.6, 0, 5.6, RENDER, .75); P.block(5.47, 5.53, 13.57, 13.63, 5.6, 7.6, (.2, .2, .2))
-    for z in (6.7, 7.1, 7.5): P.block(5.15, 5.85, 13.58, 13.62, z, z + .03, (.2, .2, .2))
-    # the wall and the hedge on it run along Finlandsvej, the viewer's left
-    P.low((-.9, 5.4), (-.9, 24.0), .75, (.62, .62, .59), .3); P.hedge((-.3, 6.2), (-.3, 23.0), 1.7, GRN, .7)
-    P.conifer(1.0, 24.6, 6.4, .9, DGRN); P.hedge((0, 6.0), (17.0, 6.0), 1.3)
-
-    P = house(DnP, 614428847, BRICK, sides='')                   # further along Finlandsvej
-    P.roof(1.0, 13.6, 27.5, 40.0, RTILE, 2.3, 'd')
 
     P = plot(DnP, 614429559)                                     # flat grey garage with black double doors
     P.walls((.3, .31, .31), 2.4, sides='FLR'); P.flat(.6, 14.4, 8.6, 14.6, DWOOD, 2.4)

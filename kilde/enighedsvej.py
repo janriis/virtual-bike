@@ -271,10 +271,7 @@ def build(G):
             ('Enighedsvej 65-71', True, ([(1125.0, -972.3), (1135.8, -975.4), (1127.6, -1003.9), (1116.6, -1001.6)], [(1119.6, -1002.4), (1130.6, -1004.8), (1122.0, -1034.5), (1111.2, -1031.5)])),
             ('Enighedsvej 68-72', True, ([(1114.2, -1061.3), (1125.1, -1064.1), (1113.2, -1106.6), (1102.4, -1103.6)],))):
         for part in parts: lang_blok(name, part, gavle)
-    # the cross wing of 68-72 (its plan is from the map; windows guessed)
-    h = villa('Enighedsvej 68-72, tværfløj', [(1108.4, -1051.6), (1129.9, -1057.5), (1127.8, -1064.9), (1106.2, -1059.1)], wall=RED, roof=RT, axis='t', hip=(0, 0), e=8.1, r=3.4)
-    for g in (h.F[0], h.F[1], h.F[2], h.F[3]):
-        for z in (1.9, 4.5, 6.8): windows(g, [g.L * t for t in ((.3, .7) if g.L < 12 else (.15, .38, .62, .85))], 1.2, z, z + 1.3, 2, 1)
+    # the low white building in front of 68-72 is Finlandsvej 8, in finland.py
     bungalow('Enighedsvej 64', 492843327, RED, RT, True, (.5, .5, .5), hedge='h', e=3.0, r=2.6, win=(4.0,))
 
     # the house on the corner of Gedservej (once called Enighedsvej 73) is Gedservej 94, built in gedservej5.py
