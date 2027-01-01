@@ -219,15 +219,7 @@ def klassisk(name, a, b, wall, plinth, trim, e, portals, n, dc=(.07, .10, .16)):
     backs(F, [(2.4, 4.0), (5.3, 6.9), (7.9, 9.3)]); slut(h)
 klassisk('Skolegade 38', (355.7, 134.3), (347.5, 122.1), (.27, .22, .15), (.14, .13, .11), (.33, .29, .21), 9.9, [1.8, 12.9], 5)
 klassisk('Skolegade 40', (359.5, 140.1), (355.7, 134.3), (.72, .71, .67), (.30, .30, .29), (.60, .59, .55), 9.6, [5.5], 3, (.22, .14, .09))
-h, q, L, F = box('Skolegade 42', (364.3, 147.2), (359.5, 140.1), 11.0, 10.3, BRICK); f = F[0]
-f.rect(0, L, 0, 1.2, (.30, .28, .27), .02)
-for x in (2.1, 5.4, 7.4):
-    vin(f, [x], .35, 1.05, 1.0, 2, 1)
-    for z0, z1 in ((2.0, 3.7), (4.9, 6.6), (7.8, 9.5)): vin(f, [x], z0, z1, 1.1, 2, 2, WHITE, .09, STONE)
-for s_ in (F[1],):
-    for x in even(3, s_.L, .5):
-        for z0, z1 in ((2.0, 3.7), (4.9, 6.6), (7.8, 9.5)): vin(s_, [x], z0, z1, 1.1, 2, 2, WHITE, .09, STONE)
-valm(h, q, 0, L, 0, 11.0, 10.3, 2.2, FELT); backs(F[2:], [(2.0, 3.6), (4.9, 6.5)]); slut(h)
+# no. 42, the corner, is Engboulevarden 20 in engboul.py
 
 # ================================================================== the west side, from the south
 # ---- no. 1: the brick block from the 1970s with a drive-through
