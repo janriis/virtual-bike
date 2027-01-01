@@ -3358,6 +3358,12 @@ import tvaer3                                             # Noerregade to Engbou
 HOUSES += tvaer3.HOUSES; CLEAR += tvaer3.CLEAR; PAVED += tvaer3.PAVED; LAWNS += tvaer3.LAWNS; TREES.update(tvaer3.TREES); KLASSE = {**KLASSE, **tvaer3.KLASSE}
 import torvet2                                            # the steel pots on Torvet
 HOUSES += torvet2.HOUSES
+import noerre                                             # Noerregade: the houses on both sides
+HOUSES += noerre.HOUSES; CLEAR += noerre.CLEAR; PAVED += noerre.PAVED; LAWNS += noerre.LAWNS; TREES.update(noerre.TREES); KLASSE = {**KLASSE, **noerre.KLASSE}
+import noerre2                                            # Noerregade east of Tvaergade: Frivilligcenter, Dagmarhus, the lodge
+HOUSES += noerre2.HOUSES; CLEAR += noerre2.CLEAR; PAVED += noerre2.PAVED; LAWNS += noerre2.LAWNS; TREES.update(noerre2.TREES); KLASSE = {**KLASSE, **noerre2.KLASSE}
+import soender                                            # Soendergade 1-19 and the brick wall opposite
+HOUSES += soender.HOUSES; CLEAR += soender.CLEAR; PAVED += soender.PAVED; LAWNS += soender.LAWNS; TREES.update(soender.TREES); KLASSE = {**KLASSE, **soender.KLASSE}
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}

@@ -12,7 +12,7 @@ from gadehuse import Hus, B, WHITE, LGREY, GREY, STONE, DARK, haek, bar
 from hospital import Bygning, _el, osm, geoms, ZINC, FELT
 
 import gadehuse as _GH
-SKIP, HOUSES, YARDS = set(_GH.gedservej6.OSM + _GH.gedservej7.OSM + _GH.gedservej8.OSM + _GH.solvej.OSM + _GH.solvej2.OSM + _GH.oestrealle.OSM + _GH.oestrealle2.OSM + _GH.oestrealle3.OSM + _GH.oestrealle4.OSM + _GH.hansd.OSM + _GH.finsens.OSM + _GH.freuchen.OSM+_GH.groenland.OSM+_GH.norgesvej.OSM+_GH.finland.OSM+_GH.island.OSM+_GH.tesdorpf.OSM+_GH.roald.OSM+_GH.nansen.OSM+_GH.jesjessen.OSM+_GH.jesjessen2.OSM+_GH.jesjessen3.OSM+_GH.kringel.OSM+_GH.kringel2.OSM+_GH.aage.OSM+_GH.aage2.OSM+_GH.tvaer.OSM+_GH.tvaer2.OSM+_GH.tvaer3.OSM), [], []          # already built by hand in gedservej6.py
+SKIP, HOUSES, YARDS = set(_GH.gedservej6.OSM + _GH.gedservej7.OSM + _GH.gedservej8.OSM + _GH.solvej.OSM + _GH.solvej2.OSM + _GH.oestrealle.OSM + _GH.oestrealle2.OSM + _GH.oestrealle3.OSM + _GH.oestrealle4.OSM + _GH.hansd.OSM + _GH.finsens.OSM + _GH.freuchen.OSM+_GH.groenland.OSM+_GH.norgesvej.OSM+_GH.finland.OSM+_GH.island.OSM+_GH.tesdorpf.OSM+_GH.roald.OSM+_GH.nansen.OSM+_GH.jesjessen.OSM+_GH.jesjessen2.OSM+_GH.jesjessen3.OSM+_GH.kringel.OSM+_GH.kringel2.OSM+_GH.aage.OSM+_GH.aage2.OSM+_GH.tvaer.OSM+_GH.tvaer2.OSM+_GH.tvaer3.OSM+_GH.noerre.OSM+_GH.noerre2.OSM), [], []          # already built by hand in gedservej6.py
 YEL, CREAMB, REDB, BRB, MIXB = B(.50, .39, .22), B(.60, .52, .36), B(.31, .11, .07), B(.38, .25, .14), B(.31, .24, .17)
 PLW, PLG, PLY = (.74, .74, .71), (.55, .56, .56), (.72, .50, .16)
 BLK, DGR, BRN, RED, GRY = (.042, .043, .048), (.085, .085, .09), (.15, .085, .06), (.45, .14, .065), (.20, .20, .21)

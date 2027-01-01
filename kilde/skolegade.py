@@ -125,23 +125,26 @@ f.rect(L - 2.3, L - .1, .3, 5.0, WHITE, .05); [f.rect(L - 2.2 + i * .55, L - 1.7
 f.box(0, L, 0, .35, (.30, .28, .26), .06); fladt(h, F, 4.4, (.45, .46, .48), FELT); slut(h)
 
 # ---- no. 24: WTC advokaterne, red brick with cream stone round the windows
-h, q, L, F = box('Skolegade 24, WTC advokaterne', (255.2, -18.2), (256.0, -29.6), 16.0, 7.7, BRICK); f = F[0]; CS = (.64, .58, .45)
-def wtc(f, X):
-    for x in X:
-        for z0, z1 in ((1.35, 3.25), (4.75, 6.55)):
-            f.rect(x - .88, x + .88, z0 - .28, z1 + .25, CS, .03); f.box(x - 1.0, x + 1.0, z1 + .25, z1 + .45, CS, .14); vin(f, [x], z0, z1, 1.3, 2, 2, WHITE, .09, CS)
-    f.rect(0, f.L, 0, .65, (.19, .20, .21), .035); f.box(0, f.L, 3.85, 4.05, CS, .12); f.box(-.1, f.L + .1, 7.45, 7.75, CS, .3)
-    [f.rect(a, a + .45, z, z + .32, CS, .04) for z in [.7 + i * .42 for i in range(16)] for a in (0, f.L - .45)]
-wtc(f, [2.0, 9.3]); door(f, 5.6, 1.3, .35, 3.1, (.03, .07, .055), CS, True, 2); f.box(4.7, 6.5, 3.35, 3.6, CS, .2); vin(f, [5.6], 4.75, 6.55, 1.3, 2, 2, WHITE, .09, CS)
-f.label(5.6, 4.3, 5.2, .46, .14, 'WTC advokaterne', '#ffffff'); f.rect(3.7, 4.55, 1.3, 2.5, (.02, .022, .025), .06); f.label(4.12, 2.25, .75, .2, .08, 'WTC', '#ffffff'); f.label(5.6, 3.02, .3, .22, .12, '24', '#ffffff')
-for s_ in (F[1], F[3]): wtc(s_, even(max(1, int(s_.L // 4)), s_.L, .6))
-valm(h, q, 0, L, 0, 16.0, 7.7, 3.0, SLATE2); slut(h, ('WTC Advokaterne', 'butik', 'lawyer', (255.7, -24.0)))
+h, q, L, F = box('Skolegade 24, WTC advokaterne', (257.0, -17.3), (255.1, -28.0), 19.3, 8.4, BRICK); f = F[0]; CS = (.64, .58, .45)
+def wtc(f, lo, up):
+    for xs, z0, z1 in ((lo, 1.6, 3.6), (up, 5.2, 7.05)):
+        for x in xs: f.rect(x - .84, x + .84, z0 - .24, z1 + .24, CS, .03); f.box(x - .98, x + .98, z1 + .24, z1 + .42, CS, .13) if z0 < 3 else None; f.box(x - .92, x + .92, z0 - .36, z0 - .2, CS, .12); f.window(x, z0, z1, 1.12, 2, 2, WHITE, .09)
+    f.rect(0, f.L, 0, .72, (.19, .20, .21), .035); f.box(0, f.L, 4.5, 4.72, CS, .12); f.box(-.1, f.L + .1, 8.05, 8.42, CS, .28)
+    [f.rect(0 if s_ < 0 else f.L - w, w if s_ < 0 else f.L, .72 + i * .4, .72 + i * .4 + .4, CS, .045) for s_ in (-1, 1) for i in range(18) for w in ((.62, .42)[i % 2],)]
+def wtcnavn(f, x, w=4.6): [(f.rect(x - w / 2 + i * .5, x - w / 2 + i * .5 + .44, 4.06, 4.44, (.74, .74, .73), .07), f.label(x - w / 2 + i * .5 + .22, 4.25, .3, .3, .08, c_, '#2a2c30', '')) for i, c_ in enumerate('WTC')]; f.label(x - w / 2 + 1.7 + (w - 1.8) / 2, 4.25, w - 1.8, .42, .07, 'advokaterne', '#f0ede6', '')
+wtc(f, [2.1, 8.7], [2.1, 5.4, 8.7]); door(f, 5.4, 1.3, .35, 3.1, (.03, .07, .055), CS, True, 2); f.box(4.4, 6.4, 3.42, 3.66, CS, .2); wtcnavn(f, 5.5)
+[(f.rect(x, x + .6, 1.5, 2.5, (.02, .022, .025), .06), f.label(x + .3, 2.3, .5, .15, .08, 'WTC', '#ffffff')) for x in (3.6, 6.7)]; f.label(5.4, 3.28, .26, .18, .12, '24', '#ffffff', '#20263a')
+n_ = F[3]; NV = [1.9, 5.0, 8.1, 11.1, 14.1, 17.1]; wtc(n_, NV[1:], NV); wtcnavn(n_, 8.0, 5.2); [n_.window(x, .2, .6, 1.0, 2, 1, WHITE, .07) for x in NV[1:4]]; [n_.box(x - .05, x + .05, 0, 8.0, (.27, .29, .30), .16, .06) for x in (3.4, 15.6)]
+g_ = F[2]; wtc(g_, [2.3, 8.7], [2.3, 5.5, 8.7]); wtcnavn(g_, 5.0); g_.rect(4.75, 6.25, .2, 3.4, CS, .03); g_.rect(5.0, 6.0, .3, 3.1, (.05, .07, .07), .05); wtc(F[1], [3, 9, 15], [3, 6, 9, 12, 15])
+for y_ in (f, g_):                                                                          # the two gables with their stone edge and attic window
+    M_ = y_.L / 2; y_.poly([(0, 8.35), (y_.L, 8.35), (M_, 12.6)], BRICK, 0); y_.rect(M_ - .8, M_ + .8, 9.15, 11.0, CS, .03); y_.window(M_, 9.4, 10.8, 1.05, 2, 2, WHITE, .09)
+    [y_.poly([(0, 8.3), (M_, 12.45), (M_, 12.85), (-.35, 8.45)] if s_ < 0 else [(M_, 12.45), (y_.L, 8.3), (y_.L + .35, 8.45), (M_, 12.85)], CS, .2) for s_ in (-1, 1)]; [y_.rect(a_, a_ + 1.5, 8.05, 8.42, CS, .2) for a_ in (0, y_.L - 1.5)]
+WTAG = (.115, .070, .048); [h.slope([(*q(M_ + s_ * (L / 2 + .35), -.25), 8.28), (*q(M_ + s_ * (L / 2 + .35), 19.55), 8.28), (*q(M_, 19.55), 12.85), (*q(M_, -.25), 12.85)], WTAG) for s_ in (-1, 1)]
+for d_, x_ in ((4.5, .2), (9.5, -.2), (13.5, .2)): h.block([q(M_ + x_ + a_, d_ + b_) for a_, b_ in ((-.35, -.35), (.35, -.35), (.35, .35), (-.35, .35))], 11.8, 13.9, BRICK, BRICK)
+[h.slope([(*q(1.1 + .0, d_), 9.75), (*q(1.1, d_ + .8), 9.75), (*q(1.9, d_ + .8), 10.45), (*q(1.9, d_), 10.45)], (.07, .08, .09)) for d_ in (4.6, 6.6, 9.5, 11.5, 14.5)]; slut(h, ('WTC Advokaterne', 'butik', 'lawyer', (254.5, -22.7)))
 
-# ---- the cream house with a gable to the street, south of no. 26, and the garage with a white roll door
+# ---- the garage with a white roll door south of no. 26 (the low cream house beside it is Søndergade 1, in soender.py)
 CR = (.68, .62, .47)
-h, q, L, F = box('Skolegade, gavlhus', (273.6, 3.6), (269.1, -3.0), 11.0, 4.6, CR); f = F[0]
-g = gable(h, q, 0, L, 4.6, 2.9, CR, RTILE, 11.0, (.55, .53, .46)); vin(g, [2.2, 5.6], 4.5, 5.9, 1.1, 2, 2, WHITE, .08, STONE); vin(f, [2.2, 5.6], 1.0, 2.5, 1.3, 2, 2, WHITE, .08, STONE)
-valm(h, q, 0, L, 0, 11.0, 4.55, 2.5, RTILE, .2, 1.2); backs(F, [(1.0, 2.4)]); slut(h)
 h, q, L, F = box('Skolegade, garage', (276.6, 15.2), (273.7, 3.8), 3.2, 3.1, CR); f = F[0]
 f.rect(1.6, 8.0, .02, 2.65, (.76, .76, .73), .04); [f.rect(1.6, 8.0, z, z + .025, (.55, .55, .53), .05) for z in [.25 + i * .24 for i in range(10)]]; f.box(0, L, 2.9, 3.15, (.35, .37, .39), .18)
 door(f, 9.6, 1.1, .05, 2.3, CR, WHITE, True); fladt(h, F, 3.1, (.35, .37, .39), FELT); slut(h)
@@ -161,9 +164,7 @@ h = ny('plankeværk ved nr. 28'); WF = (.62, .62, .58)
 pts = [(286.1, 29.2), (288.3, 32.6), (290.6, 36.0), (293.2, 39.9), (295.6, 43.4)]
 for (a, b), z in zip(zip(pts, pts[1:]), (1.95, 2.35, 2.15, 1.85)): planks(h, b, a, z, WF); post(h, a, z + .1, WF, .09)
 lille(h)
-h, q, L, F = box('Skolegade 28', (296.5, 37.4), (291.8, 30.4), 9.0, 4.6, (.42, .43, .43)); f = F[0]
-g = gable(h, q, 0, L, 4.6, 2.6, (.42, .43, .43), RTILE, 9.0, (.6, .6, .58)); vin(g, [2.6, 5.8], 4.2, 5.6, 1.0, 2, 2, WHITE, .08, STONE); vin(f, [2.0, 4.2, 6.4], 1.0, 2.4, 1.0, 2, 2)
-valm(h, q, 0, L, 0, 9.0, 4.55, 2.2, RTILE, .2, 1.0); backs(F, [(1.0, 2.4)]); slut(h)
+# (the house on the corner of Nørregade, no. 2 there, is in noerre.py)
 
 # ---- the cream villa from 1902 on the corner of the side street: black plinth, rounded corner bay, gable and slate roof
 h, q, L, F = box('Skolegade, villaen fra 1902', (306.6, 58.8), (301.1, 50.8), 11.0, 6.2, (.72, .62, .45)); f = F[0]; CV = (.78, .76, .70)
