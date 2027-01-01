@@ -470,8 +470,8 @@ const TOWN = (() => {
   for (const [x, y, r, dir, z, txt, col = '#1f6b63', wd = 13] of T.label) { const c = document.createElement('canvas'); c.width = 1024; c.height = 200; const g = c.getContext('2d'); g.fillStyle = col; g.font = '700 150px "Helvetica Neue",Helvetica,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 512, 104, 1000); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; const span = wd / r, th = Math.PI - dir * Math.PI / 180 - span / 2, o = new THREE.Mesh(new THREE.CylinderGeometry(r + .12, r + .12, wd / 5, 24, 1, true, th, span), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .7 })); o.position.set(x, z, -y); scene.add(o); }
 
   // ---- roads, paths, railway: flat ribbons drawn in layers on top of the ground
-  const WID = [9, 7.5, 6, 3.4, 3, 2.6, 1.8, 6, 3.2, 13, 2.6, 6.8, 3.2, 6.6, 6.6, 2.4, 6.6, 4.6], RCOL = [[0.05, 0.05, 0.055], [0.055, 0.055, 0.06], [0.062, 0.062, 0.067], [0.08, 0.08, 0.084], [0.21, 0.185, 0.15], [0.085, 0.07, 0.066], [0.20, 0.19, 0.17], [0.22, 0.21, 0.19], [0.15, 0.14, 0.13], [0.22, 0.21, 0.19], [0.20, 0.19, 0.17], [0.175, 0.162, 0.148], [0.175, 0.162, 0.148], [0.15, 0.139, 0.127], [0.05, 0.05, 0.055], [0.075, 0.075, 0.08], [0.062, 0.062, 0.067], [0.085, 0.084, 0.082]];
-  const RKIND = [1, 1, 0, 0, 3, 0, 3, 2, 5, 2, 2, 2.4, 2.4, 2.3, 1, 0, 0, 0], ORDER = [-1, 15, 17, 16, 14, 13, 12, 11, 10, 6, 4, 3, 5, 9, 7, 2, 1, 0, 8], roads = [], segGrid = new Map(), SG = 200;
+  const WID = [9, 7.5, 6, 3.4, 3, 2.6, 1.8, 6, 3.2, 13, 2.6, 6.8, 3.2, 6.6, 6.6, 2.4, 6.6, 4.6, 8.8], RCOL = [[0.05, 0.05, 0.055], [0.055, 0.055, 0.06], [0.062, 0.062, 0.067], [0.08, 0.08, 0.084], [0.21, 0.185, 0.15], [0.085, 0.07, 0.066], [0.20, 0.19, 0.17], [0.22, 0.21, 0.19], [0.15, 0.14, 0.13], [0.22, 0.21, 0.19], [0.20, 0.19, 0.17], [0.175, 0.162, 0.148], [0.175, 0.162, 0.148], [0.15, 0.139, 0.127], [0.05, 0.05, 0.055], [0.075, 0.075, 0.08], [0.062, 0.062, 0.067], [0.085, 0.084, 0.082], [0.062, 0.062, 0.067]];
+  const RKIND = [1, 1, 0, 0, 3, 0, 3, 2, 5, 2, 2, 2.4, 2.4, 2.3, 1, 0, 0, 0, 0], ORDER = [-1, 15, 17, 16, 14, 13, 12, 11, 10, 6, 4, 3, 5, 9, 7, 2, 18, 1, 0, 8], roads = [], segGrid = new Map(), SG = 200;
   { let i = 0; const a = T.roads; while (i < a.length) { const c0 = a[i++], cls = c0 % 20, up = c0 >= 20, name = T.names[a[i++]]; let pts; [pts, i] = dec(a, i); roads.push({ cls, name, pts, up }); } }
   { const pos = [], col = [], rd = [], idx = [];
     const ribbon = (pts, w, c, kind, wk = w / 2) => { const n = pts.length, b = pos.length / 3; let len = 0;
@@ -480,9 +480,9 @@ const TOWN = (() => {
         let nx = -(d1y + d2y), ny = d1x + d2x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; const m = Math.min(1.8, 1 / Math.max(0.3, nx * -d1y + ny * d1x)), h = w / 2 * m; len += k ? l1 : 0;
         const z = (p[2] || 0) + 0.02; dk = p[3] ?? 1; pos.push(p[0] + nx * h, z, -(p[1] + ny * h), p[0] - nx * h, z, -(p[1] - ny * h)); col.push(c[0] * dk, c[1] * dk, c[2] * dk, c[0] * dk, c[1] * dk, c[2] * dk); rd.push(w / 2, len, kind, wk, -w / 2, len, kind, wk);
         if (k) idx.push(b + 2 * k - 2, b + 2 * k - 1, b + 2 * k + 1, b + 2 * k - 2, b + 2 * k + 1, b + 2 * k); } };
-    // cycle tracks and lanes (cykel.py): 0 raised track, 1 solid line, 2 broken line, 3 kerb, 4 the pavement moved out past a track, 5 asphalt track, 6 yellow-brick footpath
+    // cycle tracks and lanes (cykel.py): 0 raised track, 1 solid line, 2 broken line, 3 kerb, 4 the pavement moved out past a track, 5 asphalt track, 6 yellow-brick footpath, 7 slab pavement of its own width behind a grass verge
     const lanes = []; { let i = 0; const a = T.lanes || []; while (i < a.length) { const t = a[i++], w = a[i++] / 10; let pts; [pts, i] = dec(a, i); lanes.push({ t, w, pts }); } }
-    for (const l of lanes) if (l.t === 4) ribbon(l.pts, l.w + 7, [0.17, 0.165, 0.16], 2);
+    for (const l of lanes) if (l.t === 4 || l.t === 7) ribbon(l.pts, l.t === 7 ? l.w : l.w + 7, [0.17, 0.165, 0.16], 2);
     for (const o of ORDER) for (const r of roads.filter(r => !r.up).concat(UP3.map(w => ({ cls: w.cls, side: w.side ? 2 * w.hw + 1.8 : 0, pts: w.P.map(p => [p[0], p[1], p[2] + .02]) })))) { if (o < 0) { if (r.side) ribbon(r.pts, r.side, [0.24, 0.225, 0.20], 2); else if (r.cls <= 2 && !(r.pts[0].length > 2)) ribbon(r.pts, WID[r.cls] + 3.6, [0.17, 0.165, 0.16], 2); } else if (r.cls === o) ribbon(r.pts, WID[o], RCOL[o], RKIND[o], o === 9 ? 4 : WID[o] / 2); }
     for (const q of T.under.strips) ribbon(q.p.map(p => { const [z] = LEVEL.surf(p[0], p[1]), k = UND.deckOf(p[0], p[1]); return [p[0], p[1], z, k === 0 ? .5 : k === 1 ? .75 : 1]; }), q.w, q.c, q.k);
     for (const l of lanes) if (l.t === 0) ribbon(l.pts, 1.7, [0.105, 0.072, 0.064], 0);
@@ -518,12 +518,12 @@ const TOWN = (() => {
           #include <tonemapping_fragment>`); };
     const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 2; ROADS = mesh; mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
     // bridges: roads win over water in the collision grid; named roads go in a lookup grid for the street-name display
-    for (const r of roads) { const hw = WID[r.cls] / 2 + 0.5;
+    for (const r of roads) { const hw = r.cls === 18 ? 8.3 : WID[r.cls] / 2 + 0.5;      // 18: the pavements lie behind grass verges and cross the river with the road
       for (let k = 0; k + 1 < r.pts.length; k++) { const a = r.pts[k], b = r.pts[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
         if (r.name) { const key = Math.floor(((a[0] + b[0]) / 2 - RX0) / SG) + 1000 * Math.floor(((a[1] + b[1]) / 2 - RY0) / SG); (segGrid.get(key) || segGrid.set(key, []).get(key)).push([a, b, r.name]); }
         if (r.cls === 8) continue;
         for (let s = 0; s <= L; s += 0.7) { const x = a[0] + (b[0] - a[0]) * s / (L || 1), y = a[1] + (b[1] - a[1]) * s / (L || 1), i0 = Math.floor(x - hw - RX0), i1 = Math.floor(x + hw - RX0), j0 = Math.floor(y - hw - RY0), j1 = Math.floor(y + hw - RY0);
-          for (let j = Math.max(0, j0); j <= Math.min(GH - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(GW - 1, i1); i++) { if (grid[j * GW + i] === 2 || (grid[j * GW + i] === 1 && (r.cls <= 3 || r.cls >= 10) && Math.hypot(RX0 + i + 0.5 - x, RY0 + j + 0.5 - y) < (r.cls === 10 ? 1.8 : 1.5))) grid[j * GW + i] = 0; if (r.cls <= 5 || r.cls > 10) road[(j * GW + i) >> 3] |= 1 << ((j * GW + i) & 7); } } } } }
+          for (let j = Math.max(0, j0); j <= Math.min(GH - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(GW - 1, i1); i++) { if (grid[j * GW + i] === 2 || (grid[j * GW + i] === 1 && (r.cls <= 3 || r.cls >= 10) && Math.hypot(RX0 + i + 0.5 - x, RY0 + j + 0.5 - y) < (r.cls === 10 ? 1.8 : 1.5))) grid[j * GW + i] = 0; if ((r.cls <= 5 || r.cls > 10) && (r.cls !== 18 || Math.hypot(RX0 + i + 0.5 - x, RY0 + j + 0.5 - y) < 4.9)) road[(j * GW + i) >> 3] |= 1 << ((j * GW + i) & 7); } } } } }
   for (const q of T.under.strips) for (const [x, y] of q.p) for (let dy = -1.5; dy <= 1.5; dy += .5) for (let dx = -1.5; dx <= 1.5; dx += .5) if (Math.hypot(dx, dy) < 1.55 && blocked(x + dx, y + dy)) stamp(x + dx, y + dy, 0); for (let i = 0; i < T.under.clear.length; i += 2) stamp(T.under.clear[i], T.under.clear[i + 1], 0);      // the paths through the underpass pass close to a few houses
   const roadCell = (x, y) => { const i = Math.floor(x - RX0), j = Math.floor(y - RY0); return i >= 0 && j >= 0 && i < GW && j < GH && (road[(j * GW + i) >> 3] >> ((j * GW + i) & 7)) & 1; };
   const nameAt = (x, y) => { let best = 14, name = ''; const ci = Math.floor((x - RX0) / SG), cj = Math.floor((y - RY0) / SG);
@@ -1121,7 +1121,8 @@ const TRAFFIC = (() => {
   const GC = 150, cells = new Map(), ck = (x, y) => Math.floor(x / GC) * 4096 + Math.floor(y / GC);
   E.forEach((e, i) => { const p = at(e, e.L / 2), k = ck(p[0], p[1]); (cells.get(k) || cells.set(k, []).get(k)).push(i); e.mx = p[0]; e.my = p[1]; });
   function at(e, s) { s = Math.max(0, Math.min(e.L, s)); let i = 1; while (i < e.cum.length - 1 && e.cum[i] < s) i++; const a = e.pts[i - 1], b = e.pts[i], f = (s - e.cum[i - 1]) / ((e.cum[i] - e.cum[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
-  const offset = (kind, e, g) => kind === 'car' ? (e.ow ? (e.c === 0 && e.name === 'Brovejen' ? 1.55 : 0) : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [e.ow && e.name === 'Brovejen' ? 2.7 : 3.9, 3.2, 1.55, 0, 0, 0.6, 0, 0][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
+  const nbl = e => e.c <= 2 && e.name === 'Nørre Boulevard' && e.my < 690 && Math.abs(e.pts[e.pts.length - 1][1] - e.pts[0][1]) > Math.abs(e.pts[e.pts.length - 1][0] - e.pts[0][0]);                       // Nørre Boulevard south of Vestensborg Alle: 8.8 m carriageway, grass verge, then the pavement
+  const offset = (kind, e, g) => nbl(e) ? (kind === 'car' ? 2.1 : kind === 'bike' ? 3.6 : g.side * (7.2 + g.jit * .6)) : kind === 'car' ? (e.ow ? (e.c === 0 && e.name === 'Brovejen' ? 1.55 : 0) : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [e.ow && e.name === 'Brovejen' ? 2.7 : 3.9, 3.2, 1.55, 0, 0, 0.6, 0, 0][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
 
   // ---- traffic lights: two phases per junction (0 = main road, 1 = side road), Danish order: red, red + yellow, green, yellow. D.net.sig comes from kilde/prep_net.py
   const SIG = D.net.sig, GREEN = [18, 12], YEL = 4, ALLRED = 3, CYC = GREEN[0] + GREEN[1] + 2 * (YEL + ALLRED), lights = new Map(); let sigT = Math.random() * CYC;
