@@ -62,7 +62,7 @@ for y in (h.face((p[0] - .3, p[1] - .06), (p[0] + .3, p[1] - .06)), h.face((p[0]
 h.parts = [Point(p).buffer(.05)]; slut(h)
 
 # ---- the yellow flats on the corner of Slotsporten and Sjaellandsgade: three storeys over a cellar, rounded corner, bays with loggias
-E16, ZS, EAV, BET, TG16 = 10.6, (2.1, 4.95, 7.8), (.60, .60, .58), (.33, .34, .35), (.11, .11, .115); GULV, BG = (.72, .655, .47), (.72, .585, .36)
+E16, ZS, EAV, BET, TG16 = 10.6, (2.1, 4.95, 7.8), (.60, .60, .58), (.33, .34, .35), (.11, .11, .115); GULV, BG = (.72, .59, .36), (.70, .54, .30)
 R = [(-224.8, 383.4), (-188.2, 381.5), (-187.8, 391.5), (-217.5, 393.1), (-222.4, 407.2), (-232.9, 407.4), (-230.6, 399.1), (-227.6, 389.0), (-226.9, 386.0)]; h, F = rhx('Sjællandsgade, hjørnet af Slotsporten', R, 0, E16, GULV); f, e_, b1, b2, n_, w1, w2, c1, c2 = F
 for y in F: y.rect(0, y.L, 0, .6, BET, .02)
 OV = list(Polygon(R).buffer(.55, join_style=2).exterior.coords)[:-1]; OV = OV if Polygon(OV).exterior.is_ccw else OV[::-1]; h.lid(OV, E16 + .2, TG16, True); [h.face(a, b_).rect(0, math.dist(a, b_), E16, E16 + .2, EAV, 0) for a, b_ in zip(OV, OV[1:] + OV[:1])]; h.lid(OV[::-1], E16, EAV, True)

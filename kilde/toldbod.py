@@ -162,10 +162,10 @@ for Y, s in ((y, 1), (h.face((p[0] - d[1] * .3, p[1] + d[0] * .3), (p[0] + d[1] 
 h.parts = [Point(p).buffer(.05)]; slut(h)
 
 # ---- no. 16: three storeys of yellow-brown brick over a high cellar, projections with loggias, wing along Slotsporten
-BG = B(.225, .155, .102); R = [(-205.3, 359.4), (-176.1, 327.1), (-171.4, 336.7), (-189.4, 356.5), (-187.5, 358.2), (-163.4, 357.5), (-163.3, 361.6), (-148.0, 361.0), (-147.7, 366.9), (-198.8, 367.9)]; E16 = 11.0
-h, F = rhx('16', R, 0, E16, BG); f, e1, b1, _a, b2, _b, b3, e2, n_, k_ = F; BET = (.34, .33, .31); [y.rect(0, y.L, 0, .55, BET, .02) for y in F]; [y.box(-.1, y.L + .1, E16 - .05, E16 + .12, (.13, .085, .055), .3, 0) for y in F]
+BG = B(.265, .187, .126); R = [(-205.3, 359.4), (-176.1, 327.1), (-171.4, 336.7), (-189.4, 356.5), (-187.5, 358.2), (-169.0, 357.6), (-169.0, 368.1), (-198.8, 368.6)]; E16 = 11.0
+h, F = rhx('16', R, 0, E16, BG); f, e1, b1, _a, b2, e2, n_, k_ = F; BET = (.34, .33, .31); [y.rect(0, y.L, 0, .55, BET, .02) for y in F]; [y.box(-.1, y.L + .1, E16 - .05, E16 + .12, (.13, .085, .055), .3, 0) for y in F]
 TG16 = (.085, .075, .070); rk = [(-199.5, 359.5), (-176.0, 333.5)]; h.slope([(-205.6, 359.5, E16 + .1), (-176.2, 326.8, E16 + .1), (*rk[1], 13.0), (*rk[0], 13.0)], TG16); h.slope([(-171.1, 336.8, E16 + .1), (-190.5, 358.0, E16 + .1), (*rk[0], 13.0), (*rk[1], 13.0)], TG16); h.slope([(-176.2, 326.8, E16 + .1), (-171.1, 336.8, E16 + .1), (*rk[1], 13.0), (*rk[1], 13.0)], TG16)
-h.slope([(-147.5, 367.2, E16 + .1), (-199.0, 368.2, E16 + .1), (*rk[0], 13.0), (-150.5, 362.6, 13.0)], TG16); h.slope([(-190.5, 357.3, E16 + .1), (-147.5, 357.3, E16 + .1), (-150.5, 362.6, 13.0), (*rk[0], 13.0)], TG16); h.slope([(-147.4, 357.3, E16 + .1), (-147.4, 367.2, E16 + .1), (-150.5, 362.6, 13.0), (-150.5, 362.6, 13.0)], TG16); h.slope([(-199.0, 368.2, E16 + .1), (-205.6, 359.5, E16 + .1), (*rk[0], 13.0), (*rk[0], 13.0)], TG16)
+h.slope([(-168.7, 368.5, E16 + .1), (-199.0, 368.9, E16 + .1), (*rk[0], 13.0), (-168.7, 363.0, 13.0)], TG16); h.slope([(-190.5, 357.3, E16 + .1), (-168.7, 357.3, E16 + .1), (-168.7, 363.0, 13.0), (*rk[0], 13.0)], TG16); e2.poly([(0, E16), (e2.L, E16), (e2.L / 2, 12.95)], BG); h.slope([(-199.0, 368.9, E16 + .1), (-205.6, 359.5, E16 + .1), (*rk[0], 13.0), (*rk[0], 13.0)], TG16)
 ZS, EAV = (2.6, 5.75, 8.9), (.13, .085, .055); q = lambda x, d: f.p(x, 0, -d)[:2]
 def frem(y, x0, x1, kind, d=1.35):                                                        # projection with three storeys: 'v' two windows, 'a' loggia + window
     Q_ = lambda x, o: y.p(x, 0, o)[:2]; P = [Q_(x0, 0), Q_(x0, d), Q_(x1, d), Q_(x1, 0)]; Y = [h.face(a, b_) for a, b_ in zip(P, P[1:])]; w = x1 - x0; g = Y[1]
@@ -183,10 +183,25 @@ XF = lambda s: 178.95 - s
 for s0, s1, kd in ((139.0, 144.2, 'v'), (149.0, 154.2, 'a'), (159.6, 165.0, 'a'), (169.5, 174.7, 'a')): frem(f, XF(s1), XF(s0), kd)
 for s_ in (146.6, 156.9, 167.2, 177.0): [f.window(XF(s_), a, b_, w, 2, 1, HVID, .08, .05) for a, b_, w in ((.7, 1.45, 1.0), (2.6, 4.15, 1.1), (5.75, 7.3, 1.1), (8.9, 10.4, 1.1))]
 x = XF(136.3); f.box(x - .65, x + .65, .2, 3.45, HVID, .03, 0); f.window(x, .9, 2.45, .95, 2, 3, HVID, .07, .05); f.window(x, 2.75, 3.35, .95, 2, 1, HVID, .07, .05); [f.window(x, a, a + 1.4, 1.0, 2, 1, HVID, .08, .05) for a in (4.6, 7.75)]; f.label(x, 2.6, .25, .16, .05, '16', '#f0efe8', '#2a2c30'); f.box(x - .8, x + .8, 0, .2, STENC, .5, 0); x = XF(156.9 + .9)
-for y, X in ((k_, (2.4, 5.6, 8.6)), (e1, (3, 7.5)), (b1, (3, 7, 11, 15, 19, 23)), (b2, (3, 8, 13, 18, 22)), (b3, (3, 7, 12)), (e2, (3,))): [y.window(x, z, z + 1.45, 1.5, 3, 1, HVID, .08, .05) for x in X for z in ZS]
-for i in range(3): frem(n_, 6.9 + 14.2 * i, 11.1 + 14.2 * i + 1.0, 'a')
-for x in (2.5, 4.9, 14.3, 18.2, 28.7, 32.6, 42.6, 46.5, 49.3): [n_.window(x, z, z + 1.45, 1.15, 2, 1, HVID, .08, .05) for z in ZS]; n_.window(x, .7, 1.35, 1.0, 2, 1, HVID, .07, .05)
-for x in (16.3, 30.6, 44.5): doer(n_, x, .1, 2.35, 1.05, HVID, .05, True)
+for y, X in ((k_, (2.4, 5.6, 8.6)), (e1, (3, 7.5)), (b1, (3, 7, 11, 15, 19, 23)), (b2, (3, 7, 11, 15.5))): [y.window(x, z, z + 1.45, 1.5, 3, 1, HVID, .08, .05) for x in X for z in ZS]
+ZN = (2.25, 5.05, 7.85); HB = .75                                                          # the front on Slotsporten: bays with a window and a loggia, doors in the recesses; measured west from the east gable
+def bay(x0, x1, glas):
+    Q_ = lambda x, o: n_.p(x, 0, o)[:2]; P = [Q_(x0, 0), Q_(x0, HB), Q_(x1, HB), Q_(x1, 0)]; Y = [h.face(a, b_) for a, b_ in zip(P, P[1:])]; w = x1 - x0; g = Y[1]; l0, l1 = 3.35, w - .3; D = .72
+    for s_ in (Y[0], Y[2]): s_.rect(0, s_.L, 0, E16, BG); s_.rect(0, s_.L, 0, .3, BET, .02)
+    h.lid(P if Polygon(P).exterior.is_ccw else P[::-1], E16 + .1, TG16, True); g.box(-.25, g.L + .25, E16 - .05, E16 + .12, EAV, .3, 0); g.rect(0, w, 0, ZN[0], BG); g.rect(0, w, 0, .3, BET, .02); [g.window(x, .55, 1.15, 1.15, 2, 1, HVID, .07, .05) for x in (2.1, w - 1.4)]; g.rect(0, l0, ZN[0], E16, BG); g.rect(l1, w, ZN[0], E16, BG)
+    for i, z in enumerate(ZN):
+        zt = ZN[i + 1] if i < 2 else E16; g.rect(l0, l1, z + 1.45, zt, BG); g.window(2.1, z, z + 1.4, 1.75, 3, 1, HVID, .08, .05); g.box(1.1, w, z - .1, z, (.20, .145, .10), .06, 0)
+        if i in glas: g.window((l0 + l1) / 2, z, z + 1.45, l1 - l0, 4, 1, HVID, .07, .0)
+        else:
+            G_ = lambda x, zz, o: g.p(x, zz, o); IB = tuple(.8 * v for v in BG[:3]); h.quad([G_(l0, z, -D), G_(l1, z, -D), G_(l1, z + 1.45, -D), G_(l0, z + 1.45, -D)], IB); h.quad([G_(l0, z, 0), G_(l1, z, 0), G_(l1, z, -D), G_(l0, z, -D)], (.33, .31, .28)); h.quad([G_(l1, z + 1.45, 0), G_(l0, z + 1.45, 0), G_(l0, z + 1.45, -D), G_(l1, z + 1.45, -D)], (.58, .565, .52)); h.quad([G_(l1, z, -D), G_(l1, z, 0), G_(l1, z + 1.45, 0), G_(l1, z + 1.45, -D)], IB); h.quad([G_(l0, z, 0), G_(l0, z, -D), G_(l0, z + 1.45, -D), G_(l0, z + 1.45, 0)], IB)
+            g.window((l0 + l1) / 2, z, z + 1.35, 1.25, 2, 1, HVID, .08, .04 - D); [g.box(a, a + .62, z, z + .15, (.50, .49, .46), .0, -.18) for a in (l0 + .1, l0 + .82, l0 + 1.54) if a + .62 < l1]
+            if i < 2: [g.box(l0 + .12 + .2 * k, l0 + .22 + .2 * k, z + .13, z + .27, ((.06, .13, .04), (.45, .05, .09), (.08, .15, .05))[k % 3], -.02, -.14) for k in range(int((l1 - l0) / .2) - 1)]
+    h.parts.append(Polygon(P).buffer(-.2))
+bay(.05, 6.0, (1,)); bay(10.2, 16.1, (0,)); bay(19.9, 26.1, (1,))
+n_.rect(0, n_.L, 0, .3, BET, .025)
+for x, w in ((7.1, 1.05), (17.9, 1.0), (28.2, 1.15)): [n_.window(x, z, z + 1.35, w, 2, 1, HVID, .08, .05) for z in ZN]; n_.box(x - w / 2 - .08, x + w / 2 + .08, ZN[0] - .1, ZN[0], (.20, .145, .10), .06, 0); n_.window(x, .6, 1.2, 1.0, 2, 1, HVID, .07, .05)
+n_.rect(8.3, 9.6, .25, 3.55, HVID, .03); n_.window(8.95, .95, 2.45, .95, 2, 3, HVID, .07, .06); n_.window(8.95, 2.75, 3.45, 1.05, 2, 1, HVID, .07, .06); n_.label(8.95, 2.62, .2, .15, .06, '7', '#f0efe8', '#2a2c30'); [n_.window(8.95, z, z + 1.25, 1.0, 2, 1, HVID, .08, .05) for z in (4.95, 7.75)]; n_.box(7.0, 9.9, 0, .25, STENC, 1.1, 0); [railing(h, n_.p(a, 0, o0)[:2], n_.p(b_, 0, o1)[:2], .25, 1.15, (.03, .05, .13), .9) for a, o0, b_, o1 in ((6.9, 1.1, 8.2, 1.1), (6.9, .8, 6.9, 1.1))]
+for x in (6.2, 16.3, 29.6): O4.ror(h, n_.p(x, 0, .1)[:2], .055, 0, E16, (.42, .44, .46), 7)
 [skorst(h, f, x, 5.0, 12.7, 14.3, BG, .9) for x in (10, 31)]; slut(h)
 # ---- lanterns, signs, concrete blocks, hedge at the corner garden, areas
 def LY(h, p, z):                                                                          # old town lantern: tapering glass under a dark cap
