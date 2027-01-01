@@ -3318,6 +3318,10 @@ import jesjessen2
 HOUSES += jesjessen2.HOUSES; CLEAR += jesjessen2.CLEAR; PAVED += jesjessen2.PAVED; LAWNS += jesjessen2.LAWNS; TREES.update(jesjessen2.TREES)
 import jesjessen3
 HOUSES += jesjessen3.HOUSES; CLEAR += jesjessen3.CLEAR; PAVED += jesjessen3.PAVED; LAWNS += jesjessen3.LAWNS; TREES.update(jesjessen3.TREES); FRI_ = jesjessen3.fri_fortov(HOUSES)
+import kringel                                            # Kringelborg Alle, in its own file
+HOUSES += kringel.HOUSES; CLEAR += kringel.CLEAR; PAVED += kringel.PAVED; LAWNS += kringel.LAWNS; TREES.update(kringel.TREES); KLASSE = {**KLASSE, **kringel.KLASSE}
+import kringel2                                           # its arm to CELF and the swimming centre
+HOUSES += kringel2.HOUSES; CLEAR += kringel2.CLEAR; PAVED += kringel2.PAVED; LAWNS += kringel2.LAWNS; TREES.update(kringel2.TREES); KLASSE = {**KLASSE, **kringel2.KLASSE}
 STRIP = unary_union(CLEAR + [h.clear for h in HOUSES if hasattr(h, 'clear')] + [Polygon(h.foot.exterior).buffer(.05, join_style=2) for h in HOUSES] + [LineString(p).buffer(w, cap_style=2, join_style=2) for p, w in LANES])
 GONE = {'Fri BikeShop', 'Vulkan Cykler'}        # moved from Nygade 15 to Eggertsvej 24
 NAMES = {(p[0]) for h in HOUSES for p in h.pois} | {'Søstrene Grene Nykøbing Falster'}
