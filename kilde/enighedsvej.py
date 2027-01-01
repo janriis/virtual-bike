@@ -341,5 +341,5 @@ def build(G):
 
     # ---- south of no. 88 the houses stand behind tall hedges
     for k, (i, wall, roof) in enumerate(((614431748, YEL, FELT), (614430834, RED, FELT), (614427960, YEL, BT), (614429729, RED, FELT), (614428673, (.70, .70, .66), BT), (801639781, RED, FELT), (801639780, RED, FELT), (614429730, RED, FELT), (614429279, YEL, FELT))):
-        if i in els: bungalow(f'Enighedsvej syd {k}', i, wall, roof, k % 2 == 0, hedge='H', e=2.7, r=2.2)
+        if i in els and i != 614429729: bungalow(f'Enighedsvej syd {k}', i, wall, roof, k % 2 == 0, hedge='H', e=2.7, r=2.2)
     return H
