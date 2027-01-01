@@ -199,17 +199,17 @@ const TREES = (() => {
       .replace('#include <normal_fragment_maps>', '{ vec3 t=texture2D(tFarN,vMapUv).xyz*2.-1.; normal=normalize((viewMatrix*vec4(vRg*t.x+vec3(0.,1.,0.)*t.y+vTw*t.z,0.)).xyz); }'); };
   let far = null, last = null, bare = false; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), sc = new THREE.Vector3(), rnd = n => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
   return { list, leafM, farM,
-    add(x, y, z, s) { const i = list.length; list.push({ x, y, z, s, sy: s * (.92 + .2 * rnd(i + 7)), r: rnd(i) * 6.283, h: rnd(i * 3 + 1), k: S.trees.length > i ? 0 : [0, 1, 2, 1, 0, 1, 2, 0][Math.floor(rnd(Math.round(x / 48) * 7.3 + Math.round(y / 48) * 31.7) * 8)] }); },
+    add(x, y, z, s, kind, red) { const i = list.length; list.push({ x, y, z, s, red, sy: s * (.92 + .2 * rnd(i + 7)), r: rnd(i) * 6.283, h: rnd(i * 3 + 1), k: kind != null ? kind : S.trees.length > i ? 0 : [0, 1, 2, 1, 0, 1, 2, 0][Math.floor(rnd(Math.round(x / 48) * 7.3 + Math.round(y / 48) * 31.7) * 8)] }); },
     build() { const g = new THREE.PlaneGeometry(8.4, 8.4); g.translate(0, 4.1, 0); far = new THREE.InstancedMesh(g, farM, list.length); far.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3); far.frustumCulled = false; g.setAttribute('aKind', new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1)); scene.add(far); },
     season(b) { bare = !!b; uBare.value = b ? 1 : 0; for (const o of KIND) o.leaf.visible = !b; last = null; },
     update(x, y, range) { uWind.value = performance.now() / 1000 % 6283; if (last && Math.hypot(x - last[0], y - last[1]) < 5 && last[2] === range) return; last = [x, y, range]; const near = []; let nf = 0;
       const put = (o, i, t) => { p.set(t.x, t.z, -t.y); m.compose(p, o === far ? q.identity() : q.setFromAxisAngle(UPV, t.r), sc.set(t.s * KS[t.k], t.sy * KS[t.k], t.s * KS[t.k])); o.setMatrixAt(i, m); };
       for (const t of list) { t.d = Math.hypot(t.x - x, t.y - y); if (t.d < NEAR) near.push(t); } near.sort((a, b) => a.d - b.d); const cut = near.length > CAP ? near[CAP].d : NEAR; near.length = Math.min(near.length, CAP);
-      for (const o of KIND) o.wood.count = 0; near.forEach(t => { const { wood, leaf } = KIND[t.k], i = wood.count++; put(wood, i, t); put(leaf, i, t); leaf.instanceColor.setXYZ(i, .82 + .42 * t.h, .88 + .22 * rnd(t.h * 99), .75 + .3 * t.h); });
-      for (const t of list) if (t.d >= cut && t.d < range + 60) { put(far, nf, t); far.geometry.attributes.aKind.setX(nf, t.k); far.instanceColor.setXYZ(nf++, t.h > .5 ? 1.0001 + .2 * (t.h - .5) : .82 + .3 * t.h, .92 + .16 * t.h, .85 + .2 * t.h); }
+      for (const o of KIND) o.wood.count = 0; near.forEach(t => { const { wood, leaf } = KIND[t.k], i = wood.count++; put(wood, i, t); put(leaf, i, t); t.red ? leaf.instanceColor.setXYZ(i, t.red > 1 ? 1.5 : .95, t.red > 1 ? .55 : .20, t.red > 1 ? .6 : .85) : leaf.instanceColor.setXYZ(i, .82 + .42 * t.h, .88 + .22 * rnd(t.h * 99), .75 + .3 * t.h); });
+      for (const t of list) if (t.d >= cut && t.d < range + 60) { put(far, nf, t); far.geometry.attributes.aKind.setX(nf, t.k); t.red ? far.instanceColor.setXYZ(nf++, t.red > 1 ? 1.4 : .95, t.red > 1 ? .55 : .20, t.red > 1 ? .6 : .85) : far.instanceColor.setXYZ(nf++, t.h > .5 ? 1.0001 + .2 * (t.h - .5) : .82 + .3 * t.h, .92 + .16 * t.h, .85 + .2 * t.h); }
       for (const o of KIND) o.leaf.count = o.wood.count; far.count = nf; far.geometry.attributes.aKind.needsUpdate = true; for (const o of [...KIND.flatMap(o => [o.wood, o.leaf]), far]) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } } };
 })();
-S.trees.forEach(t => TREES.add(t.xy[0], t.xy[1], 0, t.s));
+S.trees.forEach(t => TREES.add(t.xy[0], t.xy[1], 0, t.s, t.k, t.r));
 {
   const stone = new THREE.MeshStandardMaterial({ color: lin(0.40, 0.38, 0.35), roughness: 0.5 });
   S.fountain.forEach(r => {
