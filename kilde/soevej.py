@@ -161,7 +161,7 @@ def soevej_east():
     mansard = dict(e=3.6, r=3.3, kind='mansard', wall=RED, roof=(.30, .085, .045))
     mk(492829496, SV, 'R', [(1, P(e=6.2, r=3.0, wall=RED, roof=BRT, base=(.8, GREY), win=[W1([.25, .75], 1.3, 1.3, 2.9), W1([.25, .75], 1.3, 4.0, 5.5)], band=[(5.85, .25, (.30, .10, .065))]))], 'Soevej nr 32', D=9)
     mk(492829495, SV, 'R', [(1, P(e=4.2, r=3.0, wall=BLU, roof=BRT, base=(1.1, WHI), win=[W1([.30, .76], 1.15, 2.05, 3.35), W1([.76], 1.1, .25, .75, nz=1)]))], 'Soevej blue house', D=8)
-    mk(492829494, SV, 'R', [(1, P(**mansard, win=[W1([.30, .58], 1.0, 1.15, 2.75)], door=[door(.83, DOORR, 1.0, .35)], dorm=[dorm(.45, 1.3, 1.6, c=LGY, t=.3)]))], 'Soevej nr 37', D=9)
+    # no. 38 on the corner of Bispegade (492829494) is in bispegade.py
     for i, z in ((614430163, 0),): pass
     mk(492829485, SV, 'R', [(7.0, P(wall=WHI, roof=BLK, frame=DGY, win=[W1([.25, .55], 1.0, f=DGY)], door=[door(.82, BLACK)], band=[cornice(DGY)])),      # south part (seen to the right)
         (12.0, P(e=3.3, r=2.9, wall=(.33, .36, .37), roof=BLK, win=[W1([.07, .24, .42, .62, .85], 1.0, 1.05, 2.6)], gable=[(.42, 4.6, 3.4, 'tri', None, P(trim=WHI, win=[(1.7, .25, 1.75, 3, 2)]))], band=[cornice(WHI, 2.95)]))], 'Soevej nr 40', D=9)

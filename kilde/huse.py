@@ -12,7 +12,9 @@ class House:
         c = tuple(c)
         if c not in s.pal: s.pal.append(c)
         return s.pal.index(c)
-    def quad(s, pts, c, roof=False): (s.roof if roof else s.wall).append((pts, s.col(c)))
+    def quad(s, pts, c, roof=False):
+        if len(pts) == 3: pts = [*pts, pts[-1]]        # a triangle repeats its last corner: the page reads four
+        (s.roof if roof else s.wall).append((pts, s.col(c)))
     def slope(s, pts, c):                              # roof surface: always wound so that it faces up
         (ax, ay, _), (bx, by, _), (cx, cy, _) = pts[0], pts[1], pts[2]
         if (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) < 0: pts = pts[::-1]

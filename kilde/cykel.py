@@ -16,7 +16,6 @@ EXTRA = [(157731565, TRACK, 'both', LL()), (25101843, TRACK, 'both', LL(d=11.887
          (666321989, LANE, 'both', LL()), (666321991, LANE, 'both', LL()), (25334551, LANE, 'both', LL(c=54.7560)),                      # Enighedsvej from Prinsholmvej
          (34941283, LANE, 'both', LL()),                                             # Hammerlodden
          (34942303, LANE, 'both', LL(b=11.8624)),                                    # Ejegodvej
-         (157731554, LANE, 'both', LL(b=11.87815)),                                  # Bispegade
          (11727826, ADVISORY, 'both', LL(b=11.8483, d=11.8552)),                     # Sundby Alle
          (45975523, ADVISORY, 'both', LL()),                                         # Hamborgskovvej
          (25510444, ADVISORY, 'east', LL(c=54.7600))]                                # Fromsgade, against the one-way traffic
