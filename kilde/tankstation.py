@@ -230,7 +230,7 @@ def hvidt_hus():
     windows(h, west, (1.6, 3.7, 5.8, 7.9), 1.1, 2.5, 1.0); windows(h, west, (west.L / 2 - .6, west.L / 2 + .6), 4.2, 5.6, 1.1)
     windows(h, north, (1.8, 4.5, 7.2), 1.1, 2.5, 1.2); windows(h, south, (2.0, 6.0), 1.1, 2.5, 1.2)
     h.kasse((960.0, -159.5), .7, .7, 6.6, 8.4, B(.30, .10, .06))
-    haek(h, (951.6, -153.6), (951.2, -166.0), .7, 1.7, 41, (.035, .085, .035)); haek(h, (952.0, -153.4), (955.4, -153.4), .7, 1.6, 42, (.035, .085, .035))
+    haek(h, (952.0, -153.4), (955.4, -153.4), .7, 1.6, 42, (.035, .085, .035))
     h.slut()
 def gult_hus():
     """south-west corner: cream house with a dark roof and brick-brown gables; grey wooden fence round the garden"""
@@ -248,7 +248,7 @@ def gult_hus():
     h = new('Graat plankevaerk ved hjoernet')
     FE = (.17, .18, .185)
     for a, b in (((897.5, -143.2), (925.0, -149.6)), ((925.0, -149.6), (930.0, -153.2)), ((930.0, -153.2), (928.8, -169.0))):
-        bar(h, a, b, .08, 1.55, FE); h.solid.append(LineString([a, b]).buffer(.08))
+        bar(h, a, b, .08, 1.55, FE); dx = -.8 if b == (928.8, -169.0) else 0; h.solid.append(LineString([a, (b[0] + dx, b[1])]).buffer(.08))
         for f in (h.face(a, b), h.face(b, a)):
             for i in range(int(f.L / .17)): f.rect(i * .17, i * .17 + .02, .05, 1.55, (.10, .105, .11), .05)
     haek(h, (916.0, -149.6), (924.0, -151.4), 1.6, 1.9, 43, (.085, .050, .030), 8)
