@@ -17,7 +17,7 @@ def _om(M_, names):
 pt = vp; _om(JJ, 'pl mu stakit kv kl _P M skab lygte'); _om(TV1, 'hm'); _om(NO, 'plk'); _om(sys.modules['engboul'], 'rhx silh karnap busk plader sten_ bed'); _om(sys.modules['engboul2'], 'hoejre lister'); _om(sys.modules['solvej'], '_bil')
 _om(E3, 'ccw rund rundvin pylon mod kube baenk sten paddehat staak lampe lw frit konsol'); _om(TE, 'liste brev'); _om(nbouley, 'led hek tvhek kant pille rundt sok trin kv_ port flade baand hv'); _om(nbouley2, 'hydrant he vd'); _om(nbouley3, 'ryk_ind')
 BUND[0] = (.42, .41, .38); HK3, LYSG = (.062, .092, .026), (.072, .098, .030); BRF, HVID, GRP, CRG, BAR = (.050, .036, .028), (.74, .735, .70), (.44, .425, .39), B(.50, .43, .32), (.15, .045, .030); RBL = B(.330, .135, .070)
-NORD = False                                                                              # False: only what the September 2025 pictures show (up to no. 8 and the flats)
+NORD = True                                                                               # Jan approved the September 2019 pictures for the north half on 2027-01-02; False: only the September 2025 pictures (up to no. 8 and the flats)
 def rum(h, q, x0, x1, d0, d1, z, c, foot=True): Y = mur(h, q, x0, x1, d0, d1, 0, z, c); h.parts.append(Polygon([q(x0, d0), q(x1, d0), q(x1, d1), q(x0, d1)])); return Y
 def tromle(h, P, z0, z1, c, cap):                                                         # wall along a curved line (outside to the right), with a flat top fanned from the last corner
     for a, b in zip(P[:-2], P[1:-1]): y = h.face(a, b); y.rect(0, y.L, z0, z1, c); y.box(-.03, y.L + .03, z1, z1 + .09, cap, .07, 0)
