@@ -176,7 +176,7 @@ def build(G):
     for g_, z in ((h.F[0], 9.0), (h.F[1], 9.0), (h.F[3], 9.0)):
         for k in range(int(g_.L / .9) + 1): g_.box(k * .9, k * .9 + .05, z, z + 1.0, DGREY, -.1, -.15)
         g_.box(0, g_.L, z + .95, z + 1.02, DGREY, -.1, -.16)
-    for gs in (h.F[1], h.F[3]):
+    for gs in (h.F[1],):                                                                                # west and south sides: nielsen.py
         for z0 in (1.0, 4.0, 6.9): win(gs, [gs.L * .25, gs.L * .7], 1.2, z0, z0 + 1.35, 2, 1, FRM, None)
     g_ = G.ris(h, f, w * .86, w * 1.0, 1.2, 2.9, P(), wall=W, lid=(.45, .45, .43)); g_.rect(.3, g_.L - .3, 0, 2.3, WHITE, .03)
     front(h, 's', (.45, .65)); bush(h, w * .15, 3.0, .6); bush(h, w * .3, 3.2, .45)

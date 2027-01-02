@@ -138,3 +138,5 @@ for h in HOUSES:                                                                
     if '2-4, kantsten' in h.name or '2-4, forhavebusk' in h.name or 'Helgolandsgade 2, bed' in h.name: h.parts = [translate(p, 1.4 * U_[1], -1.4 * U_[0]) for p in h.parts]
 for h in HOUSES:                                                                                       # lamp at the wall of no. 14 and the post at no. 6: real width of the pavement
     if 'gadelampen 104' in h.name or '6, grå stolpe 1' in h.name: h.parts = [translate(p, 1.2 * U_[1], -1.2 * U_[0]) for p in h.parts]
+for h in HOUSES:                                                                                         # the bay and its bed: free the 1 m cells of the pavement in front (outline only)
+    if 'Helgolandsgade 2' in h.name: h.parts = [translate(g, U_[1] * .9, -U_[0] * .9) if (lambda c: 54 < (c.x - V[0][0]) * U_[0] + (c.y - V[0][1]) * U_[1] < 63 and (c.x - V[0][0]) * U_[1] - (c.y - V[0][1]) * U_[0] < 7.6)(g.centroid) else g for g in h.parts]
