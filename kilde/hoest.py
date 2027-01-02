@@ -136,3 +136,5 @@ for h in HOUSES:                                                                
     if 'hjørnekarnappen' in h.name: h.parts = [p.difference(Polygon([vp(100, 4), vp(112, 4), vp(112, 6.9), vp(100, 6.9)])) for p in h.parts]; h.parts = [q for p in h.parts for q in getattr(p, 'geoms', [p]) if not q.is_empty]
     if 'forbudt for motor' in h.name: h.parts = [Point(vp(60.9, -5.6)).buffer(.06)]
     if '2-4, kantsten' in h.name or '2-4, forhavebusk' in h.name or 'Helgolandsgade 2, bed' in h.name: h.parts = [translate(p, 1.4 * U_[1], -1.4 * U_[0]) for p in h.parts]
+for h in HOUSES:                                                                                       # lamp at the wall of no. 14 and the post at no. 6: real width of the pavement
+    if 'gadelampen 104' in h.name or '6, grå stolpe 1' in h.name: h.parts = [translate(p, 1.2 * U_[1], -1.2 * U_[0]) for p in h.parts]
