@@ -88,7 +88,7 @@ h, q, L, F = hm('y', vp(864.2, 12.0), vp(866.8, 9.9), 8.5, 2.25, (.10, .075, .05
 
 # ---- gardens from south to north
 HW = 8.25; KG = (.40, .39, .365)
-kant('47, lav grå mur', 538.5, 549.3, HW, .5, KG, .3); liste('47, brunt plankehegn', [(545.0, 13.4), (537.4, 13.4), (531.5, 22.0)], 1.7, (.17, .085, .055)); busk('47, formklippet busk', vp(547.0, 10.6), .9, .8, HK1, 16470)
+kant('47, lav grå mur', 538.5, 549.3, HW, .5, KG, .3); liste('47, brunt plankehegn', [(545.0, 13.4), (537.4, 13.4)], 1.7, (.17, .085, .055)); busk('47, formklippet busk', vp(547.0, 10.6), .9, .8, HK1, 16470)
 lister('47-49, sort lamelhegn', [(555.9, 8.5), (555.9, 13.2)], 1.05, SOR); [brev('47-49, postkasse %d' % i, 556.3 + .55 * i, 8.5) for i in range(1)]
 kant('49, stengærde', 561.2, 569.9, HW, .6, STENC, .6); [busk('49, buske %d' % i, vp(561.6 + 1.65 * i, 9.9 + .5 * (i % 2)), 1.5, 1.0 + .35 * (i % 3), (HK1, HK3, HK1, (.13, .06, .05), HK1)[i % 5], 16471 + i) for i in range(5)]; kant('51, stengærde', 574.6, 585.3, HW, .6, STENC, .6); hek('51, hæk', 574.8, 585.1, HW + .55, 1.25, .8, HK1, 212); [busk('51, buske %d' % i, vp(575.5 + 2.4 * i, 11.2), 1.5, 1.3, (HK1, HK2)[i % 2], 16477 + i) for i in range(2)]
 h = ny(N + '53, hvid trappemur mod syd'); h.parts = [LineString([vp(591.6, 9.0), vp(591.6, 13.0)]).buffer(.14)]
