@@ -180911,7 +180911,6 @@
     { "lat": 54.7636474, "lon": 11.8664436 }
   ],
   "tags": {
-    "cycleway": "lane",
     "highway": "tertiary",
     "maxspeed": "50",
     "name": "Fejøgade",
@@ -187985,7 +187984,6 @@
     { "lat": 54.7613487, "lon": 11.8696057 }
   ],
   "tags": {
-    "cycleway": "lane",
     "highway": "tertiary",
     "maxspeed": "50",
     "name": "Fejøgade",
@@ -190151,7 +190149,6 @@
     { "lat": 54.7612741, "lon": 11.8696638 }
   ],
   "tags": {
-    "cycleway": "lane",
     "highway": "tertiary",
     "maxspeed": "50",
     "name": "Fejøgade",

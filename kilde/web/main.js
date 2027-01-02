@@ -1122,7 +1122,8 @@ const TRAFFIC = (() => {
   E.forEach((e, i) => { const p = at(e, e.L / 2), k = ck(p[0], p[1]); (cells.get(k) || cells.set(k, []).get(k)).push(i); e.mx = p[0]; e.my = p[1]; });
   function at(e, s) { s = Math.max(0, Math.min(e.L, s)); let i = 1; while (i < e.cum.length - 1 && e.cum[i] < s) i++; const a = e.pts[i - 1], b = e.pts[i], f = (s - e.cum[i - 1]) / ((e.cum[i] - e.cum[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
   const nbl = e => e.c <= 2 && e.name === 'Nørre Boulevard' && (e.my < 690 || (e.my > 765 && e.my < 1112)) && Math.abs(e.pts[e.pts.length - 1][1] - e.pts[0][1]) > Math.abs(e.pts[e.pts.length - 1][0] - e.pts[0][0]);                       // Nørre Boulevard, both halves beside Vestensborg Alle: 8.8 m carriageway, grass verge, then the pavement
-  const offset = (kind, e, g) => nbl(e) ? (kind === 'car' ? 2.1 : kind === 'bike' ? 3.6 : g.side * (7.2 + g.jit * .6)) : kind === 'car' ? (e.ow ? (e.c === 0 && e.name === 'Brovejen' ? 1.55 : 0) : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [e.ow && e.name === 'Brovejen' ? 2.7 : 3.9, 3.2, 1.55, 0, 0, 0.6, 0, 0][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
+  const fej = e => e.name === 'Fejøgade' && e.c <= 2 && e.my < -540 && e.my > -700;                                // Fejøgade: 11.5 m carriageway with cycle lanes, pavement on the harbour side
+  const offset = (kind, e, g, d) => fej(e) ? (kind === 'car' ? 2.2 : kind === 'bike' ? 4.15 : ((e.pts[e.pts.length - 1][1] < e.pts[0][1]) !== !!d ? 1 : -1) * (6.0 + g.jit * .5)) : nbl(e) ? (kind === 'car' ? 2.1 : kind === 'bike' ? 3.6 : g.side * (7.2 + g.jit * .6)) : kind === 'car' ? (e.ow ? (e.c === 0 && e.name === 'Brovejen' ? 1.55 : 0) : [2.2, 1.65, 1.1][e.c]) : kind === 'bike' ? [e.ow && e.name === 'Brovejen' ? 2.7 : 3.9, 3.2, 1.55, 0, 0, 0.6, 0, 0][e.c] : g.side * ([5.4, 4.7, 4.25, 0, 0, 0.95, 0.4, 1.8][e.c] + g.jit);
 
   // ---- traffic lights: two phases per junction (0 = main road, 1 = side road), Danish order: red, red + yellow, green, yellow. D.net.sig comes from kilde/prep_net.py
   const SIG = D.net.sig, GREEN = [18, 12], YEL = 4, ALLRED = 3, CYC = GREEN[0] + GREEN[1] + 2 * (YEL + ALLRED), lights = new Map(); let sigT = Math.random() * CYC;
@@ -1134,7 +1135,7 @@ const TRAFFIC = (() => {
 
   // ---- a path is a row of points 1 m apart: along the lane of one edge, then a smooth curve through the junction into the next
   const TRIM = { car: [8, 7, 6.5], bike: [4, 4, 4, 3, 3, 2.5, 1, 2], ped: [2.2, 2.2, 2.2, 1, 1, 1, .8, 1] };
-  function lane(g, e, d) { const t = Math.min(e.L * 0.38, TRIM[g.kind][e.c]), o = offset(g.kind, e, g), P = [], n = Math.max(1, Math.round(e.L - 2 * t));
+  function lane(g, e, d) { const t = Math.min(e.L * 0.38, TRIM[g.kind][e.c]), o = offset(g.kind, e, g, d), P = [], n = Math.max(1, Math.round(e.L - 2 * t));
     for (let k = 0; k <= n; k++) { let s = t + (e.L - 2 * t) * k / n; if (d) s = e.L - s; const p = at(e, s), a = at(e, s - 1.5), b = at(e, s + 1.5), L = (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) * (d ? -1 : 1), tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
       let q = [p[0] + ty * o, p[1] - tx * o]; if (g.kind !== 'car') for (const f of [0.85, 0.7, 0.5, 0.25, 0]) { if (!blocked(q[0], q[1])) break; q = [p[0] + ty * o * f, p[1] - tx * o * f]; }
       if (g.kind === 'ped') q = TOWN.LEVEL.UND.walk(q[0], q[1]);

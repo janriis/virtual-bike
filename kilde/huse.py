@@ -125,7 +125,7 @@ S0, SW = (-1.9, -502.2), (-39.4, -457.7)
 def pakhus(foot):
     """The large brick block next door (Fejoegade 1): tall ochre ground floor, three floors of brick between ochre pilasters, two brick stair towers, red mansard roof.
     Street View Sep + Oct 2025. Guessed: north-west end, back and rear wing."""
-    h = House(454207218, 'pakhus'); BR, OC, RF, DR = (.235, .092, .058), (.60, .405, .155), (.47, .12, .05), (.17, .19, .21)
+    h = House(454207218, 'pakhus'); BR, OC, RF, DR = (.190, .078, .050), (.60, .405, .155), (.47, .12, .05), (.17, .19, .21)
     L = math.dist(S0, SW); P = frame(S0, ((SW[0] - S0[0]) / L, (SW[1] - S0[1]) / L)); D = 18.0; G, FH, H = 6.0, 3.75, 17.7
     st, se, nw, bk = h.face(P(L, 0), P(0, 0)), h.face(P(0, 0), P(0, D)), h.face(P(L, D), P(L, 0)), h.face(P(0, D), P(L, D))
     def wall(f, bays, blind=(), pair=True):
@@ -148,7 +148,7 @@ def pakhus(foot):
         st.poly([(a + .4, 21.2), (b - .4, 21.2), (m, 23.2)], BR, .9)
         for s_ in (-1, 1): h.slope([st.p(m + s_ * (w + .2), 21.1, 1.1), st.p(m, 23.35, 1.1), st.p(m, 23.35, -6), st.p(m + s_ * (w + .2), 21.1, -6)], RF); q = [st.p(m + s_ * w, 17, .9), st.p(m + s_ * w, 17, -5), st.p(m + s_ * w, 21.2, -5), st.p(m + s_ * w, 21.2, .9)]; h.quad(q if s_ > 0 else [q[1], q[0], q[3], q[2]], BR)
         for z in (9.0, 12.4, 15.8, 19.0): st.window(m, z, z + 1.1, .55, 1, 1, WHITE, .07, .95)
-        st.window(m, .4, 4.2, 2.2, 3, 3, WHITE, .1, .95)
+        st.rect(m - 1.0, m + 1.0, .9, 4.4, (.50, .325, .115), .92); st.box(m - 1.1, m + 1.1, .78, .9, (.66, .46, .19), 1.0, .88)
     ends = [(0, 5.6), (5.6, 12.4), (12.4, D)]; wall(se, ends, (0, 2)); wall(nw, ends, (0, 2)); n = 9; wall(bk, [(i * L / n, (i + 1) * L / n) for i in range(n)])
     # mansard: steep lower part, shallow hipped top
     ring = lambda i, z: [(*P(-i, -i), z), (*P(L + i, -i), z), (*P(L + i, D + i), z), (*P(-i, D + i), z)]
@@ -167,10 +167,12 @@ def pakhus(foot):
         f = h.face(W[i], W[i + 1]); f.box(0, f.L, 13.8, 14.3, OC, .12); n = max(2, round(f.L / 4))
         for j in range(n): [f.window((j + .5) * f.L / n, 1.3 + 3.9 * fl, 3.4 + 3.9 * fl, 1.9, 3, 2, WHITE) for fl in range(3)]
     # clipped hedge along the car park, open at the two entrances
-    hedge = []
-    for a_, b_ in ((.5, 13.5), (23.5, 35), (45, L)): q = [P(a_, -3.1), P(b_, -3.1), P(b_, -2.1), P(a_, -2.1)]; h.block(q, 0, .8, (.055, .085, .025)); hedge.append(Polygon(q))
+    hedge = []; [f.rect(0, f.L, 0, .55, (.055, .05, .048), .035) for f in (st, se, nw, bk)]; X = lambda w: L - w                 # the steps lie between the two long hedges
+    for k in range(5): q = [P(24.9, -3.3 + .32 * k), P(28.4, -3.3 + .32 * k), P(28.4, -1.7), P(24.9, -1.7)]; h.block(q, 0, .16 * (k + 1), (.42, .41, .385), (.45, .44, .415))
+    for w in (19.4, 33.9): st.rect(X(w) - .62, X(w) + .62, .55, 4.5, WHITE, .05); [st.rect(X(w) + x, X(w) + x + .48, z, z + 1.0, GLASS, .07) for x in (-.54, .06) for z in (1.1, 2.25, 3.4)]
+    for a_, b_ in ((.5, 24.8), (28.5, L)): q = [P(a_, -3.1), P(b_, -3.1), P(b_, -2.1), P(a_, -2.1)]; h.block(q, 0, .8, (.055, .085, .025)); hedge.append(Polygon(q))
     h.foot = hull(foot, Polygon([P(0, 0), P(L, 0), P(L, D), P(0, D)]), *[Polygon([P(L - a_, 0), P(L - b_, 0), P(L - b_, -.9), P(L - a_, -.9)]) for a_, b_ in tow]); h.extra = hedge
-    h.trees = [(*P(s_, -1.35), .5) for s_ in (4, 9, 26, 31.5, 49, 54)]; return h
+    h.trees = []; return h                         # the clipped hornbeams, the tubs and the flagpole stand in fejoe.py
 
 KV_H = 7.0; HOEJBRO_Z = 6.6                            # roof car park and the road bridge beside it are almost level (Street View Oct 2025)
 KV_RAMP = frame((370.5, -340.0), (25.5 / 39.375, -30 / 39.375))
